@@ -3,9 +3,9 @@
 /**
  * create-fhevm-example - CLI tool to generate standalone FHEVM example repositories
  *
- * Usage: tsx scripts/create-fhevm-example.ts <example-name> [output-dir]
+ * Usage: tsx src/scripts/create-fhevm-example.ts <example-name> [output-dir]
  *
- * Example: tsx scripts/create-fhevm-example.ts fhe-counter ./my-fhe-counter
+ * Example: tsx src/scripts/create-fhevm-example.ts fhe-counter ./my-fhe-counter
  */
 
 import * as fs from "fs";
@@ -104,46 +104,12 @@ function copyDirFiltered(sourceDir: string, destinationDir: string): void {
   }
 }
 
-function copyDirRecursive(sourceDir: string, destinationDir: string): void {
-  ensureDir(destinationDir);
-  const items = fs.readdirSync(sourceDir);
-  for (const item of items) {
-    const sourcePath = path.join(sourceDir, item);
-    const destPath = path.join(destinationDir, item);
-    const stat = fs.statSync(sourcePath);
-
-    if (stat.isDirectory()) {
-      copyDirRecursive(sourcePath, destPath);
-      continue;
-    }
-
-    fs.copyFileSync(sourcePath, destPath);
-  }
-}
-
 function readJson<T>(filePath: string): T {
   return JSON.parse(fs.readFileSync(filePath, "utf-8")) as T;
 }
 
 function writeJson(filePath: string, value: unknown): void {
   fs.writeFileSync(filePath, JSON.stringify(value, null, 2) + "\n");
-}
-
-function copySolidityDirRecursive(sourceDir: string, destinationDir: string): void {
-  ensureDir(destinationDir);
-  for (const item of fs.readdirSync(sourceDir)) {
-    const sourcePath = path.join(sourceDir, item);
-    const destPath = path.join(destinationDir, item);
-    const stat = fs.statSync(sourcePath);
-
-    if (stat.isDirectory()) {
-      copySolidityDirRecursive(sourcePath, destPath);
-      continue;
-    }
-
-    if (!item.endsWith(".sol")) continue;
-    fs.copyFileSync(sourcePath, destPath);
-  }
 }
 
 function copySolidityDirFlatten(sourceDir: string, destinationDir: string): string[] {
@@ -286,15 +252,6 @@ function updateHardhatConfigTaskImportForExample(outputDir: string, useIndex: bo
   fs.writeFileSync(configPath, content);
 }
 
-function removeAllFilesWithExtension(dirPath: string, extension: string): void {
-  if (!fs.existsSync(dirPath)) return;
-  for (const file of fs.readdirSync(dirPath)) {
-    if (file.endsWith(extension)) {
-      fs.unlinkSync(path.join(dirPath, file));
-    }
-  }
-}
-
 function removeIfExists(filePath: string): void {
   if (fs.existsSync(filePath)) {
     fs.unlinkSync(filePath);
@@ -399,7 +356,7 @@ function installExampleDeployTemplate(outputDir: string, deployTemplateDir: Reso
 }
 
 function createExample(exampleName: string, outputDir: string): void {
-  const rootDir = path.resolve(__dirname, "..");
+  const rootDir = path.resolve(__dirname, "../..");
   const templateDir = path.join(rootDir, TEMPLATE_DIR_NAME);
   const resolved = resolveExample(rootDir, exampleName);
 
@@ -477,14 +434,14 @@ function main(): void {
 
   if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
     log("FHEVM Example Generator", Color.Cyan);
-    log("\nUsage: tsx scripts/create-fhevm-example.ts <example-name> [output-dir]\n");
+    log("\nUsage: tsx src/scripts/create-fhevm-example.ts <example-name> [output-dir]\n");
     log("Available examples:", Color.Yellow);
     Object.entries(EXAMPLES_MAP).forEach(([name, info]) => {
       log(`  ${name}`, Color.Green);
       log(`    ${info.description}`, Color.Reset);
     });
     log("\nExample:", Color.Yellow);
-    log("  tsx scripts/create-fhevm-example.ts fhe-counter ./my-fhe-counter\n");
+    log("  tsx src/scripts/create-fhevm-example.ts fhe-counter ./my-fhe-counter\n");
     process.exit(0);
   }
 

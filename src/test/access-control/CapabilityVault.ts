@@ -2,6 +2,7 @@ import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 import { ethers, fhevm } from "hardhat";
 import { expect } from "chai";
 import { FhevmType } from "@fhevm/hardhat-plugin";
+import type { Contract } from "ethers";
 
 type Signers = {
   deployer: HardhatEthersSigner;
@@ -33,9 +34,9 @@ async function expectRevert(promise: Promise<unknown>) {
 
 describe("CapabilityVault (access-control design B)", function () {
   let signers: Signers;
-  let vault: any;
+  let vault: Contract;
   let vaultAddress: string;
-  let operator: any;
+  let _operator: Contract;
   let operatorAddress: string;
 
   before(async function () {
@@ -53,7 +54,7 @@ describe("CapabilityVault (access-control design B)", function () {
       this.skip();
     }
 
-    ({ vault, vaultAddress, operator, operatorAddress } = await deployFixture());
+    ({ vault, vaultAddress, operator: _operator, operatorAddress } = await deployFixture());
 
     await (await vault.connect(signers.deployer).registerOperator(operatorAddress, true)).wait();
   });

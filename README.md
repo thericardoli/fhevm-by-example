@@ -22,7 +22,7 @@ includes:
 npm run create-example fhe-counter ./test-output/my-fhe-counter
 
 # Or directly
-tsx scripts/create-fhevm-example.ts fhe-counter ../test-output/my-fhe-counter
+tsx src/scripts/create-fhevm-example.ts fhe-counter ../test-output/my-fhe-counter
 
 # Navigate and run
 cd my-fhe-counter
@@ -38,7 +38,7 @@ npm run test
 npm run create-category basic ./test-output/my-basic-examples
 
 # Or directly
-tsx scripts/create-fhevm-category.ts basic ./test-output/my-basic-examples
+tsx src/scripts/create-fhevm-category.ts basic ./test-output/my-basic-examples
 
 # Available categories: basic, auctions, openzeppelin, games
 npm run help:category  # See all categories
@@ -52,8 +52,8 @@ npm run generate-docs fhe-counter    # Single example
 npm run generate-all-docs              # All examples
 
 # Or directly
-tsx scripts/generate-docs.ts fhe-counter
-tsx scripts/generate-docs.ts --all
+tsx src/scripts/generate-docs.ts fhe-counter
+tsx src/scripts/generate-docs.ts --all
 ```
 
 ## Project Structure
@@ -67,7 +67,7 @@ bounty-gen/
 │   ├── hardhat.config.ts        # Hardhat configuration
 │   └── package.json             # Dependencies
 │
-├── contracts/                   # All example contracts (source)
+├── src/contracts/               # All example contracts (source)
 │   ├── basic/                   # Basic FHE operations
 │   │   ├── FHECounter.sol
 │   │   ├── encrypt/             # Encryption examples
@@ -77,7 +77,7 @@ bounty-gen/
 │   ├── openzeppelin-confidential-contracts/  # ERC7984, tokens
 │   └── fheWordle/               # Game example
 │
-├── test/                        # All test files (mirrors contracts/)
+├── src/test/                    # All test files (mirrors src/contracts/)
 │   ├── basic/
 │   ├── blindAuction/
 │   └── ...
@@ -86,7 +86,7 @@ bounty-gen/
 │   ├── SUMMARY.md               # Documentation index
 │   └── *.md                     # Individual example docs
 │
-├── scripts/                     # Automation tools
+├── src/scripts/                 # Automation tools
 │   ├── create-fhevm-example.js  # Repository generator
 │   ├── generate-docs.js         # Documentation generator
 │   └── README.md                # Scripts documentation
@@ -212,7 +212,7 @@ Generates complete standalone repositories for **single examples**:
 - Generates README
 - Creates deployment scripts
 
-[See scripts/README.md for details](scripts/README.md)
+[See src/scripts/README.md for details](src/scripts/README.md)
 
 ### create-fhevm-category.js
 
@@ -231,7 +231,7 @@ Generates projects with **multiple examples from a category**:
 - **openzeppelin** (4 contracts) - ERC7984, token wrappers, swaps
 - **games** (2 contracts) - FHEWordle
 
-[See scripts/README.md for details](scripts/README.md)
+[See src/scripts/README.md for details](src/scripts/README.md)
 
 ### generate-docs.js
 
@@ -242,7 +242,7 @@ Creates GitBook documentation:
 - Updates SUMMARY.md index
 - Organizes by category
 
-[See scripts/README.md for details](scripts/README.md)
+[See src/scripts/README.md for details](src/scripts/README.md)
 
 ## Key Dependencies
 

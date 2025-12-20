@@ -3,9 +3,9 @@
 /**
  * generate-docs - Generates GitBook-formatted documentation from contracts and tests
  *
- * Usage: tsx scripts/generate-docs.ts <example-name> [options]
+ * Usage: tsx src/scripts/generate-docs.ts <example-name> [options]
  *
- * Example: tsx scripts/generate-docs.ts fhe-counter --output docs/
+ * Example: tsx src/scripts/generate-docs.ts fhe-counter --output docs/
  */
 
 import * as fs from "fs";
@@ -60,8 +60,8 @@ const EXAMPLES_CONFIG: Record<string, DocsConfig> = {
     title: "FHE Counter",
     description:
       "This example demonstrates how to build a confidential counter using FHEVM, in comparison to a simple counter.",
-    contract: "contracts/basic/FHECounter.sol",
-    test: "test/basic/FHECounter.ts",
+    contract: "src/contracts/basic/FHECounter.sol",
+    test: "src/test/basic/FHECounter.ts",
     output: "docs/fhe-counter.md",
     category: "Basic",
   },
@@ -69,16 +69,16 @@ const EXAMPLES_CONFIG: Record<string, DocsConfig> = {
     title: "Encrypt Single Value",
     description:
       "This example demonstrates the FHE encryption mechanism and highlights a common pitfall developers may encounter.",
-    contract: "contracts/encrypt/EncryptSingleValue.sol",
-    test: "test/encrypt/EncryptSingleValue.ts",
+    contract: "src/contracts/encrypt/EncryptSingleValue.sol",
+    test: "src/test/encrypt/EncryptSingleValue.ts",
     output: "docs/fhe-encrypt-single-value.md",
     category: "Basic - Encryption",
   },
   "encrypt-multiple-values": {
     title: "Encrypt Multiple Values",
     description: "This example shows how to encrypt and handle multiple values in a single transaction.",
-    contract: "contracts/encrypt/EncryptMultipleValues.sol",
-    test: "test/encrypt/EncryptMultipleValues.ts",
+    contract: "src/contracts/encrypt/EncryptMultipleValues.sol",
+    test: "src/test/encrypt/EncryptMultipleValues.ts",
     output: "docs/fhe-encrypt-multiple-values.md",
     category: "Basic - Encryption",
   },
@@ -86,32 +86,32 @@ const EXAMPLES_CONFIG: Record<string, DocsConfig> = {
     title: "User Decrypt Single Value",
     description:
       "This example demonstrates the FHE user decryption mechanism and highlights common pitfalls developers may encounter.",
-    contract: "contracts/decrypt/UserDecryptSingleValue.sol",
-    test: "test/decrypt/UserDecryptSingleValue.ts",
+    contract: "src/contracts/decrypt/UserDecryptSingleValue.sol",
+    test: "src/test/decrypt/UserDecryptSingleValue.ts",
     output: "docs/fhe-user-decrypt-single-value.md",
     category: "Basic - Decryption",
   },
   "user-decrypt-multiple-values": {
     title: "User Decrypt Multiple Values",
     description: "This example shows how to decrypt multiple encrypted values for a user.",
-    contract: "contracts/decrypt/UserDecryptMultipleValues.sol",
-    test: "test/decrypt/UserDecryptMultipleValues.ts",
+    contract: "src/contracts/decrypt/UserDecryptMultipleValues.sol",
+    test: "src/test/decrypt/UserDecryptMultipleValues.ts",
     output: "docs/fhe-user-decrypt-multiple-values.md",
     category: "Basic - Decryption",
   },
   "fhe-add": {
     title: "FHE Add Operation",
     description: "This example demonstrates how to perform addition operations on encrypted values.",
-    contract: "contracts/basic/FHEAdd.sol",
-    test: "test/basic/FHEAdd.ts",
+    contract: "src/contracts/basic/FHEAdd.sol",
+    test: "src/test/basic/FHEAdd.ts",
     output: "docs/fheadd.md",
     category: "Basic - FHE Operations",
   },
   "fhe-if-then-else": {
     title: "FHE If-Then-Else",
     description: "This example shows conditional operations on encrypted values using FHE.",
-    contract: "contracts/basic/FHEIfThenElse.sol",
-    test: "test/basic/FHEIfThenElse.ts",
+    contract: "src/contracts/basic/FHEIfThenElse.sol",
+    test: "src/test/basic/FHEIfThenElse.ts",
     output: "docs/fheifthenelse.md",
     category: "Basic - FHE Operations",
   },
@@ -119,9 +119,9 @@ const EXAMPLES_CONFIG: Record<string, DocsConfig> = {
     title: "Access Control (Design B): capability vault + operator call chain",
     description:
       "This example demonstrates ciphertext handles as capabilities: a vault contract stores a per-user encrypted secret, then uses a whitelisted operator with `allowTransient` to perform same-transaction computations safely.",
-    contract: "contracts/access-control/CapabilityVault.sol",
-    additionalContracts: ["contracts/access-control/CapabilityOperator.sol"],
-    test: "test/access-control/CapabilityVault.ts",
+    contract: "src/contracts/access-control/CapabilityVault.sol",
+    additionalContracts: ["src/contracts/access-control/CapabilityOperator.sol"],
+    test: "src/test/access-control/CapabilityVault.ts",
     output: "docs/access-control.md",
     category: "Access Control",
   },
@@ -335,7 +335,7 @@ function main(): void {
 
   if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
     log("FHEVM Documentation Generator", Color.Cyan);
-    log("\nUsage: tsx scripts/generate-docs.ts <example-name> | --all\n");
+    log("\nUsage: tsx src/scripts/generate-docs.ts <example-name> | --all\n");
     log("Available examples:", Color.Yellow);
     Object.entries(EXAMPLES_CONFIG).forEach(([name, config]) => {
       log(`  ${name}`, Color.Green);
@@ -344,8 +344,8 @@ function main(): void {
     log("\nOptions:", Color.Yellow);
     log("  --all    Generate documentation for all examples");
     log("\nExamples:", Color.Yellow);
-    log("  tsx scripts/generate-docs.ts fhe-counter");
-    log("  tsx scripts/generate-docs.ts --all\n");
+    log("  tsx src/scripts/generate-docs.ts fhe-counter");
+    log("  tsx src/scripts/generate-docs.ts --all\n");
     process.exit(0);
   }
 

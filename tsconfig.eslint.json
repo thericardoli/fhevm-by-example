@@ -4,6 +4,6 @@
     "noEmit": true,
     "rootDir": "."
   },
-  "include": ["scripts/**/*", "tasks/**/*", "deploy/**/*", "test/**/*"],
+  "include": ["src/scripts/**/*", "src/tasks/**/*", "src/deploy/**/*", "src/test/**/*"],
   "exclude": ["node_modules", "dist", "output", "fhevm-hardhat-template"]
 }
