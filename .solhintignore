@@ -1,0 +1,9 @@
+# directories
+**/artifacts
+**/node_modules
+
+# generated outputs
+output/**
+
+# template repo
+fhevm-hardhat-template/**

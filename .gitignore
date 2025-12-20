@@ -6,3 +6,4 @@ test-output/
 .idea/
 CLAUDE.md
 node_modules/
+output/

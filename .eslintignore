@@ -1,0 +1,18 @@
+# generator build
+node_modules
+dist
+
+# generated outputs
+output
+
+# template (already has its own lint tooling)
+fhevm-hardhat-template
+
+# common
+*.env
+*.log
+.DS_Store
+coverage
+cache
+artifacts
+types
