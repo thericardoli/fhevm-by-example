@@ -3,13 +3,18 @@
   "version": "1.0.0",
   "description": "Tooling for generating standalone FHEVM example repositories and documentation",
   "scripts": {
-    "create-example": "npx ts-node scripts/create-fhevm-example.ts",
-    "create-category": "npx ts-node scripts/create-fhevm-category.ts",
-    "generate-docs": "npx ts-node scripts/generate-docs.ts",
-    "generate-all-docs": "npx ts-node scripts/generate-docs.ts --all",
-    "help:create": "npx ts-node scripts/create-fhevm-example.ts --help",
-    "help:category": "npx ts-node scripts/create-fhevm-category.ts --help",
-    "help:docs": "npx ts-node scripts/generate-docs.ts --help"
+    "create-example": "tsx scripts/create-fhevm-example.ts",
+    "create-category": "tsx scripts/create-fhevm-category.ts",
+    "generate-docs": "tsx scripts/generate-docs.ts",
+    "generate-all-docs": "tsx scripts/generate-docs.ts --all",
+    "help:create": "tsx scripts/create-fhevm-example.ts --help",
+    "help:category": "tsx scripts/create-fhevm-category.ts --help",
+    "help:docs": "tsx scripts/generate-docs.ts --help",
+    "lint": "npm run lint:sol && npm run lint:ts && npm run prettier:check",
+    "lint:sol": "solhint --max-warnings 0 \"contracts/**/*.sol\"",
+    "lint:ts": "eslint --ignore-path ./.eslintignore --ext .js,.ts .",
+    "prettier:check": "prettier --check \"**/*.{js,json,md,sol,ts,yml}\"",
+    "prettier:write": "prettier --write \"**/*.{js,json,md,sol,ts,yml}\""
   },
   "keywords": [
     "fhevm",
@@ -31,7 +36,14 @@
   },
   "devDependencies": {
     "@types/node": "^20.19.8",
-    "ts-node": "^10.9.2",
+    "@typescript-eslint/eslint-plugin": "^8.37.0",
+    "@typescript-eslint/parser": "^8.37.0",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.6.2",
+    "prettier-plugin-solidity": "^2.1.0",
+    "solhint": "^6.0.0",
+    "tsx": "^4.21.0",
     "typescript": "^5.8.3"
   }
 }

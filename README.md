@@ -1,10 +1,12 @@
 # FHEVM Examples Generator
 
-A comprehensive system for creating standalone FHEVM (Fully Homomorphic Encryption Virtual Machine) example repositories with automated documentation generation.
+A comprehensive system for creating standalone FHEVM (Fully Homomorphic Encryption Virtual Machine) example repositories
+with automated documentation generation.
 
 ## Project Overview
 
-This project provides tools and examples for building privacy-preserving smart contracts using FHEVM by Zama. It includes:
+This project provides tools and examples for building privacy-preserving smart contracts using FHEVM by Zama. It
+includes:
 
 - **Base Template**: A complete Hardhat setup for FHEVM development
 - **Example Contracts**: Categorized collection of FHEVM examples
@@ -20,7 +22,7 @@ This project provides tools and examples for building privacy-preserving smart c
 npm run create-example fhe-counter ./test-output/my-fhe-counter
 
 # Or directly
-ts-node scripts/create-fhevm-example.ts fhe-counter ../test-output/my-fhe-counter
+tsx scripts/create-fhevm-example.ts fhe-counter ../test-output/my-fhe-counter
 
 # Navigate and run
 cd my-fhe-counter
@@ -36,7 +38,7 @@ npm run test
 npm run create-category basic ./test-output/my-basic-examples
 
 # Or directly
-ts-node scripts/create-fhevm-category.ts basic ./test-output/my-basic-examples
+tsx scripts/create-fhevm-category.ts basic ./test-output/my-basic-examples
 
 # Available categories: basic, auctions, openzeppelin, games
 npm run help:category  # See all categories
@@ -50,8 +52,8 @@ npm run generate-docs fhe-counter    # Single example
 npm run generate-all-docs              # All examples
 
 # Or directly
-ts-node scripts/generate-docs.ts fhe-counter
-ts-node scripts/generate-docs.ts --all
+tsx scripts/generate-docs.ts fhe-counter
+tsx scripts/generate-docs.ts --all
 ```
 
 ## Project Structure
@@ -96,6 +98,7 @@ bounty-gen/
 ## Available Examples
 
 ### Basic Examples
+
 - **fhe-counter** - Simple encrypted counter demonstrating FHE basics
 - **encrypt-single-value** - FHE encryption mechanism and common pitfalls
 - **encrypt-multiple-values** - Handling multiple encrypted values
@@ -105,10 +108,12 @@ bounty-gen/
 - **fhe-if-then-else** - Conditional operations on encrypted values
 
 ### Advanced Examples
+
 - **blind-auction** - Sealed-bid auction with confidential bids
 - **confidential-dutch-auction** - Dutch auction with encrypted prices
 
 ### OpenZeppelin Integration
+
 - **erc7984-example** - Confidential token standard implementation
 
 ## Core Concepts
@@ -124,27 +129,29 @@ FHEVM uses encryption binding where values are bound to `[contract, user]` pairs
 ### Critical Patterns
 
 **✅ DO: Grant Both Permissions**
+
 ```solidity
 FHE.allowThis(encryptedValue);        // Contract permission
 FHE.allow(encryptedValue, msg.sender); // User permission
 ```
 
 **❌ DON'T: Forget allowThis**
+
 ```solidity
 FHE.allow(encryptedValue, msg.sender); // Missing allowThis - will fail!
 ```
 
 **✅ DO: Match Encryption Signer**
+
 ```typescript
-const enc = await fhevm.createEncryptedInput(contractAddr, alice.address)
-    .add32(123).encrypt();
+const enc = await fhevm.createEncryptedInput(contractAddr, alice.address).add32(123).encrypt();
 await contract.connect(alice).operate(enc.handles[0], enc.inputProof);
 ```
 
 **❌ DON'T: Mismatch Signer**
+
 ```typescript
-const enc = await fhevm.createEncryptedInput(contractAddr, alice.address)
-    .add32(123).encrypt();
+const enc = await fhevm.createEncryptedInput(contractAddr, alice.address).add32(123).encrypt();
 await contract.connect(bob).operate(enc.handles[0], enc.inputProof); // Fails!
 ```
 
@@ -166,6 +173,7 @@ await contract.connect(bob).operate(enc.handles[0], enc.inputProof); // Fails!
    - Add to `EXAMPLES_CONFIG` in `scripts/generate-docs.js`
 
 4. **Generate Documentation**
+
    ```bash
    node scripts/generate-docs.js your-example
    ```
@@ -197,6 +205,7 @@ npm run lint
 ### create-fhevm-example.js
 
 Generates complete standalone repositories for **single examples**:
+
 - Clones base template
 - Copies contract and test files
 - Updates configuration
@@ -208,6 +217,7 @@ Generates complete standalone repositories for **single examples**:
 ### create-fhevm-category.js
 
 Generates projects with **multiple examples from a category**:
+
 - Copies all contracts from a category (basic, auctions, etc.)
 - Includes all corresponding tests
 - Generates unified deployment script
@@ -215,6 +225,7 @@ Generates projects with **multiple examples from a category**:
 - Perfect for learning multiple related concepts
 
 **Categories:**
+
 - **basic** (9 contracts) - Encryption, decryption, FHE operations
 - **auctions** (2 contracts) - Blind auction, Dutch auction
 - **openzeppelin** (4 contracts) - ERC7984, token wrappers, swaps
@@ -225,6 +236,7 @@ Generates projects with **multiple examples from a category**:
 ### generate-docs.js
 
 Creates GitBook documentation:
+
 - Extracts contract/test code
 - Generates formatted markdown
 - Updates SUMMARY.md index
@@ -255,6 +267,7 @@ Creates GitBook documentation:
 When `@fhevm/solidity` releases a new version:
 
 1. **Update Base Template**
+
    ```bash
    cd fhevm-hardhat-template/
    npm install @fhevm/solidity@latest
