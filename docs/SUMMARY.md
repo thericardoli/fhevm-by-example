@@ -12,3 +12,7 @@
   - [User decrypt multiple values](fhe-user-decrypt-multiple-values.md)
   - [Public Decrypt single value]()
   - [Public Decrypt multiple values]()
+
+## Access Control
+
+- [Access Control (Design B): capability vault + operator call chain](access-control.md)

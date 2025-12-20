@@ -1,13 +1,11 @@
 This example demonstrates how to perform addition operations on encrypted values.
 
-{% hint style="info" %}
-To run this example correctly, make sure the files are placed in the following directories:
+{% hint style="info" %} To run this example correctly, make sure the files are placed in the following directories:
 
 - `.sol` file → `<your-project-root-dir>/contracts/`
 - `.ts` file → `<your-project-root-dir>/test/`
 
-This ensures Hardhat can compile and test your contracts as expected.
-{% endhint %}
+This ensures Hardhat can compile and test your contracts as expected. {% endhint %}
 
 {% tabs %}
 
@@ -149,7 +147,6 @@ describe("FHEAdd", function () {
     expect(clearAplusB).to.equal(a + b);
   });
 });
-
 ```
 
 {% endtab %}
