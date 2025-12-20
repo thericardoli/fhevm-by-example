@@ -1,22 +1,26 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { FHE, ebool } from "@fhevm/solidity/lib/FHE.sol";
-import { ZamaEthereumConfig } from "@fhevm/solidity/config/ZamaConfig.sol";
+import {FHE, ebool} from "@fhevm/solidity/lib/FHE.sol";
+import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /**
  * @title HeadsOrTails
+ * @author Zama
  * @notice Implements a simple Heads or Tails game demonstrating public, permissionless decryption
  *         using the FHE.makePubliclyDecryptable feature.
  * @dev Inherits from ZamaEthereumConfig to access FHE functions like FHE.randEbool() and FHE.verifySignatures().
  */
 contract HeadsOrTails is ZamaEthereumConfig {
-    constructor() {}
+    error ZeroAddress();
+    error SamePlayer();
+    error GameNotRevealed();
+    error GameAlreadyRevealed();
 
     /**
      * @notice Simple counter to assign a unique ID to each new game.
      */
-    uint256 private counter = 0;
+    uint256 private counter;
 
     /**
      * @notice Defines the entire state for a single Heads or Tails game instance.
@@ -59,15 +63,14 @@ contract HeadsOrTails is ZamaEthereumConfig {
      * @param tailsPlayer The player address choosing Tails.
      */
     function headsOrTails(address headsPlayer, address tailsPlayer) external {
-        require(headsPlayer != address(0), "Heads player is address zero");
-        require(tailsPlayer != address(0), "Tails player is address zero");
-        require(headsPlayer != tailsPlayer, "Heads player and Tails player should be different");
+        if (headsPlayer == address(0) || tailsPlayer == address(0)) revert ZeroAddress();
+        if (headsPlayer == tailsPlayer) revert SamePlayer();
 
         // true: Heads
         // false: Tails
         ebool headsOrTailsResult = FHE.randEbool();
 
-        counter++;
+        ++counter;
 
         // gameId > 0
         uint256 gameId = counter;
@@ -109,7 +112,7 @@ contract HeadsOrTails is ZamaEthereumConfig {
      * @return The winner's address (address(0) if not yet revealed).
      */
     function getWinner(uint256 gameId) public view returns (address) {
-        require(games[gameId].winner != address(0), "Game winner not yet revealed");
+        if (games[gameId].winner == address(0)) revert GameNotRevealed();
         return games[gameId].winner;
     }
 
@@ -125,7 +128,7 @@ contract HeadsOrTails is ZamaEthereumConfig {
         bytes memory abiEncodedClearGameResult,
         bytes memory decryptionProof
     ) public {
-        require(games[gameId].winner == address(0), "Game winner already revealed");
+        if (games[gameId].winner != address(0)) revert GameAlreadyRevealed();
 
         // 1. FHE Verification: Build the list of ciphertexts (handles) and verify the proof.
         //    The verification checks that 'abiEncodedClearGameResult' is the true decryption

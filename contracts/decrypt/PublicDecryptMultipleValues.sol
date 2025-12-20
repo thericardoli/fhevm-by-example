@@ -1,22 +1,26 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { FHE, euint8 } from "@fhevm/solidity/lib/FHE.sol";
-import { ZamaEthereumConfig } from "@fhevm/solidity/config/ZamaConfig.sol";
+import {FHE, euint8} from "@fhevm/solidity/lib/FHE.sol";
+import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /**
  * @title HighestDieRoll
+ * @author Zama
  * @notice Implements a simple 8-sided Die Roll game demonstrating public, permissionless decryption
  *         using the FHE.makePubliclyDecryptable feature.
- * @dev Inherits from ZamaEthereumConfig to access FHE functions like FHE.randEbool() and FHE.verifySignatures().
+ * @dev Inherits from ZamaEthereumConfig to access FHE functions like FHE.randEuint8() and FHE.verifySignatures().
  */
 contract HighestDieRoll is ZamaEthereumConfig {
-    constructor() {}
+    error ZeroAddress();
+    error SamePlayer();
+    error GameNotRevealed();
+    error GameAlreadyRevealed();
 
     /**
      * @notice Simple counter to assign a unique ID to each new game.
      */
-    uint256 private counter = 0;
+    uint256 private counter;
 
     /**
      * @notice Defines the entire state for a single Heads or Tails game instance.
@@ -26,12 +30,13 @@ contract HighestDieRoll is ZamaEthereumConfig {
         address playerA;
         /// @notice The address of the player who chose Tails.
         address playerB;
-        /// @notice The core encrypted result. This is a publicly decryptable set of 4 handle.
+        /// @notice Encrypted die roll for playerA.
         euint8 playerAEncryptedDieRoll;
+        /// @notice Encrypted die roll for playerB.
         euint8 playerBEncryptedDieRoll;
-        /// @notice The clear address of the final winne, address(0) if draw, set after decryption and verification.
+        /// @notice Winner address; `address(0)` if draw. Set after decryption verification.
         address winner;
-        /// @notice true if the game result is revealed
+        /// @notice True if the game result is revealed.
         bool revealed;
     }
 
@@ -63,14 +68,13 @@ contract HighestDieRoll is ZamaEthereumConfig {
      * @param playerB The player address choosing Tails.
      */
     function highestDieRoll(address playerA, address playerB) external {
-        require(playerA != address(0), "playerA is address zero");
-        require(playerB != address(0), "playerB player is address zero");
-        require(playerA != playerB, "playerA and playerB should be different");
+        if (playerA == address(0) || playerB == address(0)) revert ZeroAddress();
+        if (playerA == playerB) revert SamePlayer();
 
         euint8 playerAEncryptedDieRoll = FHE.randEuint8();
         euint8 playerBEncryptedDieRoll = FHE.randEuint8();
 
-        counter++;
+        ++counter;
 
         // gameId > 0
         uint256 gameId = counter;
@@ -125,7 +129,7 @@ contract HighestDieRoll is ZamaEthereumConfig {
      * @return The winner's address (address(0) if not yet revealed or draw).
      */
     function getWinner(uint256 gameId) public view returns (address) {
-        require(games[gameId].revealed, "Game winner not yet revealed");
+        if (!games[gameId].revealed) revert GameNotRevealed();
         return games[gameId].winner;
     }
 
@@ -150,7 +154,7 @@ contract HighestDieRoll is ZamaEthereumConfig {
         bytes memory abiEncodedClearGameResult,
         bytes memory decryptionProof
     ) public {
-        require(!games[gameId].revealed, "Game already revealed");
+        if (games[gameId].revealed) revert GameAlreadyRevealed();
 
         // 1. FHE Verification: Build the list of ciphertexts (handles) and verify the proof.
         //    The verification checks that 'abiEncodedClearGameResult' is the true decryption
@@ -167,8 +171,8 @@ contract HighestDieRoll is ZamaEthereumConfig {
         FHE.checkSignatures(cts, abiEncodedClearGameResult, decryptionProof);
 
         // 2. Decode the clear result and determine the winner's address.
-        //    In this very specific case, the function argument `abiEncodedClearGameResult` could have been replaced by two
-        //    `uint8` instead of an abi-encoded uint8 pair. In this case, we should have to compute abi.encode on-chain
+        //    In this specific example, the argument `abiEncodedClearGameResult` could be replaced by two `uint8`
+        //    values instead of an ABI-encoded pair. In that case, we would compute `abi.encode(...)` on-chain.
         (uint8 decodedClearPlayerADieRoll, uint8 decodedClearPlayerBDieRoll) = abi.decode(
             abiEncodedClearGameResult,
             (uint8, uint8)
@@ -178,9 +182,14 @@ contract HighestDieRoll is ZamaEthereumConfig {
         decodedClearPlayerADieRoll = (decodedClearPlayerADieRoll % 8) + 1;
         decodedClearPlayerBDieRoll = (decodedClearPlayerBDieRoll % 8) + 1;
 
-        address winner = decodedClearPlayerADieRoll > decodedClearPlayerBDieRoll
-            ? games[gameId].playerA
-            : (decodedClearPlayerADieRoll < decodedClearPlayerBDieRoll ? games[gameId].playerB : address(0));
+        address winner;
+        if (decodedClearPlayerADieRoll > decodedClearPlayerBDieRoll) {
+            winner = games[gameId].playerA;
+        } else if (decodedClearPlayerADieRoll < decodedClearPlayerBDieRoll) {
+            winner = games[gameId].playerB;
+        } else {
+            winner = address(0);
+        }
 
         // 3. Store the revealed flag
         games[gameId].revealed = true;
