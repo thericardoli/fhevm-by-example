@@ -1,12 +1,18 @@
-import { UserDecryptMultipleValues, UserDecryptMultipleValues__factory } from "../../../types";
-import type { Signers } from "../../types";
 import { HardhatFhevmRuntimeEnvironment } from "@fhevm/hardhat-plugin";
 import { utils as fhevm_utils } from "@fhevm/mock-utils";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { DecryptedResults } from "@zama-fhe/relayer-sdk";
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import * as hre from "hardhat";
+
+import { UserDecryptMultipleValues, UserDecryptMultipleValues__factory } from "../types";
+
+type HexString = `0x${string}`;
+
+type Signers = {
+  owner: HardhatEthersSigner;
+  alice: HardhatEthersSigner;
+};
 
 async function deployFixture() {
   // Contracts are deployed using the first signer/account by default
@@ -48,9 +54,9 @@ describe("UserDecryptMultipleValues", function () {
     const tx = await contract.connect(signers.alice).initialize(true, 123456, 78901234567);
     await tx.wait();
 
-    const encryptedBool = await contract.encryptedBool();
-    const encryptedUint32 = await contract.encryptedUint32();
-    const encryptedUint64 = await contract.encryptedUint64();
+    const encryptedBool = (await contract.encryptedBool()) as HexString;
+    const encryptedUint32 = (await contract.encryptedUint32()) as HexString;
+    const encryptedUint64 = (await contract.encryptedUint64()) as HexString;
 
     // The FHEVM Hardhat plugin provides a set of convenient helper functions
     // that make it easy to perform FHEVM operations within your Hardhat environment.
@@ -68,7 +74,7 @@ describe("UserDecryptMultipleValues", function () {
       aliceEip712.message,
     );
 
-    const decrytepResults: DecryptedResults = await fhevm.userDecrypt(
+    const decrytepResults = await fhevm.userDecrypt(
       [
         { handle: encryptedBool, contractAddress: contractAddress },
         { handle: encryptedUint32, contractAddress: contractAddress },

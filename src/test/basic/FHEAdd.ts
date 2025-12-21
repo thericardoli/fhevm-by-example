@@ -4,8 +4,12 @@ import { expect } from "chai";
 import { ethers } from "hardhat";
 import * as hre from "hardhat";
 
-import { FHEAdd, FHEAdd__factory } from "../../../types";
-import type { Signers } from "../../types";
+import { FHEAdd, FHEAdd__factory } from "../types";
+
+type Signers = {
+  owner: HardhatEthersSigner;
+  alice: HardhatEthersSigner;
+};
 
 async function deployFixture() {
   // Contracts are deployed using the first signer/account by default

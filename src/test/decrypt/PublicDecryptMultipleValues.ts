@@ -5,8 +5,13 @@ import { ethers as EthersT } from "ethers";
 import { ethers, fhevm } from "hardhat";
 import * as hre from "hardhat";
 
-import { HighestDieRoll, HighestDieRoll__factory } from "../../../typechain-types";
-import { Signers } from "../signers";
+import { HighestDieRoll, HighestDieRoll__factory } from "../types";
+
+type Signers = {
+  owner: HardhatEthersSigner;
+  alice: HardhatEthersSigner;
+  bob: HardhatEthersSigner;
+};
 
 async function deployFixture() {
   // Contracts are deployed using the first signer/account by default
