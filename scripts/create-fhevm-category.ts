@@ -3,9 +3,9 @@
 /**
  * create-fhevm-category - CLI tool to generate FHEVM projects with multiple examples from a category
  *
- * Usage: tsx src/scripts/create-fhevm-category.ts <category> [output-dir]
+ * Usage: tsx scripts/create-fhevm-category.ts <category> [output-dir]
  *
- * Example: tsx src/scripts/create-fhevm-category.ts basic ./output/fhevm-basic-examples
+ * Example: tsx scripts/create-fhevm-category.ts basic ./output/fhevm-basic-examples
  */
 
 import * as fs from "fs";
@@ -61,24 +61,24 @@ const CATEGORIES: Record<string, CategoryConfig> = {
     name: "Basic FHEVM Examples",
     description: "Fundamental FHEVM operations including encryption, decryption, and basic FHE operations",
     contracts: [
-      { path: "src/contracts/basic/FHECounter.sol", test: "src/test/basic/FHECounter.ts" },
-      { path: "src/contracts/encrypt/EncryptSingleValue.sol", test: "src/test/encrypt/EncryptSingleValue.ts" },
-      { path: "src/contracts/encrypt/EncryptMultipleValues.sol", test: "src/test/encrypt/EncryptMultipleValues.ts" },
-      { path: "src/contracts/decrypt/UserDecryptSingleValue.sol", test: "src/test/decrypt/UserDecryptSingleValue.ts" },
+      { path: "src/basic/contracts/FHECounter.sol", test: "src/basic/test/FHECounter.ts" },
+      { path: "src/encrypt/contracts/EncryptSingleValue.sol", test: "src/encrypt/test/EncryptSingleValue.ts" },
+      { path: "src/encrypt/contracts/EncryptMultipleValues.sol", test: "src/encrypt/test/EncryptMultipleValues.ts" },
+      { path: "src/decrypt/contracts/UserDecryptSingleValue.sol", test: "src/decrypt/test/UserDecryptSingleValue.ts" },
       {
-        path: "src/contracts/decrypt/UserDecryptMultipleValues.sol",
-        test: "src/test/decrypt/UserDecryptMultipleValues.ts",
+        path: "src/decrypt/contracts/UserDecryptMultipleValues.sol",
+        test: "src/decrypt/test/UserDecryptMultipleValues.ts",
       },
       {
-        path: "src/contracts/decrypt/PublicDecryptSingleValue.sol",
-        test: "src/test/decrypt/PublicDecryptSingleValue.ts",
+        path: "src/decrypt/contracts/PublicDecryptSingleValue.sol",
+        test: "src/decrypt/test/PublicDecryptSingleValue.ts",
       },
       {
-        path: "src/contracts/decrypt/PublicDecryptMultipleValues.sol",
-        test: "src/test/decrypt/PublicDecryptMultipleValues.ts",
+        path: "src/decrypt/contracts/PublicDecryptMultipleValues.sol",
+        test: "src/decrypt/test/PublicDecryptMultipleValues.ts",
       },
-      { path: "src/contracts/basic/FHEAdd.sol", test: "src/test/basic/FHEAdd.ts" },
-      { path: "src/contracts/basic/FHEIfThenElse.sol", test: "src/test/basic/FHEIfThenElse.ts" },
+      { path: "src/basic/contracts/FHEAdd.sol", test: "src/basic/test/FHEAdd.ts" },
+      { path: "src/basic/contracts/FHEIfThenElse.sol", test: "src/basic/test/FHEIfThenElse.ts" },
     ],
   },
   auctions: {
@@ -86,13 +86,13 @@ const CATEGORIES: Record<string, CategoryConfig> = {
     description: "Advanced auction implementations using confidential bids and prices",
     contracts: [
       {
-        path: "src/contracts/auctions/BlindAuction.sol",
-        test: "src/test/blindAuction/BlindAuction.ts",
-        fixture: "src/test/blindAuction/BlindAuction.fixture.ts",
+        path: "src/auctions/contracts/BlindAuction.sol",
+        test: "src/blindAuction/test/BlindAuction.ts",
+        fixture: "src/blindAuction/test/BlindAuction.fixture.ts",
       },
       {
-        path: "src/contracts/auctions/ConfidentialDutchAuction.sol",
-        test: "src/test/confidentialDutchAuction/ConfidentialDutchAuction.ts",
+        path: "src/auctions/contracts/ConfidentialDutchAuction.sol",
+        test: "src/confidentialDutchAuction/test/ConfidentialDutchAuction.ts",
       },
     ],
   },
@@ -101,21 +101,21 @@ const CATEGORIES: Record<string, CategoryConfig> = {
     description: "ERC7984 and confidential token implementations using OpenZeppelin library",
     contracts: [
       {
-        path: "src/contracts/openzeppelin-confidential-contracts/ERC7984Example.sol",
-        test: "src/test/openzeppelin-confidential-contracts/confidentialToken/confToken.test.ts",
-        fixture: "src/test/openzeppelin-confidential-contracts/confidentialToken/confToken.fixture.ts",
+        path: "src/openzeppelin-confidential-contracts/contracts/ERC7984Example.sol",
+        test: "src/openzeppelin-confidential-contracts/test/confidentialToken/confToken.test.ts",
+        fixture: "src/openzeppelin-confidential-contracts/test/confidentialToken/confToken.fixture.ts",
       },
       {
-        path: "src/contracts/openzeppelin-confidential-contracts/ERC7984ERC20WrapperMock.sol",
-        test: "src/test/openzeppelin-confidential-contracts/ERC7984Wrapper.test.ts",
+        path: "src/openzeppelin-confidential-contracts/contracts/ERC7984ERC20WrapperMock.sol",
+        test: "src/openzeppelin-confidential-contracts/test/ERC7984Wrapper.test.ts",
       },
       {
-        path: "src/contracts/openzeppelin-confidential-contracts/SwapERC7984ToERC20.sol",
-        test: "src/test/openzeppelin-confidential-contracts/ERC7984Wrapper.test.ts",
+        path: "src/openzeppelin-confidential-contracts/contracts/SwapERC7984ToERC20.sol",
+        test: "src/openzeppelin-confidential-contracts/test/ERC7984Wrapper.test.ts",
       },
       {
-        path: "src/contracts/openzeppelin-confidential-contracts/SwapERC7984ToERC7984.sol",
-        test: "src/test/openzeppelin-confidential-contracts/ERC7984Wrapper.test.ts",
+        path: "src/openzeppelin-confidential-contracts/contracts/SwapERC7984ToERC7984.sol",
+        test: "src/openzeppelin-confidential-contracts/test/ERC7984Wrapper.test.ts",
       },
     ],
     additionalDeps: {
@@ -127,14 +127,14 @@ const CATEGORIES: Record<string, CategoryConfig> = {
     description: "Privacy-preserving game implementations using FHEVM",
     contracts: [
       {
-        path: "src/contracts/fheWordle/FHEWordle.sol",
-        test: "src/test/fheWordle/FHEwordle.ts",
-        fixture: "src/test/fheWordle/FHEwordle.fixture.ts",
-        additionalFiles: ["src/test/fheWordle/validWordsList.ts", "src/test/fheWordle/wordslist.ts"],
+        path: "src/fheWordle/contracts/FHEWordle.sol",
+        test: "src/fheWordle/test/FHEwordle.ts",
+        fixture: "src/fheWordle/test/FHEwordle.fixture.ts",
+        additionalFiles: ["src/fheWordle/test/validWordsList.ts", "src/fheWordle/test/wordslist.ts"],
       },
       {
-        path: "src/contracts/fheWordle/FHEWordleFactory.sol",
-        test: "src/test/fheWordle/FHEwordle.ts",
+        path: "src/fheWordle/contracts/FHEWordleFactory.sol",
+        test: "src/fheWordle/test/FHEwordle.ts",
       },
     ],
   },
@@ -315,7 +315,7 @@ This project is licensed under the BSD-3-Clause-Clear License.
 }
 
 function createCategoryProject(category: string, outputDir: string): void {
-  const rootDir = path.resolve(__dirname, "../..");
+  const rootDir = path.resolve(__dirname, "..");
   const templateDir = path.join(rootDir, "fhevm-hardhat-template");
 
   // Validate category
@@ -478,7 +478,7 @@ function main(): void {
 
   if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
     log("FHEVM Category Project Generator", Color.Cyan);
-    log("\nUsage: tsx src/scripts/create-fhevm-category.ts <category> [output-dir]\n");
+    log("\nUsage: tsx scripts/create-fhevm-category.ts <category> [output-dir]\n");
     log("Available categories:", Color.Yellow);
     Object.entries(CATEGORIES).forEach(([key, info]) => {
       log(`  ${key}`, Color.Green);
@@ -487,8 +487,8 @@ function main(): void {
       log(`    Contracts: ${info.contracts.length}`, Color.Blue);
     });
     log("\nExamples:", Color.Yellow);
-    log("  tsx src/scripts/create-fhevm-category.ts basic ./output/basic-examples");
-    log("  tsx src/scripts/create-fhevm-category.ts auctions ./output/auction-examples\n");
+    log("  tsx scripts/create-fhevm-category.ts basic ./output/basic-examples");
+    log("  tsx scripts/create-fhevm-category.ts auctions ./output/auction-examples\n");
     process.exit(0);
   }
 
