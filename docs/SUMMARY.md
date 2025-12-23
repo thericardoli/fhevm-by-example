@@ -1,18 +1,46 @@
-## Basic
+# Summary
 
-- [FHE counter](fhe-counter.md)
-- FHE Operations
-  - [Add](fheadd.md)
-  - [If then else](fheifthenelse.md)
-- Encryption
-  - [Encrypt single value](fhe-encrypt-single-value.md)
-  - [Encrypt multiple values](fhe-encrypt-multiple-values.md)
-- Decryption
-  - [User decrypt single value](fhe-user-decrypt-single-value.md)
-  - [User decrypt multiple values](fhe-user-decrypt-multiple-values.md)
-  - [Public Decrypt single value]()
-  - [Public Decrypt multiple values]()
+- [Introduction](README.md)
+
+## Getting Started
+
+- [FHE Counter](fhe-counter.md)
+
+## FHE Operations
+
+- [Addition](fheadd.md)
+- [Conditional Select](fheifthenelse.md)
+
+## Encryption
+
+- [Encrypt Single Value](fhe-encrypt-single-value.md)
+- [Encrypt Multiple Values](fhe-encrypt-multiple-values.md)
+
+## Decryption
+
+- [User Decrypt Single Value](fhe-user-decrypt-single-value.md)
+- [User Decrypt Multiple Values](fhe-user-decrypt-multiple-values.md)
 
 ## Access Control
 
-- [Access Control (Design B): capability vault + operator call chain](access-control.md)
+- [Capability Vault Pattern](access-control.md)
+
+## Input Proofs
+
+- [Overview](input-proof/README.md)
+  - [What is an Input Proof?](input-proof/01-what-is-input-proof.md)
+  - [Contract Walkthrough](input-proof/02-contract-walkthrough.md)
+  - [Tests Walkthrough](input-proof/03-tests-walkthrough.md)
+  - [Tasks Walkthrough](input-proof/04-tasks-walkthrough.md)
+  - [Troubleshooting](input-proof/05-troubleshooting.md)
+
+## Anti-Patterns
+
+- [Overview](anti-patterns/README.md)
+  - [Ciphertext Handles in Views](anti-patterns/01-ciphertext-handles-in-views.md)
+  - [ACL Permission Mistakes](anti-patterns/02-acl-mistakes.md)
+  - [Cross-User Proof Binding](anti-patterns/03-cross-user-proof-binding.md)
+  - [Public State Exposure](anti-patterns/04-public-state-and-surface-area.md)
+  - [Public Decrypt Pitfalls](anti-patterns/05-public-decrypt-pitfalls.md)
+  - [Running Tests & Tasks](anti-patterns/06-how-to-run-tests-and-tasks.md)
+  - [Security Checklist](anti-patterns/07-checklist.md)
