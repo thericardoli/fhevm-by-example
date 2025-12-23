@@ -11,8 +11,11 @@ Virtual Machine). Unlike traditional blockchains where all data is public, FHEVM
 - **Encrypted computation** - Perform arithmetic and logic on ciphertexts
 - **Selective disclosure** - Reveal data only to authorized parties
 
-{% hint style="info" %} **New to FHE?** Start with the [FHE Counter](fhe-counter.md) example to understand the basics
-before diving into advanced topics. {% endhint %}
+{% hint style="info" %} 
+**New to FHE?** 
+Start with the [FHE Counter](fhe-counter.md) example to understand the basics
+before diving into advanced topics. 
+{% endhint %}
 
 ## Learning path
 

@@ -1,306 +1,123 @@
-This example demonstrates ciphertext handles as capabilities: a vault contract stores a per-user encrypted secret, then
-uses a whitelisted operator with `allowTransient` to perform same-transaction computations safely.
+# Access Control (Design B): ciphertext handles as capabilities
 
-{% hint style="info" %} To run this example correctly, make sure the files are placed in the following directories:
+This chapter demonstrates a **production-leaning** access-control pattern for FHEVM:
 
-- `.sol` file → `<your-project-root-dir>/contracts/`
-- `.ts` file → `<your-project-root-dir>/test/`
+- an on-chain encrypted value is a ciphertext **handle** (`euint32`, `ebool`, ...),
+- permissions on that handle act like a **capability**: knowing the handle is not enough to decrypt/use it.
 
-This ensures Hardhat can compile and test your contracts as expected. {% endhint %}
+The example implements a safe call-chain pattern:
 
-{% tabs %}
+1. `CapabilityVault` stores **one encrypted secret per user**.
+2. A trusted `CapabilityOperator` performs a computation **within the same transaction**.
+3. Permissions are enforced via:
+   - `FHE.allowThis(handle)` (contract persistent permission)
+   - `FHE.allow(handle, user)` (user persistent permission for `userDecrypt`)
+   - `FHE.allowTransient(handle, spender)` (same-tx call-chain permission)
 
-{% tab title="CapabilityVault.sol" %}
+{% hint style="warning" %} `allowTransient` is **not a sandbox**.
 
-```solidity
-// SPDX-License-Identifier: BSD-3-Clause-Clear
-pragma solidity ^0.8.24;
+If you transiently authorize an operator, it can do anything it wants with the granted handle(s) **within that
+transaction** (including composing further computations and re-authorizing other contracts).
 
-import { FHE, euint32, externalEuint32 } from "@fhevm/solidity/lib/FHE.sol";
-import { ZamaEthereumConfig } from "@fhevm/solidity/config/ZamaConfig.sol";
+Treat the operator as a **trusted component**: whitelist, version, and audit it. {% endhint %}
 
-import { CapabilityOperator } from "./CapabilityOperator.sol";
+## Quickstart
 
-/**
- * @title CapabilityVault
- * @notice Design-B access-control demo: treat ciphertext handles as capabilities.
- *
- * Each user stores their own encrypted secret in the vault.
- * To compute on it via an operator contract, the vault:
- * - transiently authorizes the operator to use the secret handle in the same tx,
- * - calls the operator, which creates an output handle and transiently authorizes the vault,
- * - then persists and grants the output handle to the user.
- */
-contract CapabilityVault is ZamaEthereumConfig {
-  error NotOwner();
-  error OperatorNotWhitelisted();
-  error SecretNotSet();
+### 1) Generate a standalone Hardhat repo
 
-  address public owner;
+From this generator repo root:
 
-  mapping(address => euint32) private _secretOf;
-  mapping(address => bool) private _hasSecret;
-
-  mapping(address => euint32) private _lastResultOf;
-
-  mapping(address => bool) public isOperator;
-
-  constructor() {
-    owner = msg.sender;
-  }
-
-  modifier onlyOwner() {
-    if (msg.sender != owner) revert NotOwner();
-    _;
-  }
-
-  function registerOperator(address operator, bool allowed) external onlyOwner {
-    isOperator[operator] = allowed;
-  }
-
-  function getMySecret() external view returns (euint32) {
-    return _secretOf[msg.sender];
-  }
-
-  function getMyLastResult() external view returns (euint32) {
-    return _lastResultOf[msg.sender];
-  }
-
-  function setMySecret(externalEuint32 input, bytes calldata inputProof) external {
-    euint32 secret = FHE.fromExternal(input, inputProof);
-
-    // Persist contract permission and grant user permission.
-    FHE.allowThis(secret);
-    FHE.allow(secret, msg.sender);
-
-    _secretOf[msg.sender] = secret;
-    _hasSecret[msg.sender] = true;
-  }
-
-  function computeMySecretPlusOneViaOperator(address operator) external returns (euint32 out) {
-    if (!isOperator[operator]) revert OperatorNotWhitelisted();
-
-    if (!_hasSecret[msg.sender]) revert SecretNotSet();
-    euint32 secret = _secretOf[msg.sender];
-
-    // Transiently authorize the operator for this transaction.
-    FHE.allowTransient(secret, operator);
-
-    // Operator computes `out` in its own contract context and transiently authorizes this vault.
-    out = CapabilityOperator(operator).addOne(secret);
-
-    // Persist output permissions in this contract context, then grant user access.
-    FHE.allowThis(out);
-    FHE.allow(out, msg.sender);
-
-    _lastResultOf[msg.sender] = out;
-  }
-
-  function computeMySecretViaOperatorWithoutTransient(address operator) external returns (euint32 out) {
-    if (!isOperator[operator]) revert OperatorNotWhitelisted();
-
-    if (!_hasSecret[msg.sender]) revert SecretNotSet();
-    euint32 secret = _secretOf[msg.sender];
-
-    // Intentionally missing: FHE.allowTransient(secret, operator)
-    out = CapabilityOperator(operator).addOne(secret);
-  }
-
-  function computeMySecretViaOperatorWrongTransient(address allowed, address operator) external returns (euint32 out) {
-    if (!isOperator[operator]) revert OperatorNotWhitelisted();
-
-    if (!_hasSecret[msg.sender]) revert SecretNotSet();
-    euint32 secret = _secretOf[msg.sender];
-
-    // Authorize the wrong address.
-    FHE.allowTransient(secret, allowed);
-    out = CapabilityOperator(operator).addOne(secret);
-  }
-
-  function bad_missingAllowThisOnOutput(
-    externalEuint32 input,
-    bytes calldata inputProof
-  ) external returns (euint32 out) {
-    euint32 ciphertext = FHE.fromExternal(input, inputProof);
-
-    out = FHE.add(ciphertext, FHE.asEuint32(1));
-
-    // Intentionally missing: FHE.allowThis(out)
-    FHE.allow(out, msg.sender);
-
-    _lastResultOf[msg.sender] = out;
-  }
-}
+```bash
+npm run create-example access-control output/access-control
 ```
 
-{% endtab %}
+### 2) Compile + test + lint
 
-{% tab title="CapabilityVault.ts" %}
+Inside the generated repo:
 
-```typescript
-import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-import { ethers, fhevm } from "hardhat";
-import { expect } from "chai";
-import { FhevmType } from "@fhevm/hardhat-plugin";
-
-type Signers = {
-  deployer: HardhatEthersSigner;
-  alice: HardhatEthersSigner;
-  bob: HardhatEthersSigner;
-};
-
-async function deployFixture() {
-  const vaultFactory = await ethers.getContractFactory("CapabilityVault");
-  const vault = await vaultFactory.deploy();
-  const vaultAddress = await vault.getAddress();
-
-  const operatorFactory = await ethers.getContractFactory("CapabilityOperator");
-  const operator = await operatorFactory.deploy();
-  const operatorAddress = await operator.getAddress();
-
-  return { vault, vaultAddress, operator, operatorAddress };
-}
-
-async function expectRevert(promise: Promise<unknown>) {
-  let reverted = false;
-  try {
-    await promise;
-  } catch {
-    reverted = true;
-  }
-  expect(reverted).to.eq(true);
-}
-
-describe("CapabilityVault (access-control design B)", function () {
-  let signers: Signers;
-  let vault: any;
-  let vaultAddress: string;
-  let operator: any;
-  let operatorAddress: string;
-
-  before(async function () {
-    const ethSigners: HardhatEthersSigner[] = await ethers.getSigners();
-    signers = {
-      deployer: ethSigners[0],
-      alice: ethSigners[1],
-      bob: ethSigners[2],
-    };
-  });
-
-  beforeEach(async function () {
-    if (!fhevm.isMock) {
-      console.warn(`This hardhat test suite cannot run on Sepolia Testnet`);
-      this.skip();
-    }
-
-    ({ vault, vaultAddress, operator, operatorAddress } = await deployFixture());
-
-    await (await vault.connect(signers.deployer).registerOperator(operatorAddress, true)).wait();
-  });
-
-  it("setMySecret grants allow + allowThis (caller can user-decrypt secret)", async function () {
-    const clearSecret = 123;
-
-    const encryptedInput = await fhevm
-      .createEncryptedInput(vaultAddress, signers.alice.address)
-      .add32(clearSecret)
-      .encrypt();
-
-    await (await vault.connect(signers.alice).setMySecret(encryptedInput.handles[0], encryptedInput.inputProof)).wait();
-
-    const secretHandle = await vault.connect(signers.alice).getMySecret();
-    const decrypted = await fhevm.userDecryptEuint(FhevmType.euint32, secretHandle, vaultAddress, signers.alice);
-    expect(decrypted).to.eq(clearSecret);
-  });
-
-  it("computeMySecretPlusOneViaOperator: operator call-chain works, output decryptable by user", async function () {
-    const clearSecret = 41;
-
-    const encryptedInput = await fhevm
-      .createEncryptedInput(vaultAddress, signers.alice.address)
-      .add32(clearSecret)
-      .encrypt();
-
-    await (await vault.connect(signers.alice).setMySecret(encryptedInput.handles[0], encryptedInput.inputProof)).wait();
-
-    await (await vault.connect(signers.alice).computeMySecretPlusOneViaOperator(operatorAddress)).wait();
-
-    const outHandle = await vault.connect(signers.alice).getMyLastResult();
-    const decrypted = await fhevm.userDecryptEuint(FhevmType.euint32, outHandle, vaultAddress, signers.alice);
-    expect(decrypted).to.eq(clearSecret + 1);
-  });
-
-  it("reverts for non-whitelisted operator", async function () {
-    const clearSecret = 1;
-
-    const encryptedInput = await fhevm
-      .createEncryptedInput(vaultAddress, signers.alice.address)
-      .add32(clearSecret)
-      .encrypt();
-
-    await (await vault.connect(signers.alice).setMySecret(encryptedInput.handles[0], encryptedInput.inputProof)).wait();
-
-    await (await vault.connect(signers.deployer).registerOperator(operatorAddress, false)).wait();
-
-    await expectRevert(vault.connect(signers.alice).computeMySecretPlusOneViaOperator(operatorAddress));
-  });
-
-  it("reverts when calling operator without allowTransient", async function () {
-    const clearSecret = 9;
-
-    const encryptedInput = await fhevm
-      .createEncryptedInput(vaultAddress, signers.alice.address)
-      .add32(clearSecret)
-      .encrypt();
-
-    await (await vault.connect(signers.alice).setMySecret(encryptedInput.handles[0], encryptedInput.inputProof)).wait();
-
-    await expectRevert(vault.connect(signers.alice).computeMySecretViaOperatorWithoutTransient(operatorAddress));
-  });
-
-  it("reverts when allowTransient is granted to the wrong address", async function () {
-    const clearSecret = 7;
-
-    const encryptedInput = await fhevm
-      .createEncryptedInput(vaultAddress, signers.alice.address)
-      .add32(clearSecret)
-      .encrypt();
-
-    await (await vault.connect(signers.alice).setMySecret(encryptedInput.handles[0], encryptedInput.inputProof)).wait();
-
-    await expectRevert(
-      vault.connect(signers.alice).computeMySecretViaOperatorWrongTransient(signers.bob.address, operatorAddress),
-    );
-  });
-
-  it("bad_missingAllowThisOnOutput: tx succeeds but userDecrypt must fail", async function () {
-    const clearSecret = 77;
-
-    const encryptedInput = await fhevm
-      .createEncryptedInput(vaultAddress, signers.alice.address)
-      .add32(clearSecret)
-      .encrypt();
-
-    await (
-      await vault
-        .connect(signers.alice)
-        .bad_missingAllowThisOnOutput(encryptedInput.handles[0], encryptedInput.inputProof)
-    ).wait();
-
-    const outHandle = await vault.connect(signers.alice).getMyLastResult();
-
-    let failed = false;
-    try {
-      await fhevm.userDecryptEuint(FhevmType.euint32, outHandle, vaultAddress, signers.alice);
-    } catch {
-      failed = true;
-    }
-
-    expect(failed).to.eq(true);
-  });
-});
+```bash
+cd output/access-control
+npm install
+npm run compile
+npm run test
+npm run lint
 ```
 
-{% endtab %}
+## Contract walkthrough
 
-{% endtabs %}
+### Why both `allowThis` and `allow(user)`?
+
+- `FHE.allowThis(handle)` gives the **contract** persistent permission to keep using the ciphertext across transactions.
+  Forgetting it often leads to a confusing failure mode: the tx that produced the ciphertext succeeds, but later
+  operations and/or decryption fail.
+- `FHE.allow(handle, user)` gives the **user** permission to `userDecrypt`. Knowing the handle value is never
+  sufficient.
+
+### The safe call-chain pattern (Vault → Operator → Vault)
+
+In `CapabilityVault.computeMySecretPlusOneViaOperator`:
+
+1. Vault transiently authorizes the operator on the user's secret handle: `FHE.allowTransient(secret, operator)`
+2. Vault calls the operator.
+3. Operator checks it is allowed (`FHE.isAllowed`) and computes `out`.
+4. Operator transiently authorizes the vault on `out`.
+5. Vault persists permissions on `out` with `allowThis(out)` and grants the user with `allow(out, msg.sender)`.
+
+This example also adds a guardrail:
+
+> If the operator forgets to authorize the output handle back to the vault, the vault reverts with
+> `OutputNotAllowedToVault`.
+
+That turns a subtle permission failure into a stable, teachable error.
+
+## Tests walkthrough (success + failure cases)
+
+The test suite lives at:
+
+- `src/access-control/test/CapabilityVault.ts`
+
+It is designed to show both:
+
+- ✅ what works,
+- ❌ what fails (and why).
+
+Covered cases:
+
+- ✅ `setMySecret` grants `allowThis` + `allow(user)` (caller can `userDecrypt`).
+- ✅ `computeMySecretPlusOneViaOperator` succeeds only when the same-tx transient call-chain is set up correctly.
+- ❌ non-owner cannot call `registerOperator`.
+- ❌ compute before `setMySecret` → `SecretNotSet`.
+- ❌ operator not whitelisted → `OperatorNotWhitelisted`.
+- ❌ missing transient authorization on input → operator reverts `NotAllowed`.
+- ❌ transient authorization granted to the wrong address → operator reverts `NotAllowed`.
+- ❌ transient permissions do not persist across transactions.
+- ❌ different user cannot `userDecrypt` even if they know the handle.
+- ❌ forgetting `allowThis` on an output: tx can succeed, but later `userDecrypt` fails.
+- ❌ operator forgets to authorize output back to the vault → `OutputNotAllowedToVault`.
+
+## Hardhat tasks (CLI)
+
+Deploy first:
+
+```bash
+npx hardhat --network anvil deploy --tags AccessControl
+```
+
+Then try:
+
+```bash
+npx hardhat --network anvil access-control:address
+
+npx hardhat --network anvil access-control:set-secret --value 123
+npx hardhat --network anvil access-control:get-secret
+
+npx hardhat --network anvil access-control:compute-plus-one
+npx hardhat --network anvil access-control:get-last-result
+```
+
+## Troubleshooting
+
+- **"I can read the handle but can't decrypt"**: you likely forgot `FHE.allow(handle, user)`.
+- **"Tx succeeded but later decrypt failed"**: you likely forgot `FHE.allowThis(handle)` on an output.
+- **"Operator NotAllowed"**: you likely forgot `allowTransient` on the input handle, or granted it to the wrong address.
+- **"Transient doesn't work in the next tx"**: expected. `allowTransient` only lasts for the current transaction.

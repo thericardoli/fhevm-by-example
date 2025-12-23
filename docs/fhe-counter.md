@@ -24,12 +24,6 @@ confidential applications like private voting, sealed-bid auctions, or encrypted
 - How to manage ciphertext permissions so users can decrypt results
 {% endhint %}
 
-## Prerequisites
-
-- Basic Solidity knowledge (state variables, functions, modifiers)
-- Hardhat development environment set up
-- Understanding of how counters work in regular Solidity
-
 ## Quickstart
 
 ### 1. Generate a Standalone Repository
