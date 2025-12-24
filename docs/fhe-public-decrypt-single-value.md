@@ -16,7 +16,7 @@ Public decryption is essential for applications that need to reveal outcomes:
 This example implements a **Heads or Tails** game where two players compete, the result is generated using encrypted
 randomness, and anyone can trigger the reveal with a cryptographic proof.
 
-{% hint style="info" %} 
+{% hint style="info" %}
 **What you'll learn:**
 - How `FHE.makePubliclyDecryptable()` marks a ciphertext for public reveal
 - How to request decryption from the Zama Relayer using `fhevm.publicDecrypt()`

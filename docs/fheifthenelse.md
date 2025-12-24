@@ -29,12 +29,13 @@ returns the appropriate result without revealing which was chosen.
 ciphertext handles, not actual `true`/`false` values. The compiler will reject this, and even if it compiled, it would
 leak information. {% endhint %}
 
-{% hint style="info" %} **What you'll learn:**
-
+{% hint style="info" %}
+**What you'll learn:**
 - Why regular `if/else` statements don't work with encrypted values
 - How `FHE.ge()` produces an encrypted boolean (`ebool`)
 - How `FHE.select()` implements branchless conditional logic
-- Why both branches are always evaluated (no short-circuiting) {% endhint %}
+- Why both branches are always evaluated (no short-circuiting) 
+{% endhint %}
 
 ## Quickstart
 

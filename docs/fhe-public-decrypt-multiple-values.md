@@ -15,7 +15,7 @@ Batch public decryption is important for:
 - **Efficiency**: One proof covers multiple values, reducing verification overhead
 - **Consistency**: Ensures related values are revealed together or not at all
 
-{% hint style="info" %} 
+{% hint style="info" %}
 **What you'll learn:**
 - How to decrypt multiple values with `fhevm.publicDecrypt([handle1, handle2, ...])`
 - Why handle order in `cts[]` must match the order used when requesting decryption

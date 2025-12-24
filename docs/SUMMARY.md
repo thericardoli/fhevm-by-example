@@ -25,6 +25,13 @@
 
 - [Capability Vault Pattern](access-control.md)
 
+## ERC7984 (Confidential Tokens)
+
+- [ERC7984 Basic](erc7984-basic.md)
+- [ERC7984 Wrapper (ERC7984 ↔ ERC20)](erc7984-wrapper.md)
+- [Swap ERC7984 → ERC20](swap-erc7984-to-erc20.md)
+- [Swap ERC7984 → ERC7984](swap-erc7984-to-erc7984.md)
+
 ## Input Proofs
 
 - [Overview](input-proof/README.md)

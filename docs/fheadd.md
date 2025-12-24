@@ -12,12 +12,13 @@ trigger computations—while still controlling who can decrypt the results.
 
 This example answers a critical question: **"If Alice encrypts the inputs, how can Bob compute on them?"**
 
-{% hint style="info" %} **What you'll learn:**
-
+{% hint style="info" %}
+**What you'll learn:**
 - How contract-level permissions differ from user-level permissions
 - Why `FHE.allowThis()` enables computation by any caller
 - How ephemeral (transaction-scoped) permissions work
-- Why the person who calls `computeAPlusB()` gets decryption rights {% endhint %}
+- Why the person who calls `computeAPlusB()` gets decryption rights 
+{% endhint %}
 
 ## Quickstart
 

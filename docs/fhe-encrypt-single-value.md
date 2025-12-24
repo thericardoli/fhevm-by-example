@@ -16,7 +16,7 @@ Client-side encryption is fundamental to FHEVM because:
 This example also demonstrates a **critical security pitfall**: what happens when the wrong user tries to submit an
 encrypted value that was bound to someone else.
 
-{% hint style="info" %} 
+{% hint style="info" %}
 **What you'll learn:**
 - How to create encrypted inputs using `fhevm.createEncryptedInput()`
 - How encryption binding works with `(contractAddress, userAddress)` pairs
