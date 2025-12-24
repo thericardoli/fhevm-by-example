@@ -21,7 +21,7 @@ encrypted value that was bound to someone else.
 - How to create encrypted inputs using `fhevm.createEncryptedInput()`
 - How encryption binding works with `(contractAddress, userAddress)` pairs
 - How to convert external handles to internal encrypted values with `FHE.fromExternal()`
-- Why transaction signing must match the bound user address 
+- Why transaction signing must match the bound user address
 {% endhint %}
 
 ## Quickstart
@@ -107,11 +107,13 @@ This function:
 2. **Receives the proof** (`inputProof`)—cryptographic proof that the encryption is valid and bound correctly
 3. **Verifies and converts** via `FHE.fromExternal()`—checks the proof and returns a usable `euint32`
 
-{% hint style="warning" %} **Critical:** `FHE.fromExternal()` will revert if:
+{% hint style="warning" %}
+**Critical:** `FHE.fromExternal()` will revert if:
 
 - The proof is invalid
 - The handle wasn't bound to this contract address
-- The handle wasn't bound to `msg.sender` {% endhint %}
+- The handle wasn't bound to `msg.sender`
+{% endhint %}
 
 ### Permission Setup
 
@@ -236,7 +238,8 @@ it("encryption should fail", async function () {
 });
 ```
 
-{% hint style="danger" %} **Common Pitfall:** Forgetting `.connect(signers.alice)` causes the transaction to be signed
+{% hint style="danger" %}
+**Common Pitfall:** Forgetting `.connect(signers.alice)` causes the transaction to be signed
 by the default signer (`owner`). Since the encryption was bound to `alice`, the proof verification fails.
 
 The binding verification in `FHE.fromExternal()` checks:
@@ -244,7 +247,8 @@ The binding verification in `FHE.fromExternal()` checks:
 - Is this contract allowed? → **Yes** (bound to `contractAddress`)
 - Is `msg.sender` allowed? → **No** (bound to `alice`, but `owner` is sending)
 
-Result: Transaction reverts. {% endhint %}
+Result: Transaction reverts.
+{% endhint %}
 
 ---
 

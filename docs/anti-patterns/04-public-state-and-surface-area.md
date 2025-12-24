@@ -150,5 +150,7 @@ In the "bad" version, an indexer could:
 2. Correlate handle changes with transactions
 3. Build a transaction graph even without knowing values
 
-{% hint style="warning" %} **Next:** Public decryption has its own set of pitfalls—from missing proof verification to
-information leakage. See [Chapter 5: Public Decrypt Pitfalls](05-public-decrypt-pitfalls.md). {% endhint %}
+{% hint style="warning" %}
+**Next:** Public decryption has its own set of pitfalls—from missing proof verification to information leakage. See
+[Chapter 5: Public Decrypt Pitfalls](05-public-decrypt-pitfalls.md).
+{% endhint %}

@@ -20,7 +20,7 @@ address all submitted together.
 - How to add multiple values of different types to one encrypted input
 - How handle ordering corresponds to the order of `.add*()` calls
 - How a single `inputProof` covers all handles in a session
-- How to verify each encrypted value independently 
+- How to verify each encrypted value independently
 {% endhint %}
 
 ## Quickstart
@@ -171,8 +171,10 @@ FHE.allowThis(_encryptedEaddress);
 FHE.allow(_encryptedEaddress, msg.sender);
 ```
 
-{% hint style="warning" %} **Each ciphertext needs its own permissions.** There's no way to grant permissions to
-multiple values at once—you must call `allowThis()` and `allow()` for each encrypted value individually. {% endhint %}
+{% hint style="warning" %}
+**Each ciphertext needs its own permissions.** There's no way to grant permissions to multiple values at once—you must
+call `allowThis()` and `allow()` for each encrypted value individually.
+{% endhint %}
 
 ---
 
@@ -256,11 +258,13 @@ await tx.wait();
 });
 ```
 
-{% hint style="info" %} **Different decrypt methods for different types:**
+{% hint style="info" %}
+**Different decrypt methods for different types:**
 
 - `userDecryptEbool()` for encrypted booleans
 - `userDecryptEuint()` for encrypted integers (requires specifying `FhevmType`)
-- `userDecryptEaddress()` for encrypted addresses {% endhint %}
+- `userDecryptEaddress()` for encrypted addresses
+{% endhint %}
 
 ---
 

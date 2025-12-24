@@ -14,12 +14,13 @@ The example implements a safe call-chain pattern:
    - `FHE.allow(handle, user)` (user persistent permission for `userDecrypt`)
    - `FHE.allowTransient(handle, spender)` (same-tx call-chain permission)
 
-{% hint style="warning" %} `allowTransient` is **not a sandbox**.
-
+{% hint style="warning" %}
+`allowTransient` is **not a sandbox**.
 If you transiently authorize an operator, it can do anything it wants with the granted handle(s) **within that
 transaction** (including composing further computations and re-authorizing other contracts).
 
-Treat the operator as a **trusted component**: whitelist, version, and audit it. {% endhint %}
+Treat the operator as a **trusted component**: whitelist, version, and audit it.
+{% endhint %}
 
 ## Quickstart
 

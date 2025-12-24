@@ -95,5 +95,7 @@ guide.
 3. Review each item in this checklist
 4. Consider a security audit for production contracts
 
-{% hint style="success" %} **Congratulations!** You've completed the FHE Anti-Patterns guide. For more examples, see the
-[main documentation](../README.md). {% endhint %}
+{% hint style="success" %}
+**Congratulations!** You've completed the FHE Anti-Patterns guide. For more examples, see the
+[main documentation](../README.md).
+{% endhint %}

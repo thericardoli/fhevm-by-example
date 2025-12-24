@@ -18,6 +18,7 @@ randomness, and anyone can trigger the reveal with a cryptographic proof.
 
 {% hint style="info" %}
 **What you'll learn:**
+
 - How `FHE.makePubliclyDecryptable()` marks a ciphertext for public reveal
 - How to request decryption from the Zama Relayer using `fhevm.publicDecrypt()`
 - How `FHE.checkSignatures()` verifies decryption proofs on-chain
@@ -117,8 +118,10 @@ function headsOrTails(address headsPlayer, address tailsPlayer) external {
 | `FHE.allow(user)`               | Specific user can request user decryption |
 | `FHE.makePubliclyDecryptable()` | Anyone can request public decryption      |
 
-{% hint style="warning" %} **Security implication:** Once you call `makePubliclyDecryptable()`, the value WILL become
-public. There's no way to "un-mark" it. Only use this for values intended to be revealed. {% endhint %}
+{% hint style="warning" %}
+**Security implication:** Once you call `makePubliclyDecryptable()`, the value WILL become public. There's no way to
+"un-mark" it. Only use this for values intended to be revealed.
+{% endhint %}
 
 ### Verifying and Recording the Winner
 
@@ -154,13 +157,15 @@ function recordAndVerifyWinner(
    - The decryption proof from the Relayer
 3. If verification passes, decode the result and update state
 
-{% hint style="danger" %} **Critical:** `FHE.checkSignatures()` reverts if:
+{% hint style="danger" %}
+**Critical:** `FHE.checkSignatures()` reverts if:
 
 - The proof doesn't match the ciphertext handles
 - The clear values don't match what the proof attests
 - The proof was tampered with
 
-This prevents anyone from submitting fake results. {% endhint %}
+This prevents anyone from submitting fake results.
+{% endhint %}
 
 ---
 

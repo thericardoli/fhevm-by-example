@@ -18,10 +18,11 @@ Batch decryption is important for applications that store multiple related encry
 
 {% hint style="info" %}
 **What you'll learn:**
+
 - How to decrypt multiple values of different types in one request
 - How EIP-712 signatures authorize decryption requests
 - How to generate keypairs for user decryption
-- How decryption results are returned as a mapping from handle to plaintext 
+- How decryption results are returned as a mapping from handle to plaintext
 {% endhint %}
 
 ## Quickstart
@@ -125,9 +126,10 @@ FHE.allow(_encryptedUint32, msg.sender);
 FHE.allow(_encryptedUint64, msg.sender);
 ```
 
-{% hint style="warning" %} **Don't forget any value!** If you grant permissions for only some values, the user won't be
-able to decrypt the others. There's no batch permission API—each value requires individual `allowThis()` and `allow()`
-calls. {% endhint %}
+{% hint style="warning" %}
+**Don't forget any value!** If you grant permissions for only some values, the user won't be able to decrypt the
+others. There's no batch permission API—each value requires individual `allowThis()` and `allow()` calls.
+{% endhint %}
 
 ---
 

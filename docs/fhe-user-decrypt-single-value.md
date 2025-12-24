@@ -17,10 +17,11 @@ entirely, even when the user has been granted permission.
 
 {% hint style="info" %}
 **What you'll learn:**
+
 - How user decryption differs from public decryption
 - Why BOTH `FHE.allowThis()` AND `FHE.allow(user)` are required for user decryption
 - How to use `fhevm.userDecryptEuint()` in tests
-- The exact error message when permissions are misconfigured 
+- The exact error message when permissions are misconfigured
 {% endhint %}
 
 ## Quickstart
@@ -101,7 +102,8 @@ This line creates an encrypted value through computation:
 
 The result (`value + 1`) is stored encrypted in `_trivialEuint32`.
 
-{% hint style="info" %} **Why compute instead of just encrypt?** Using `FHE.asEuint32()` directly creates a "trivial"
+{% hint style="info" %}
+**Why compute instead of just encrypt?** Using `FHE.asEuint32()` directly creates a "trivial"
 encryption that validators can see. Performing an operation like `add` ensures the result is a proper ciphertext. In
 real applications, you'd typically receive encrypted inputs from users rather than encrypting plaintext on-chain.
 {% endhint %}
@@ -133,8 +135,10 @@ This seems logical—"I'm granting permission to the user, so they should be abl
 2. The decryption system checks: "Is the contract authorized to handle this ciphertext?"
 3. Without `FHE.allowThis()`, the answer is "No", and decryption fails
 
-{% hint style="danger" %} **Critical Rule:** For user decryption, the contract MUST have permission via
-`FHE.allowThis()`. Granting only user permission is insufficient. {% endhint %}
+{% hint style="danger" %}
+**Critical Rule:** For user decryption, the contract MUST have permission via `FHE.allowThis()`. Granting only user
+permission is insufficient.
+{% endhint %}
 
 ---
 

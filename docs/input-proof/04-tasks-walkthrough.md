@@ -63,6 +63,8 @@ This:
 2. calls user decryption off-chain,
 3. prints the clear value.
 
-{% hint style="warning" %} User decryption requires the ciphertext to be authorized for the user.
+{% hint style="warning" %}
+User decryption requires the ciphertext to be authorized for the user.
 
-That is why the contract calls `FHE.allow(sum, msg.sender)` before storing it. {% endhint %}
+That is why the contract calls `FHE.allow(sum, msg.sender)` before storing it.
+{% endhint %}

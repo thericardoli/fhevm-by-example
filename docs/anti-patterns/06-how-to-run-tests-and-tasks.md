@@ -136,7 +136,8 @@ Demonstrates how plaintext-dependent loops leak information.
 npx hardhat --network anvil antipatterns:loop-demo --upper 8
 ```
 
-{% hint style="info" %} The `--upper` argument must be a power of two (e.g., 8, 16, 32) due to mock RNG constraints.
+{% hint style="info" %}
+The `--upper` argument must be a power of two (e.g., 8, 16, 32) due to mock RNG constraints.
 {% endhint %}
 
 **Expected output:**
@@ -178,5 +179,7 @@ npx hardhat test --grep "unverified public decrypt"
 npx hardhat test --grep "loop depending"
 ```
 
-{% hint style="warning" %} **Next:** Use the security checklist to audit your own FHE contracts. See
-[Chapter 7: Security Checklist](07-checklist.md). {% endhint %}
+{% hint style="warning" %}
+**Next:** Use the security checklist to audit your own FHE contracts. See
+[Chapter 7: Security Checklist](07-checklist.md).
+{% endhint %}

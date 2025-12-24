@@ -17,10 +17,11 @@ Batch public decryption is important for:
 
 {% hint style="info" %}
 **What you'll learn:**
+
 - How to decrypt multiple values with `fhevm.publicDecrypt([handle1, handle2, ...])`
 - Why handle order in `cts[]` must match the order used when requesting decryption
 - How `FHE.checkSignatures()` verifies multiple ciphertext-cleartext pairs
-- The security implications of order mismatches 
+- The security implications of order mismatches
 {% endhint %}
 
 ## Quickstart
@@ -151,14 +152,16 @@ function recordAndVerifyWinner(
 }
 ```
 
-{% hint style="danger" %} **Critical: Order must match!**
+{% hint style="danger" %}
+**Critical: Order must match!**
 
 The order of handles in `cts[]` must exactly match:
 
 1. The order you passed to `fhevm.publicDecrypt()`
 2. The order of values in `abiEncodedClearGameResult`
 
-If order (A, B) was used for decryption, the contract must verify with order (A, B). {% endhint %}
+If order (A, B) was used for decryption, the contract must verify with order (A, B).
+{% endhint %}
 
 ---
 
@@ -254,7 +257,8 @@ it("decryption should fail when ABI-encoding is wrongly ordered", async function
 });
 ```
 
-{% hint style="warning" %} **Why does order matter?**
+{% hint style="warning" %}
+**Why does order matter?**
 
 The decryption proof is computed over the hash of:
 
@@ -262,7 +266,8 @@ The decryption proof is computed over the hash of:
 hash(handle[0] || clearValue[0] || handle[1] || clearValue[1] || ...)
 ```
 
-If you swap the order of clear values, the hash changes, and the proof becomes invalid. {% endhint %}
+If you swap the order of clear values, the hash changes, and the proof becomes invalid.
+{% endhint %}
 
 ---
 

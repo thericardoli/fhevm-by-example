@@ -121,5 +121,7 @@ These patterns require careful design—simply passing around `(handle, proof)` 
 | Anyone can submit any encrypted input        | Only the bound sender can submit                       |
 | No explicit check needed                     | `FHE.fromExternal()` enforces binding automatically    |
 
-{% hint style="warning" %} **Next:** Another subtle exposure risk is declaring encrypted state as `public`. See
-[Chapter 4: Public State and Surface Area](04-public-state-and-surface-area.md). {% endhint %}
+{% hint style="warning" %}
+**Next:** Another subtle exposure risk is declaring encrypted state as `public`. See
+[Chapter 4: Public State and Surface Area](04-public-state-and-surface-area.md).
+{% endhint %}

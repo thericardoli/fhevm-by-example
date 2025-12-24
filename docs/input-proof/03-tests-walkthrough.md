@@ -9,10 +9,12 @@ It is designed to teach _why_ input proofs exist by showing both:
 - ✅ what works,
 - ❌ what fails (and why).
 
-{% hint style="info" %} These tests are meant to run in the **mock FHEVM Hardhat environment**
+{% hint style="info" %}
+These tests are meant to run in the **mock FHEVM Hardhat environment**
 (`hre.fhevm.isMock === true`).
 
-They are not intended to run directly on Sepolia as-is. {% endhint %}
+They are not intended to run directly on Sepolia as-is.
+{% endhint %}
 
 ## Test 1 (✅): correct proof → correct sum
 

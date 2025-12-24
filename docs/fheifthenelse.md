@@ -25,16 +25,18 @@ But with encrypted values, **this doesn't work**. You cannot use a standard `if`
 FHEVM solves this with `FHE.select(condition, ifTrue, ifFalse)`—a special operation that evaluates **both branches** and
 returns the appropriate result without revealing which was chosen.
 
-{% hint style="danger" %} **Critical Concept:** You cannot use `if (encryptedBool)` in Solidity. Encrypted booleans are
-ciphertext handles, not actual `true`/`false` values. The compiler will reject this, and even if it compiled, it would
-leak information. {% endhint %}
+{% hint style="danger" %}
+**Critical Concept:** You cannot use `if (encryptedBool)` in Solidity. Encrypted booleans are ciphertext handles, not
+actual `true`/`false` values. The compiler will reject this, and even if it compiled, it would leak information.
+{% endhint %}
 
 {% hint style="info" %}
 **What you'll learn:**
+
 - Why regular `if/else` statements don't work with encrypted values
 - How `FHE.ge()` produces an encrypted boolean (`ebool`)
 - How `FHE.select()` implements branchless conditional logic
-- Why both branches are always evaluated (no short-circuiting) 
+- Why both branches are always evaluated (no short-circuiting)
 {% endhint %}
 
 ## Quickstart
@@ -100,8 +102,10 @@ if (someEncryptedCondition) {
 
 An observer watching gas usage could deduce whether `someEncryptedCondition` was true or false.
 
-{% hint style="warning" %} **Security Principle:** In FHE, the execution path must not depend on encrypted values. Both
-branches must always execute identically from an observer's perspective. {% endhint %}
+{% hint style="warning" %}
+**Security Principle:** In FHE, the execution path must not depend on encrypted values. Both branches must always
+execute identically from an observer's perspective.
+{% endhint %}
 
 ## The Solution: FHE.select()
 
@@ -203,8 +207,10 @@ This is the FHE equivalent of `_a >= _b ? _a : _b`. The FHE coprocessor:
 2. Computes the result homomorphically
 3. Returns a new ciphertext containing the maximum value
 
-{% hint style="success" %} **Best Practice:** Think of `FHE.select()` as "choose" rather than "branch". Both options are
-processed; one is returned. {% endhint %}
+{% hint style="success" %}
+**Best Practice:** Think of `FHE.select()` as "choose" rather than "branch". Both options are processed; one is
+returned.
+{% endhint %}
 
 #### Step 3: Permission Grants
 
@@ -295,8 +301,9 @@ The test verifies that:
 2. `FHE.select(false, 80, 123)` correctly returns 123
 3. Bob can decrypt the result because he called `computeMax()`
 
-{% hint style="info" %} **Try changing the values:** Set `a = 200` and `b = 123` to verify the other branch works
-correctly. {% endhint %}
+{% hint style="info" %}
+**Try changing the values:** Set `a = 200` and `b = 123` to verify the other branch works correctly.
+{% endhint %}
 
 ## Common Patterns
 

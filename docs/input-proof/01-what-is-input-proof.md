@@ -30,7 +30,8 @@ The proof is how the runtime checks that the ciphertexts:
 - were created for **`msg.sender`** (this transaction sender), and
 - match the **set of handles** expected by that proof.
 
-{% hint style="warning" %} Input Proofs are about **validating encrypted inputs**.
+{% hint style="warning" %}
+Input Proofs are about **validating encrypted inputs**.
 
 They are different from **decryption proofs**, which are used when you want to reveal clear values on-chain.
 {% endhint %}

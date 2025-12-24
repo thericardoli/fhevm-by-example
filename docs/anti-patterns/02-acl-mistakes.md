@@ -146,10 +146,12 @@ function correctExample(externalEuint32 input, bytes calldata proof) external {
 | Only `allow(user)` | No               | **No**           |
 | Both               | Yes              | **Yes**          |
 
-{% hint style="danger" %} **Critical Rule:** For user decryption to work, you need **BOTH**:
+{% hint style="danger" %}
+**Critical Rule:** For user decryption to work, you need **BOTH**:
 
 1. `FHE.allowThis(ciphertext)` — authorizes the contract
-2. `FHE.allow(ciphertext, user)` — authorizes the specific user {% endhint %}
+2. `FHE.allow(ciphertext, user)` — authorizes the specific user
+{% endhint %}
 
 ---
 
@@ -167,5 +169,7 @@ FHE.allowTransient(out, targetContractAddress);
 
 This is a separate topic, but the principle is the same: explicit permission grants are always required.
 
-{% hint style="warning" %} **Next:** Another subtle bug is trying to reuse someone else's encrypted input. See
-[Chapter 3: Cross-User Proof Binding](03-cross-user-proof-binding.md). {% endhint %}
+{% hint style="warning" %}
+**Next:** Another subtle bug is trying to reuse someone else's encrypted input. See
+[Chapter 3: Cross-User Proof Binding](03-cross-user-proof-binding.md).
+{% endhint %}

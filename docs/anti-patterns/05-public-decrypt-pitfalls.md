@@ -93,8 +93,9 @@ Without proof verification, an attacker can:
 - **Steal funds**: Claim they had the winning bid in an auction
 - **Corrupt state**: Force any branch of conditional logic
 
-{% hint style="danger" %} **Rule:** ALWAYS call `FHE.checkSignatures()` when processing public decrypt results. No
-exceptions. {% endhint %}
+{% hint style="danger" %}
+**Rule:** ALWAYS call `FHE.checkSignatures()` when processing public decrypt results. No exceptions.
+{% endhint %}
 
 ---
 
@@ -225,5 +226,7 @@ euint32 result = FHE.select(condition, valueIfTrue, valueIfFalse);
 | **Audit loops**           | Don't use plaintext as loop bound or break condition      | Gas/timing side-channel reveals secrets |
 | **Consider alternatives** | Can you stay in the encrypted domain with `FHE.select()`? | Avoid decryption entirely when possible |
 
-{% hint style="warning" %} **Next:** Ready to run the examples yourself? See
-[Chapter 6: How to Run Tests and Tasks](06-how-to-run-tests-and-tasks.md). {% endhint %}
+{% hint style="warning" %}
+**Next:** Ready to run the examples yourself? See
+[Chapter 6: How to Run Tests and Tasks](06-how-to-run-tests-and-tasks.md).
+{% endhint %}

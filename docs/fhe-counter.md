@@ -89,7 +89,7 @@ This is the core difference from a regular counter. Instead of `uint256 public c
 {% hint style="info" %}
 **Why `euint32` instead of `euint256`?** Smaller encrypted types are more gas-efficient. Use the
 smallest type that fits your data range. FHEVM supports `euint8`, `euint16`, `euint32`, `euint64`, `euint128`, and
-`euint256`.
+`euint256`. 
 {% endhint %}
 
 ### getCount()
@@ -104,8 +104,8 @@ This returns the **encrypted handle**, not the plaintext value. The handle is a 
 actual ciphertext stored by the FHE coprocessor.
 
 {% hint style="warning" %}
-**Common Mistake:** Expecting `getCount()` to return a readable number. It returns an opaque
-handle. To see the actual value, users must decrypt it off-chain using the FHEVM SDK.
+**Common Mistake:** Expecting `getCount()` to return a readable number. It returns an opaque handle. To see the actual
+value, users must decrypt it off-chain using the FHEVM SDK.
 {% endhint %}
 
 ### increment()
@@ -169,7 +169,7 @@ see the result.
 
 {% hint style="success" %}
 **Best Practice:** Always call both `FHE.allowThis()` and `FHE.allow()` when storing
-encrypted state that users need to read.
+encrypted state that users need to read. 
 {% endhint %}
 
 ### decrement()
@@ -189,7 +189,7 @@ This is identical to `increment()` except it uses `FHE.sub()` for subtraction in
 
 {% hint style="warning" %}
 **Production Note:** This example omits overflow/underflow checks for simplicity. In
-production, you should implement range checks to prevent underflow (e.g., decrementing below zero).
+production, you should implement range checks to prevent underflow (e.g., decrementing below zero). 
 {% endhint %}
 
 ## Tests Walkthrough

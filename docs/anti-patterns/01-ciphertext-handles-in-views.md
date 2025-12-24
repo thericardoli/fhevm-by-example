@@ -108,5 +108,7 @@ If you design your frontend expecting `badView()` to return plaintext:
 2. You'll need to add a user decryption flow
 3. Your security model may be fundamentally broken
 
-{% hint style="warning" %} **Next:** The most common and subtle bug is forgetting permissions. See
-[Chapter 2: ACL Permission Mistakes](02-acl-mistakes.md). {% endhint %}
+{% hint style="warning" %}
+**Next:** The most common and subtle bug is forgetting permissions. See
+[Chapter 2: ACL Permission Mistakes](02-acl-mistakes.md).
+{% endhint %}

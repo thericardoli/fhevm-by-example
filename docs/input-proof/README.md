@@ -9,7 +9,8 @@ You will learn:
 - how to import ciphertexts on-chain with `FHE.fromExternal`,
 - how and why things fail when the proof is missing, mismatched, or bound to a different sender/contract.
 
-{% hint style="info" %} This tutorial focuses on **Input Proofs** (proofs attached to encrypted inputs).
+{% hint style="info" %}
+This tutorial focuses on **Input Proofs** (proofs attached to encrypted inputs).
 
 Do not confuse them with **Decryption Proofs** (KMS/relayer proofs used when you reveal clear values on-chain).
 {% endhint %}

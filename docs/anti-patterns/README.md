@@ -13,13 +13,15 @@ Learning from mistakes is often more effective than learning from success. Each 
 
 The code comes from the `anti-patterns` example (`BadPractices.sol` contract + `BadPractices.ts` tests + Hardhat tasks).
 
-{% hint style="info" %} **What you'll learn:**
+{% hint style="info" %}
+**What you'll learn:**
 
 - What `view` functions actually return: **ciphertext handles (references)**, not plaintext
 - Why ACL mistakes cause "transaction succeeds but decryption fails"
 - Why you can't reuse encrypted inputs across different users
 - Why marking encrypted state as `public` increases your attack surface
-- Two critical pitfalls with public decryption: proof verification and information leakage {% endhint %}
+- Two critical pitfalls with public decryption: proof verification and information leakage
+{% endhint %}
 
 ## Prerequisites
 
