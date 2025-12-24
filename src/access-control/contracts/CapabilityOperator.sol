@@ -6,6 +6,7 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /**
  * @title CapabilityOperator
+ * @author Zama
  * @notice A trusted, stateless operator contract.
  *
  * The operator is meant to be called by another contract (the "Vault") that:
@@ -17,6 +18,11 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 contract CapabilityOperator is ZamaEthereumConfig {
     error NotAllowed();
 
+    /// @notice Adds 1 to an encrypted input handle.
+    /// @dev Requires the operator to have permission on `secretHandle`.
+    ///      On success, transiently authorizes the caller (the vault) on the output handle.
+    /// @param secretHandle Encrypted uint32 handle.
+    /// @return out Encrypted result handle.
     function addOne(euint32 secretHandle) external returns (euint32 out) {
         if (!FHE.isAllowed(secretHandle, address(this))) {
             revert NotAllowed();

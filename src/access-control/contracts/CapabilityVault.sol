@@ -8,7 +8,8 @@ import {CapabilityOperator} from "./CapabilityOperator.sol";
 
 /**
  * @title CapabilityVault
- * @notice Design-B access-control demo: treat ciphertext handles as capabilities.
+ * @author Zama
+ * @notice Treat ciphertext handles as capabilities.
  *
  * Each user stores their own encrypted secret in the vault.
  * To compute on it via an operator contract, the vault:
@@ -20,16 +21,23 @@ contract CapabilityVault is ZamaEthereumConfig {
     error NotOwner();
     error OperatorNotWhitelisted();
     error SecretNotSet();
+    error OutputNotAllowedToVault();
 
+    /// @notice Vault owner (admin) who can whitelist operators.
     address public owner;
 
-    mapping(address => euint32) private _secretOf;
-    mapping(address => bool) private _hasSecret;
+    /// @notice Per-user secret handle.
+    mapping(address user => euint32 secret) private _secretOf;
+    /// @notice Tracks whether a user has set a secret.
+    mapping(address user => bool hasSecret) private _hasSecret;
 
-    mapping(address => euint32) private _lastResultOf;
+    /// @notice Per-user last computed result handle.
+    mapping(address user => euint32 lastResult) private _lastResultOf;
 
-    mapping(address => bool) public isOperator;
+    /// @notice Whitelisted operator contracts.
+    mapping(address operator => bool allowed) public isOperator;
 
+    /// @notice Sets deployer as the vault owner.
     constructor() {
         owner = msg.sender;
     }
@@ -39,18 +47,28 @@ contract CapabilityVault is ZamaEthereumConfig {
         _;
     }
 
+    /// @notice Whitelists or de-whitelists an operator.
+    /// @param operator Operator contract address.
+    /// @param allowed Whether the operator is allowed.
     function registerOperator(address operator, bool allowed) external onlyOwner {
         isOperator[operator] = allowed;
     }
 
+    /// @notice Returns the caller's secret handle.
+    /// @return secret The encrypted handle.
     function getMySecret() external view returns (euint32) {
         return _secretOf[msg.sender];
     }
 
+    /// @notice Returns the caller's last result handle.
+    /// @return lastResult The encrypted handle.
     function getMyLastResult() external view returns (euint32) {
         return _lastResultOf[msg.sender];
     }
 
+    /// @notice Stores the caller's encrypted secret.
+    /// @param input The caller-encrypted value (handle).
+    /// @param inputProof Proof binding the ciphertext to (address(this), msg.sender).
     function setMySecret(externalEuint32 input, bytes calldata inputProof) external {
         euint32 secret = FHE.fromExternal(input, inputProof);
 
@@ -62,6 +80,9 @@ contract CapabilityVault is ZamaEthereumConfig {
         _hasSecret[msg.sender] = true;
     }
 
+    /// @notice Computes secret+1 via a trusted operator in the same transaction.
+    /// @param operator Whitelisted operator address.
+    /// @return out Encrypted output handle.
     function computeMySecretPlusOneViaOperator(address operator) external returns (euint32 out) {
         if (!isOperator[operator]) revert OperatorNotWhitelisted();
 
@@ -74,6 +95,9 @@ contract CapabilityVault is ZamaEthereumConfig {
         // Operator computes `out` in its own contract context and transiently authorizes this vault.
         out = CapabilityOperator(operator).addOne(secret);
 
+        // The operator must transiently authorize this vault on the output handle.
+        if (!FHE.isAllowed(out, address(this))) revert OutputNotAllowedToVault();
+
         // Persist output permissions in this contract context, then grant user access.
         FHE.allowThis(out);
         FHE.allow(out, msg.sender);
@@ -81,6 +105,21 @@ contract CapabilityVault is ZamaEthereumConfig {
         _lastResultOf[msg.sender] = out;
     }
 
+    /// @notice Transiently authorizes an operator on the caller's secret for this transaction only.
+    /// @param operator Whitelisted operator address.
+    function grantMySecretTransientToOperator(address operator) external {
+        if (!isOperator[operator]) revert OperatorNotWhitelisted();
+
+        if (!_hasSecret[msg.sender]) revert SecretNotSet();
+        euint32 secret = _secretOf[msg.sender];
+
+        // Transiently authorize the operator for *this* transaction only.
+        FHE.allowTransient(secret, operator);
+    }
+
+    /// @notice Demonstrates failure: missing allowTransient on the input.
+    /// @param operator Whitelisted operator address.
+    /// @return out Encrypted output handle.
     function computeMySecretViaOperatorWithoutTransient(address operator) external returns (euint32 out) {
         if (!isOperator[operator]) revert OperatorNotWhitelisted();
 
@@ -91,6 +130,10 @@ contract CapabilityVault is ZamaEthereumConfig {
         out = CapabilityOperator(operator).addOne(secret);
     }
 
+    /// @notice Demonstrates failure: allowTransient granted to the wrong address.
+    /// @param allowed Address incorrectly authorized.
+    /// @param operator Whitelisted operator address.
+    /// @return out Encrypted output handle.
     function computeMySecretViaOperatorWrongTransient(
         address allowed,
         address operator
@@ -105,7 +148,11 @@ contract CapabilityVault is ZamaEthereumConfig {
         out = CapabilityOperator(operator).addOne(secret);
     }
 
-    function bad_missingAllowThisOnOutput(
+    /// @notice Demonstrates failure: output missing allowThis (tx can succeed but later decrypt fails).
+    /// @param input The caller-encrypted value (handle).
+    /// @param inputProof Proof binding the ciphertext to (address(this), msg.sender).
+    /// @return out Encrypted output handle.
+    function badMissingAllowThisOnOutput(
         externalEuint32 input,
         bytes calldata inputProof
     ) external returns (euint32 out) {

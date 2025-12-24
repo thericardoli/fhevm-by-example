@@ -24,10 +24,10 @@ async function resolveDeploymentAddress(
 
 /**
  * Example:
- *   - npx hardhat --network anvil task:address
- *   - npx hardhat --network sepolia task:address
+ *   - npx hardhat --network anvil access-control:address
+ *   - npx hardhat --network sepolia access-control:address
  */
-task("task:address", "Prints CapabilityVault and CapabilityOperator addresses")
+task("access-control:address", "Prints CapabilityVault and CapabilityOperator addresses")
   .addOptionalParam("vault", "Optionally specify the CapabilityVault address")
   .addOptionalParam("operator", "Optionally specify the CapabilityOperator address")
   .setAction(async function (taskArguments: TaskArguments, hre: HardhatRuntimeEnvironment) {
@@ -42,10 +42,10 @@ task("task:address", "Prints CapabilityVault and CapabilityOperator addresses")
  * Whitelist or de-whitelist an operator in the vault.
  *
  * Example:
- *   - npx hardhat --network anvil task:register-operator --allowed true
- *   - npx hardhat --network sepolia task:register-operator --operator 0x... --allowed true
+ *   - npx hardhat --network anvil access-control:register-operator --allowed true
+ *   - npx hardhat --network sepolia access-control:register-operator --operator 0x... --allowed true
  */
-task("task:register-operator", "Calls CapabilityVault.registerOperator(operator, allowed)")
+task("access-control:register-operator", "Calls CapabilityVault.registerOperator(operator, allowed)")
   .addOptionalParam("vault", "Optionally specify the CapabilityVault address")
   .addOptionalParam("operator", "Optionally specify the CapabilityOperator address")
   .addOptionalParam("allowed", "true|false (default: true)")
@@ -75,9 +75,9 @@ task("task:register-operator", "Calls CapabilityVault.registerOperator(operator,
  * Encrypt and set the caller's secret into the vault.
  *
  * Example:
- *   - npx hardhat --network anvil task:set-secret --value 123
+ *   - npx hardhat --network anvil access-control:set-secret --value 123
  */
-task("task:set-secret", "Encrypts a uint32 and calls CapabilityVault.setMySecret")
+task("access-control:set-secret", "Encrypts a uint32 and calls CapabilityVault.setMySecret")
   .addOptionalParam("vault", "Optionally specify the CapabilityVault address")
   .addParam("value", "The clear uint32 value to encrypt")
   .setAction(async function (taskArguments: TaskArguments, hre: HardhatRuntimeEnvironment) {
@@ -111,9 +111,9 @@ task("task:set-secret", "Encrypts a uint32 and calls CapabilityVault.setMySecret
  * Read and user-decrypt the caller's secret.
  *
  * Example:
- *   - npx hardhat --network anvil task:get-secret
+ *   - npx hardhat --network anvil access-control:get-secret
  */
-task("task:get-secret", "Calls getMySecret() and user-decrypts it")
+task("access-control:get-secret", "Calls getMySecret() and user-decrypts it")
   .addOptionalParam("vault", "Optionally specify the CapabilityVault address")
   .setAction(async function (taskArguments: TaskArguments, hre: HardhatRuntimeEnvironment) {
     const { ethers, fhevm } = hre;
@@ -138,9 +138,9 @@ task("task:get-secret", "Calls getMySecret() and user-decrypts it")
  * Requires: operator whitelisted and secret set.
  *
  * Example:
- *   - npx hardhat --network anvil task:compute-plus-one
+ *   - npx hardhat --network anvil access-control:compute-plus-one
  */
-task("task:compute-plus-one", "Calls computeMySecretPlusOneViaOperator(operator) and decrypts lastResult")
+task("access-control:compute-plus-one", "Calls computeMySecretPlusOneViaOperator(operator) and decrypts lastResult")
   .addOptionalParam("vault", "Optionally specify the CapabilityVault address")
   .addOptionalParam("operator", "Optionally specify the CapabilityOperator address")
   .setAction(async function (taskArguments: TaskArguments, hre: HardhatRuntimeEnvironment) {
@@ -174,7 +174,7 @@ task("task:compute-plus-one", "Calls computeMySecretPlusOneViaOperator(operator)
 /**
  * Read and decrypt the caller's last result.
  */
-task("task:get-last-result", "Calls getMyLastResult() and user-decrypts it")
+task("access-control:get-last-result", "Calls getMyLastResult() and user-decrypts it")
   .addOptionalParam("vault", "Optionally specify the CapabilityVault address")
   .setAction(async function (taskArguments: TaskArguments, hre: HardhatRuntimeEnvironment) {
     const { ethers, fhevm } = hre;
