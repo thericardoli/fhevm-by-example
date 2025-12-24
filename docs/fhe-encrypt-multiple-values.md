@@ -15,12 +15,13 @@ Batching encrypted inputs is important for:
 This pattern is common in real applications: a private order might include an encrypted price, quantity, and recipient
 address all submitted together.
 
-{% hint style="info" %} **What you'll learn:**
-
+{% hint style="info" %} 
+**What you'll learn:**
 - How to add multiple values of different types to one encrypted input
 - How handle ordering corresponds to the order of `.add*()` calls
 - How a single `inputProof` covers all handles in a session
-- How to verify each encrypted value independently {% endhint %}
+- How to verify each encrypted value independently 
+{% endhint %}
 
 ## Quickstart
 

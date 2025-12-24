@@ -15,12 +15,13 @@ User decryption is essential for applications where users need to see their own 
 This example also demonstrates a **critical permission pitfall**: forgetting `FHE.allowThis()` prevents user decryption
 entirely, even when the user has been granted permission.
 
-{% hint style="info" %} **What you'll learn:**
-
+{% hint style="info" %} 
+**What you'll learn:**
 - How user decryption differs from public decryption
 - Why BOTH `FHE.allowThis()` AND `FHE.allow(user)` are required for user decryption
 - How to use `fhevm.userDecryptEuint()` in tests
-- The exact error message when permissions are misconfigured {% endhint %}
+- The exact error message when permissions are misconfigured 
+{% endhint %}
 
 ## Quickstart
 

@@ -17,7 +17,6 @@ confidential applications like private voting, sealed-bid auctions, or encrypted
 
 {% hint style="info" %}
 **What you'll learn:**
-
 - How encrypted types (`euint32`) differ from regular Solidity integers
 - How to accept encrypted inputs with cryptographic proofs
 - How to perform homomorphic addition and subtraction

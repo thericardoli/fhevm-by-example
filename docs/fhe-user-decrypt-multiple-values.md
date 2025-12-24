@@ -16,12 +16,13 @@ Batch decryption is important for applications that store multiple related encry
 - An order's encrypted details (price, quantity, recipient)
 - A game character's encrypted stats (health, mana, inventory)
 
-{% hint style="info" %} **What you'll learn:**
-
+{% hint style="info" %} 
+**What you'll learn:**
 - How to decrypt multiple values of different types in one request
 - How EIP-712 signatures authorize decryption requests
 - How to generate keypairs for user decryption
-- How decryption results are returned as a mapping from handle to plaintext {% endhint %}
+- How decryption results are returned as a mapping from handle to plaintext 
+{% endhint %}
 
 ## Quickstart
 

@@ -12,14 +12,12 @@ trigger computations—while still controlling who can decrypt the results.
 
 This example answers a critical question: **"If Alice encrypts the inputs, how can Bob compute on them?"**
 
-{% hint style="info" %}
-**What you'll learn:**
+{% hint style="info" %} **What you'll learn:**
 
 - How contract-level permissions differ from user-level permissions
 - Why `FHE.allowThis()` enables computation by any caller
 - How ephemeral (transaction-scoped) permissions work
-- Why the person who calls `computeAPlusB()` gets decryption rights
-{% endhint %}
+- Why the person who calls `computeAPlusB()` gets decryption rights {% endhint %}
 
 ## Quickstart
 
@@ -62,10 +60,8 @@ Three encrypted 8-bit integers:
 - `_a` and `_b`: The operands (set by users)
 - `_a_plus_b`: The computed result
 
-{% hint style="info" %}
-**Why `euint8`?** This example uses 8-bit integers to keep values small and readable (e.g., 80 +
-123 = 203). In production, you'd choose the type based on your data range.
-{% endhint %}
+{% hint style="info" %} **Why `euint8`?** This example uses 8-bit integers to keep values small and readable (e.g., 80 +
+123 = 203). In production, you'd choose the type based on your data range. {% endhint %}
 
 ### setA() and setB()
 
@@ -86,10 +82,8 @@ These setters do two things:
 1. **Verify and store** the encrypted input using `FHE.fromExternal()`
 2. **Grant contract permission** using `FHE.allowThis()`
 
-{% hint style="warning" %}
-**Notice:** There's no `FHE.allow(_a, msg.sender)` here. The setter doesn't grant the caller
-permission to decrypt `_a`. Only the contract can use these values.
-{% endhint %}
+{% hint style="warning" %} **Notice:** There's no `FHE.allow(_a, msg.sender)` here. The setter doesn't grant the caller
+permission to decrypt `_a`. Only the contract can use these values. {% endhint %}
 
 ### computeAPlusB() - The Key Function
 
@@ -135,10 +129,8 @@ When `FHE.add()` creates `_a_plus_b`, the contract receives an **ephemeral permi
 transaction. Without `FHE.allowThis(_a_plus_b)`, the contract would lose access to `_a_plus_b` after the transaction
 ends.
 
-{% hint style="success" %}
-**Best Practice:** Always call `FHE.allowThis()` on newly computed values that you need to
-store or use in future transactions.
-{% endhint %}
+{% hint style="success" %} **Best Practice:** Always call `FHE.allowThis()` on newly computed values that you need to
+store or use in future transactions. {% endhint %}
 
 ### result()
 
@@ -207,11 +199,9 @@ it("a + b should succeed", async function () {
 4. **The computation succeeds because the _contract_ has permission**: `FHE.allowThis(_a)` and `FHE.allowThis(_b)` were
    called in the setters.
 
-{% hint style="info" %}
-**Why doesn't Bob need to know `_a` or `_b` to compute?** This is the power of FHE: computation
+{% hint style="info" %} **Why doesn't Bob need to know `_a` or `_b` to compute?** This is the power of FHE: computation
 happens on ciphertexts. Bob triggers the operation, but the actual values remain hidden. He only sees the encrypted
-result.
-{% endhint %}
+result. {% endhint %}
 
 ## Permission Model Deep Dive
 
