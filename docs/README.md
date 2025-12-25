@@ -43,6 +43,12 @@ advanced topics.
 | [Input Proofs](input-proof/README.md)    | Why `FHE.fromExternal` requires cryptographic proofs              |
 | [Anti-patterns](anti-patterns/README.md) | Common mistakes and how to avoid them                             |
 
+### Advanced: Applications
+
+| Example                          | What you'll learn                                               |
+| -------------------------------- | --------------------------------------------------------------- |
+| [Blind Auction](blind-auction.md) | Sealed encrypted bids, public winner reveal, encrypted settlement |
+
 ## Quick start
 
 Generate and run any example in under 5 minutes:
