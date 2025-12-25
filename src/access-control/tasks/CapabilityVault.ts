@@ -24,7 +24,7 @@ async function resolveDeploymentAddress(
 
 /**
  * Example:
- *   - npx hardhat --network anvil access-control:address
+ *   - npx hardhat --network localhost access-control:address
  *   - npx hardhat --network sepolia access-control:address
  */
 task("access-control:address", "Prints CapabilityVault and CapabilityOperator addresses")
@@ -42,7 +42,7 @@ task("access-control:address", "Prints CapabilityVault and CapabilityOperator ad
  * Whitelist or de-whitelist an operator in the vault.
  *
  * Example:
- *   - npx hardhat --network anvil access-control:register-operator --allowed true
+ *   - npx hardhat --network localhost access-control:register-operator --allowed true
  *   - npx hardhat --network sepolia access-control:register-operator --operator 0x... --allowed true
  */
 task("access-control:register-operator", "Calls CapabilityVault.registerOperator(operator, allowed)")
@@ -75,7 +75,8 @@ task("access-control:register-operator", "Calls CapabilityVault.registerOperator
  * Encrypt and set the caller's secret into the vault.
  *
  * Example:
- *   - npx hardhat --network anvil access-control:set-secret --value 123
+ *   - npx hardhat --network localhost access-control:set-secret --value 2025
+ *   - npx hardhat --network sepolia access-control:set-secret --value 2025
  */
 task("access-control:set-secret", "Encrypts a uint32 and calls CapabilityVault.setMySecret")
   .addOptionalParam("vault", "Optionally specify the CapabilityVault address")
@@ -111,7 +112,8 @@ task("access-control:set-secret", "Encrypts a uint32 and calls CapabilityVault.s
  * Read and user-decrypt the caller's secret.
  *
  * Example:
- *   - npx hardhat --network anvil access-control:get-secret
+ *   - npx hardhat --network localhost access-control:get-secret
+ *   - npx hardhat --network sepolia access-control:get-secret
  */
 task("access-control:get-secret", "Calls getMySecret() and user-decrypts it")
   .addOptionalParam("vault", "Optionally specify the CapabilityVault address")
@@ -138,7 +140,8 @@ task("access-control:get-secret", "Calls getMySecret() and user-decrypts it")
  * Requires: operator whitelisted and secret set.
  *
  * Example:
- *   - npx hardhat --network anvil access-control:compute-plus-one
+ *   - npx hardhat --network localhost access-control:compute-plus-one
+ *   - npx hardhat --network sepolia access-control:compute-plus-one
  */
 task("access-control:compute-plus-one", "Calls computeMySecretPlusOneViaOperator(operator) and decrypts lastResult")
   .addOptionalParam("vault", "Optionally specify the CapabilityVault address")
@@ -173,6 +176,9 @@ task("access-control:compute-plus-one", "Calls computeMySecretPlusOneViaOperator
 
 /**
  * Read and decrypt the caller's last result.
+ * Example:
+ *   - npx hardhat --network localhost access-control:get-last-result
+ *   - npx hardhat --network sepolia access-control:get-last-result
  */
 task("access-control:get-last-result", "Calls getMyLastResult() and user-decrypts it")
   .addOptionalParam("vault", "Optionally specify the CapabilityVault address")
