@@ -29,14 +29,18 @@ npm test
 
 ### Deploy & Interact
 
-**Local (Anvil):**
+**Local (localhost):**
 
 ```bash
-npx hardhat --network anvil deploy
-npx hardhat --network anvil access-control:set-secret --value 42
-npx hardhat --network anvil access-control:get-secret
-npx hardhat --network anvil access-control:compute-plus-one
-npx hardhat --network anvil access-control:get-last-result
+# Terminal 1: start a local FHEVM-ready node
+npm run chain
+
+# Terminal 2: deploy and interact
+npx hardhat --network localhost deploy --tags AccessControl
+npx hardhat --network localhost access-control:set-secret --value 2025
+npx hardhat --network localhost access-control:get-secret
+npx hardhat --network localhost access-control:compute-plus-one
+npx hardhat --network localhost access-control:get-last-result
 ```
 
 **Sepolia Testnet:**
@@ -44,11 +48,11 @@ npx hardhat --network anvil access-control:get-last-result
 ```bash
 # Set your credentials first
 npx hardhat vars set MNEMONIC
-npx hardhat vars set SEPOLIA_RPC_URL
+npx hardhat vars set INFURA_API_KEY
 
 # Deploy and interact
-npx hardhat --network sepolia deploy
-npx hardhat --network sepolia access-control:set-secret --value 42
+npx hardhat --network sepolia deploy --tags AccessControl
+npx hardhat --network sepolia access-control:set-secret --value 2025
 npx hardhat --network sepolia access-control:get-secret
 npx hardhat --network sepolia access-control:compute-plus-one
 npx hardhat --network sepolia access-control:get-last-result
@@ -56,14 +60,14 @@ npx hardhat --network sepolia access-control:get-last-result
 
 ## Available Tasks
 
-| Task                               | Description                                                    |
-| ---------------------------------- | -------------------------------------------------------------- | ------- |
-| `access-control:address`           | Prints deployed vault and operator addresses                   |
-| `access-control:register-operator` | Whitelist or de-whitelist an operator (`--allowed true         | false`) |
-| `access-control:set-secret`        | Encrypt a uint32 and store it (`--value` required)             |
-| `access-control:get-secret`        | User-decrypt and display your stored secret                    |
-| `access-control:compute-plus-one`  | Compute secret + 1 via the trusted operator and decrypt result |
-| `access-control:get-last-result`   | User-decrypt and display your last computed result             |
+| Task                              | Description                                                                 |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| `access-control:address`          | Prints deployed vault and operator addresses                                |
+| `access-control:register-operator`| Whitelist or de-whitelist an operator (`--allowed true|false`)              |
+| `access-control:set-secret`       | Encrypt a uint32 and store it (`--value` required)                          |
+| `access-control:get-secret`       | User-decrypt and display your stored secret                                 |
+| `access-control:compute-plus-one` | Compute secret + 1 via the trusted operator and decrypt result              |
+| `access-control:get-last-result`  | User-decrypt and display your last computed result                          |
 
 ## Documentation
 
