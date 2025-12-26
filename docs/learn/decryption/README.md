@@ -6,10 +6,10 @@ This page explains how to reveal encrypted values when needed.
 
 FHEVM provides two ways to decrypt values:
 
-| Type | Who sees the result | Use case |
-|------|-------------------|----------|
-| **User Decryption** | Only the authorized user | Private balance checks |
-| **Public Decryption** | Everyone (on-chain) | Auction winners, game results |
+| Type                  | Who sees the result      | Use case                      |
+| --------------------- | ------------------------ | ----------------------------- |
+| **User Decryption**   | Only the authorized user | Private balance checks        |
+| **Public Decryption** | Everyone (on-chain)      | Auction winners, game results |
 
 ## User Decryption
 
@@ -25,20 +25,20 @@ User decryption reveals a value only to a specific authorized user. The decrypti
 
 ```solidity
 contract Vault {
-    mapping(address => euint32) private _balances;
-    
-    function deposit(externalEuint32 amount, bytes calldata proof) external {
-        euint32 value = FHE.fromExternal(amount, proof);
-        _balances[msg.sender] = FHE.add(_balances[msg.sender], value);
-        
-        // Grant permissions for user decryption
-        FHE.allowThis(_balances[msg.sender]);
-        FHE.allow(_balances[msg.sender], msg.sender);  // User can decrypt
-    }
-    
-    function getBalance() external view returns (euint32) {
-        return _balances[msg.sender];  // Returns encrypted handle
-    }
+  mapping(address => euint32) private _balances;
+
+  function deposit(externalEuint32 amount, bytes calldata proof) external {
+    euint32 value = FHE.fromExternal(amount, proof);
+    _balances[msg.sender] = FHE.add(_balances[msg.sender], value);
+
+    // Grant permissions for user decryption
+    FHE.allowThis(_balances[msg.sender]);
+    FHE.allow(_balances[msg.sender], msg.sender); // User can decrypt
+  }
+
+  function getBalance() external view returns (euint32) {
+    return _balances[msg.sender]; // Returns encrypted handle
+  }
 }
 ```
 
@@ -56,7 +56,7 @@ const balance = await fhevm.userDecryptEuint(
   FhevmType.euint32,
   encryptedBalance,
   vaultAddress,
-  alice  // The signer with permission
+  alice, // The signer with permission
 );
 
 console.log(`Balance: ${balance}`);
@@ -77,10 +77,7 @@ const { publicKey, privateKey } = instance.generateKeypair();
 const encryptedBalance = await vault.getBalance();
 
 // Request decryption via relayer
-const decrypted = await instance.userDecrypt(
-  encryptedBalance,
-  privateKey
-);
+const decrypted = await instance.userDecrypt(encryptedBalance, privateKey);
 ```
 
 ## Public Decryption
@@ -99,30 +96,27 @@ Public decryption reveals a value on-chain for everyone to see. This is an async
 import { GatewayDecryptionConfig, GatewayDecryption } from "@fhevm/solidity/gateway/GatewayDecryption.sol";
 
 contract Auction is GatewayDecryption {
-    euint32 private _winningBid;
-    uint32 public revealedWinningBid;
-    
-    function revealWinner() external {
-        // Request public decryption
-        uint256[] memory cts = new uint256[](1);
-        cts[0] = GatewayDecryption.toUint256(_winningBid);
-        
-        GatewayDecryption.requestDecryption(
-            cts,
-            this.onWinnerRevealed.selector,  // Callback function
-            0,                                // Request ID
-            block.timestamp + 1 hours        // Deadline
-        );
-    }
-    
-    // Callback - called by the gateway after decryption
-    function onWinnerRevealed(
-        uint256 requestId,
-        uint32 decryptedBid
-    ) public onlyGateway {
-        revealedWinningBid = decryptedBid;
-        emit WinnerRevealed(decryptedBid);
-    }
+  euint32 private _winningBid;
+  uint32 public revealedWinningBid;
+
+  function revealWinner() external {
+    // Request public decryption
+    uint256[] memory cts = new uint256[](1);
+    cts[0] = GatewayDecryption.toUint256(_winningBid);
+
+    GatewayDecryption.requestDecryption(
+      cts,
+      this.onWinnerRevealed.selector, // Callback function
+      0, // Request ID
+      block.timestamp + 1 hours // Deadline
+    );
+  }
+
+  // Callback - called by the gateway after decryption
+  function onWinnerRevealed(uint256 requestId, uint32 decryptedBid) public onlyGateway {
+    revealedWinningBid = decryptedBid;
+    emit WinnerRevealed(decryptedBid);
+  }
 }
 ```
 
@@ -161,38 +155,28 @@ You can request decryption of multiple values at once:
 
 ```solidity
 function revealResults() external {
-    uint256[] memory cts = new uint256[](3);
-    cts[0] = GatewayDecryption.toUint256(_value1);
-    cts[1] = GatewayDecryption.toUint256(_value2);
-    cts[2] = GatewayDecryption.toUint256(_value3);
-    
-    GatewayDecryption.requestDecryption(
-        cts,
-        this.onResultsRevealed.selector,
-        0,
-        block.timestamp + 1 hours
-    );
+  uint256[] memory cts = new uint256[](3);
+  cts[0] = GatewayDecryption.toUint256(_value1);
+  cts[1] = GatewayDecryption.toUint256(_value2);
+  cts[2] = GatewayDecryption.toUint256(_value3);
+
+  GatewayDecryption.requestDecryption(cts, this.onResultsRevealed.selector, 0, block.timestamp + 1 hours);
 }
 
-function onResultsRevealed(
-    uint256 requestId,
-    uint32 val1,
-    uint32 val2,
-    uint32 val3
-) public onlyGateway {
-    // Handle all three decrypted values
+function onResultsRevealed(uint256 requestId, uint32 val1, uint32 val2, uint32 val3) public onlyGateway {
+  // Handle all three decrypted values
 }
 ```
 
 ## Comparison
 
-| Aspect | User Decryption | Public Decryption |
-|--------|-----------------|-------------------|
-| **Visibility** | Only authorized user | Everyone |
-| **Execution** | Off-chain (relayer) | On-chain (callback) |
-| **Timing** | Synchronous (from user's perspective) | Asynchronous (requires callback) |
-| **Gas Cost** | No on-chain cost | Callback uses gas |
-| **Use Case** | Private data viewing | Public reveals |
+| Aspect         | User Decryption                       | Public Decryption                |
+| -------------- | ------------------------------------- | -------------------------------- |
+| **Visibility** | Only authorized user                  | Everyone                         |
+| **Execution**  | Off-chain (relayer)                   | On-chain (callback)              |
+| **Timing**     | Synchronous (from user's perspective) | Asynchronous (requires callback) |
+| **Gas Cost**   | No on-chain cost                      | Callback uses gas                |
+| **Use Case**   | Private data viewing                  | Public reveals                   |
 
 ## Testing Decryption
 
@@ -203,16 +187,11 @@ import { FhevmType } from "@fhevm/hardhat-plugin";
 
 it("should allow user to decrypt their balance", async () => {
   // ... deposit some encrypted value ...
-  
+
   const encryptedBalance = await vault.connect(alice).getBalance();
-  
-  const balance = await fhevm.userDecryptEuint(
-    FhevmType.euint32,
-    encryptedBalance,
-    vaultAddress,
-    alice
-  );
-  
+
+  const balance = await fhevm.userDecryptEuint(FhevmType.euint32, encryptedBalance, vaultAddress, alice);
+
   expect(balance).to.equal(100n);
 });
 ```
@@ -223,10 +202,10 @@ it("should allow user to decrypt their balance", async () => {
 it("should reveal winner publicly", async () => {
   // Request decryption
   await auction.revealWinner();
-  
+
   // In tests, the mock gateway processes immediately
   // In production, you'd wait for the callback
-  
+
   const winner = await auction.revealedWinningBid();
   expect(winner).to.be.gt(0);
 });
@@ -257,9 +236,9 @@ Consider what happens if the callback fails or times out:
 
 ```solidity
 function onReveal(uint256 requestId, uint32 value) public onlyGateway {
-    require(!revealed, "Already revealed");
-    revealed = true;
-    revealedValue = value;
+  require(!revealed, "Already revealed");
+  revealed = true;
+  revealedValue = value;
 }
 ```
 
@@ -276,4 +255,4 @@ FHE.allow(handle, user);
 
 ---
 
-**Next:** [Examples Overview](../examples/README.md)
+**Next:** [Anti-Patterns Overview](../../anti-patterns/README.md)
