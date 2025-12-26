@@ -25,7 +25,7 @@ Every encrypted input comes with a **proof** that binds it to:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        Input Proof Binding                       │
+│                        Input Proof Binding                      │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │   Encrypted Value ◄────────── bound to ──────────► Contract     │
