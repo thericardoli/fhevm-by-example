@@ -11,7 +11,7 @@
 
 - [Overview](learn/README.md)
 - [FHE Basics](learn/basics/README.md)
-  - [Encryption Model](learn/basics/encryption-model.md)
+  - [FHE Overview](learn/basics/fhe-overview.md)
   - [FHE Counter](learn/basics/fhe-counter.md)
   - [FHE Add](learn/basics/fhe-add.md)
   - [FHE Select](learn/basics/fhe-select.md)
@@ -35,14 +35,14 @@
   - [Input Proof Mistakes](anti-patterns/input-proof-mistakes.md)
   - [View Function Mistakes](anti-patterns/view-function-mistakes.md)
 
-## OpenZeppelin Integration
+## OpenZeppelin Confidential Contracts
 
-- [Overview](openzeppelin/README.md)
-  - [ERC7984 Basic](openzeppelin/erc7984-basic.md)
-  - [ERC7984 Wrapper](openzeppelin/erc7984-wrapper.md)
-  - [Swap ERC7984 to ERC20](openzeppelin/swap-erc7984-to-erc20.md)
-  - [Swap ERC7984 to ERC7984](openzeppelin/swap-erc7984-to-erc7984.md)
-  - [Confidential Vesting](openzeppelin/confidential-vesting.md)
+- [Overview](confidential-contracts/README.md)
+  - [ERC7984 Basic](confidential-contracts/erc7984-basic.md)
+  - [ERC7984 Wrapper](confidential-contracts/erc7984-wrapper.md)
+  - [Swap ERC7984 to ERC20](confidential-contracts/swap-erc7984-to-erc20.md)
+  - [Swap ERC7984 to ERC7984](confidential-contracts/swap-erc7984-to-erc7984.md)
+  - [Confidential Vesting](confidential-contracts/confidential-vesting.md)
 
 ## Advanced Applications
 

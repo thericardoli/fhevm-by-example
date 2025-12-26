@@ -57,7 +57,7 @@ Master FHEVM concepts through practical examples:
 
 Common mistakes and how to avoid them.
 
-### [OpenZeppelin Integration](openzeppelin/README.md)
+### [OpenZeppelin Confidential Contracts](confidential-contracts/README.md)
 
 Confidential tokens and DeFi primitives:
 

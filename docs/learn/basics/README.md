@@ -17,7 +17,7 @@ Before diving into examples, understand the core idea:
 Your Solidity code runs on validators who never see the actual values. They operate on encrypted data using homomorphic
 operations provided by the FHE backend. {% endhint %}
 
-For a deep dive, see [Encryption Model](encryption-model.md).
+For a deep dive, see [FHE Overview](fhe-overview.md).
 
 ## Examples in This Section
 
