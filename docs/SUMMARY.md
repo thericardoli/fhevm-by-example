@@ -8,20 +8,20 @@
 
 ## FHE Operations
 
-- [Addition (FHE.add)](basic/fheadd.md)
-- [Conditional Select (FHE.select)](basic/fheifthenelse.md)
+- [Addition (FHE.add)](basic/fhe-add.md)
+- [Conditional Select (FHE.select)](basic/fhe-select.md)
 
 ## Encryption
 
-- [Encrypt Single Value](encrypt/fhe-encrypt-single-value.md)
-- [Encrypt Multiple Values](encrypt/fhe-encrypt-multiple-values.md)
+- [Encrypt Single Value](encrypt/encrypt-single-value.md)
+- [Encrypt Multiple Values](encrypt/encrypt-multiple-value.md)
 
 ## Decryption
 
-- [User Decrypt Single Value](decrypt/fhe-user-decrypt-single-value.md)
-- [User Decrypt Multiple Values](decrypt/fhe-user-decrypt-multiple-values.md)
-- [Public Decrypt (Single Value)](decrypt/fhe-public-decrypt-single-value.md)
-- [Public Decrypt (Multiple Values)](decrypt/fhe-public-decrypt-multiple-values.md)
+- [User Decrypt Single Value](decrypt/user-decrypt-single.md)
+- [User Decrypt Multiple Values](decrypt/user-decrypt-multiple.md)
+- [Public Decrypt Single Value](decrypt/public-decrypt-single.md)
+- [Public Decrypt Multiple Values](decrypt/public-decrypt-multiple.md)
 
 ## Access Control
 
