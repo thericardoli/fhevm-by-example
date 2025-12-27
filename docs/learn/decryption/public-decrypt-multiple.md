@@ -263,7 +263,7 @@ The types in `abi.decode()` must match the encrypted types:
 3. **Verify all handles**: Don't partially verify - if you need N values, verify all N together
 4. **Test with known values**: During development, use deterministic values to verify ordering
 
-## Source files
+## Files
 
 | File                                        | Description                          |
 | ------------------------------------------- | ------------------------------------ |

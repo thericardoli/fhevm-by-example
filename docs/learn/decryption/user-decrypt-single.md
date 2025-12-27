@@ -181,7 +181,7 @@ decrypt off-chain using the user decryption API. {% endhint %}
 User decryption reveals the plaintext to that specific user. The user will know the value - it's not "hidden" from them.
 If you need to keep a value secret from everyone, don't decrypt it at all. {% endhint %}
 
-## Source files
+## Files
 
 | File                                   | Description                                   |
 | -------------------------------------- | --------------------------------------------- |

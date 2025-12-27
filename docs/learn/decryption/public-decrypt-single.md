@@ -221,7 +221,7 @@ it. {% endhint %}
 2. **Timing matters**: Only reveal results when appropriate (e.g., after auction ends)
 3. **Irreversibility**: Once revealed, the plaintext is public forever - design your protocol accordingly
 
-## Source files
+## Files
 
 | File                                     | Description                          |
 | ---------------------------------------- | ------------------------------------ |

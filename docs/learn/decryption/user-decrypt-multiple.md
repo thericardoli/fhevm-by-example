@@ -220,7 +220,7 @@ When decryption fails for some values but not others:
 3. **Verify the caller**: Make sure you're decrypting with the address that was granted permission
 4. **Check types**: Ensure you're using the right decryption function for each type
 
-## Source files
+## Files
 
 | File                                      | Description                                   |
 | ----------------------------------------- | --------------------------------------------- |

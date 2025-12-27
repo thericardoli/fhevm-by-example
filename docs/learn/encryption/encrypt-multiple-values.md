@@ -335,7 +335,7 @@ await contract.initialize(enc.handles[0], enc.handles[1], enc.handles[2], enc.in
 - [Input Proof Mistakes](../../anti-patterns/input-proof-mistakes.md) — Common anti-patterns to avoid
 - [Permission System](../permissions/README.md) — Understanding `allowThis` vs `allow`
 
-## Source files
+## Files
 
 - Contract: `contracts/EncryptMultipleValues.sol`
 - Tests: `test/EncryptMultipleValues.ts`

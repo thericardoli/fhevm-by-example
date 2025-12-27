@@ -241,7 +241,7 @@ function initialize(externalEuint32 input, bytes calldata proof) external {
 - [Input Proof Mistakes](../../anti-patterns/input-proof-mistakes.md) — Common anti-patterns to avoid
 - [Permission System](../permissions/README.md) — Understanding `allowThis` vs `allow`
 
-## Source files
+## Files
 
 - Contract: `contracts/EncryptSingleValue.sol`
 - Tests: `test/EncryptSingleValue.ts`
