@@ -1,11 +1,9 @@
-#!/usr/bin/env -S tsx
-
 /**
  * create-fhevm-example - CLI tool to generate standalone FHEVM example repositories
  *
- * Usage: tsx scripts/create-fhevm-example.ts <example-name> [output-dir]
+ * Usage: ts-node scripts/create-fhevm-example.ts <example-name> [output-dir]
  *
- * Example: tsx scripts/create-fhevm-example.ts fhe-counter ./my-fhe-counter
+ * Example: ts-node scripts/create-fhevm-example.ts fhe-counter ./my-fhe-counter
  */
 
 import * as fs from "fs";
@@ -327,14 +325,14 @@ function main(): void {
 
   if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
     log("FHEVM Example Generator", Color.Cyan);
-    log("\nUsage: tsx scripts/create-fhevm-example.ts <example-name> [output-dir]\n");
+    log("\nUsage: npm run create-example <example-name> [output-dir]\n");
     log("Available examples:", Color.Yellow);
     Object.entries(EXAMPLES_MAP).forEach(([name, info]) => {
       log(`  ${name}`, Color.Green);
       log(`    ${info.description}`, Color.Reset);
     });
     log("\nExample:", Color.Yellow);
-    log("  tsx scripts/create-fhevm-example.ts fhe-counter ./my-fhe-counter\n");
+    log("  npm run create-example fhe-counter ./my-fhe-counter\n");
     process.exit(0);
   }
 

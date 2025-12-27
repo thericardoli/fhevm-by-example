@@ -7,9 +7,9 @@
  * - Category projects copy/merge only "safe-to-merge" directories (contracts/, test/, interface/).
  *   Tasks are intentionally excluded to avoid task-name collisions across examples.
  *
- * Usage: tsx scripts/create-fhevm-category.ts <category> [output-dir]
+ * Usage: npm run create-category <category> [output-dir]
  *
- * Example: tsx scripts/create-fhevm-category.ts basic ./output/fhevm-basic-examples
+ * Example: npm run create-category basic ./output/fhevm-basic-examples
  */
 
 import * as fs from "fs";
@@ -442,14 +442,14 @@ function main(): void {
 
   if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
     log("FHEVM Category Generator", Color.Cyan);
-    log("\nUsage: tsx scripts/create-fhevm-category.ts <category> [output-dir]\n");
+    log("\nUsage: npm run create-category <category> [output-dir]\n");
     log("Available categories:", Color.Yellow);
     Object.entries(CATEGORIES).forEach(([id, cfg]) => {
       log(`  ${id}`, Color.Green);
       log(`    ${cfg.name} — ${cfg.description}`, Color.Reset);
     });
     log("\nExample:", Color.Yellow);
-    log("  tsx scripts/create-fhevm-category.ts basic ./output/fhevm-basic-examples\n");
+    log("  npm run create-category basic ./output/fhevm-basic-examples\n");
     process.exit(0);
   }
 
