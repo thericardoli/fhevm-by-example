@@ -8,6 +8,9 @@ output
 # template (already has its own formatting tooling)
 fhevm-hardhat-template
 
+# docs (GitBook manages its own formatting)
+docs
+
 # common
 *.env
 *.log
