@@ -66,6 +66,29 @@ function assertPathExists(filePath: string, label: string): void {
   }
 }
 
+function assertTemplateInitialized(rootDir: string, templateDir: string): void {
+  assertPathExists(templateDir, "Template directory");
+
+  const requiredFiles = ["package.json", "hardhat.config.ts"];
+  const missing = requiredFiles.filter((f) => !fs.existsSync(path.join(templateDir, f)));
+  if (missing.length === 0) return;
+
+  const gitmodulesPath = path.join(rootDir, ".gitmodules");
+  const looksLikeSubmodule =
+    fs.existsSync(gitmodulesPath) && fs.readFileSync(gitmodulesPath, "utf-8").includes(`path = ${TEMPLATE_DIR_NAME}`);
+
+  const missingList = missing.map((f) => `- ${path.join(TEMPLATE_DIR_NAME, f)}`).join("\n");
+  const submoduleHint = looksLikeSubmodule
+    ? `\n\nIt looks like "${TEMPLATE_DIR_NAME}" is a git submodule that hasn't been initialized.\nFix:\n  git submodule update --init --recursive`
+    : "";
+
+  error(
+    `Template directory exists but is missing required files:\n${missingList}` +
+      `\n\nFix: make sure the template repo content is present in "${TEMPLATE_DIR_NAME}".` +
+      submoduleHint,
+  );
+}
+
 function ensureDir(dirPath: string): void {
   if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true });
@@ -277,7 +300,7 @@ export function createExample(exampleName: string, outputDir: string): void {
   if (fs.existsSync(outputDir)) {
     error(`Output directory already exists: ${outputDir}`);
   }
-  assertPathExists(templateDir, "Template directory");
+  assertTemplateInitialized(rootDir, templateDir);
   copyDirFiltered(templateDir, outputDir);
   success("Template copied");
 
