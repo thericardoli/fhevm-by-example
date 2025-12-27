@@ -23,6 +23,13 @@ computation where even the compute node never sees the actual data.
 Get up and running in 5 minutes:
 
 ```bash
+# Clone the examples generator
+git clone https://github.com/zama-ai/fhevm-examples.git
+cd fhevm-examples
+
+# Install generator dependencies
+npm install
+
 # Generate a standalone example repository
 npm run create-example fhe-counter ./my-first-fhevm
 
@@ -33,13 +40,13 @@ npm run compile
 npm test
 ```
 
-See [Getting Started](getting-started/README.md) for detailed setup instructions.
+See [Prerequisites](getting-started/prerequisites.md) if you need to verify your environment first.
 
 ## Documentation Structure
 
 ### [Getting Started](getting-started/README.md)
 
-Prerequisites, installation, and your first FHEVM contract.
+Prerequisites and a recommended learning path through the docs.
 
 ### [Learn by Example](learn/README.md)
 

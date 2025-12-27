@@ -4,6 +4,25 @@
 > ciphertext handles to a specific `(contractAddress, senderAddress, chainId)` context.
 
 {% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example input-proofs
+```
+
+Then run it:
+
+```bash
+npm run create-example input-proofs ./output/input-proofs
+cd ./output/input-proofs
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
+{% hint style="info" %}
 **Why do input proofs exist?**
 
 Without input proofs, a malicious user could submit someone else's encrypted input in their own transaction, or reuse
@@ -204,7 +223,7 @@ await contract.verifyAddition(encA.handles[0], encB.handles[0], encA.inputProof)
 
 {% endhint %}
 
-## Deploy
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
@@ -212,8 +231,13 @@ await contract.verifyAddition(encA.handles[0], encB.handles[0], encA.inputProof)
 # Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: deploy contracts
-npm run deploy:localhost
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags InputProofs
+
+# Interact
+npx hardhat --network localhost task:address
+npx hardhat --network localhost task:verify-addition --a 10 --b 32
+npx hardhat --network localhost task:decrypt-last-sum
 ```
 
 {% endtab %}
@@ -221,37 +245,28 @@ npm run deploy:localhost
 {% tab title="Sepolia" %}
 
 ```bash
-# One-time setup: set required Hardhat variables
+# One-time setup
 npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
-# Deploy to Sepolia
-npm run deploy:sepolia
+# Deploy
+npx hardhat --network sepolia deploy --tags InputProofs
+
+# Interact
+npx hardhat --network sepolia task:address
+npx hardhat --network sepolia task:verify-addition --a 10 --b 32
+npx hardhat --network sepolia task:decrypt-last-sum
 ```
 
 {% endtab %} {% endtabs %}
 
-## Interact with the contract
+## Available Tasks
 
 | Task                    | Parameters                  | Description                                        |
 | ----------------------- | --------------------------- | -------------------------------------------------- |
 | `task:address`          | —                           | Print deployed `ProofVerifier` address             |
 | `task:verify-addition`  | `--a <uint32> --b <uint32>` | Encrypt two values and call `verifyAddition(a, b)` |
 | `task:decrypt-last-sum` | —                           | User-decrypt the last encrypted sum for the caller |
-
-### Example session
-
-```bash
-# Deploy and get address
-npm run deploy:localhost
-npx hardhat --network localhost task:address
-
-# Encrypt (10, 32) and verify addition
-npx hardhat --network localhost task:verify-addition --a 10 --b 32
-
-# Decrypt the result (should be 42)
-npx hardhat --network localhost task:decrypt-last-sum
-```
 
 ## Related pages
 

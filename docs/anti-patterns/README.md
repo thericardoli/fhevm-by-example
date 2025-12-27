@@ -7,6 +7,25 @@ These anti-patterns are collected from real-world issues encountered when develo
 save you hours of debugging time and help you write secure, correct confidential smart contracts.
 {% endhint %}
 
+{% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example anti-patterns
+```
+
+Then run it:
+
+```bash
+npm run create-example anti-patterns ./output/anti-patterns
+cd ./output/anti-patterns
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
 ## Why This Section Matters
 
 FHEVM introduces new concepts that don't exist in traditional Solidity development:
@@ -121,7 +140,7 @@ npm install
 npm run compile
 ```
 
-### Run the Demonstrations
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
@@ -129,20 +148,16 @@ npm run compile
 # Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: deploy and interact
-npx hardhat --network localhost deploy
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags AntiPatterns
 
-# Good pattern: proper permissions
+# Interact
+npx hardhat --network localhost antipatterns:address
 npx hardhat --network localhost antipatterns:set-my-secret --value 123
 npx hardhat --network localhost antipatterns:decrypt-my-secret
-
-# Bad pattern: missing allowThis
 npx hardhat --network localhost antipatterns:bad-missing-allow-this --value 77
-
-# Bad pattern: missing user permission
 npx hardhat --network localhost antipatterns:bad-missing-allow-user --value 77
-
-# Bad pattern: control flow leaks
+npx hardhat --network localhost antipatterns:public-decrypt-demo
 npx hardhat --network localhost antipatterns:loop-demo --upper 8
 ```
 
@@ -156,10 +171,16 @@ npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
 # Deploy
-npx hardhat --network sepolia deploy
+npx hardhat --network sepolia deploy --tags AntiPatterns
 
-# Run tasks
+# Interact
 npx hardhat --network sepolia antipatterns:address
+npx hardhat --network sepolia antipatterns:set-my-secret --value 123
+npx hardhat --network sepolia antipatterns:decrypt-my-secret
+npx hardhat --network sepolia antipatterns:bad-missing-allow-this --value 77
+npx hardhat --network sepolia antipatterns:bad-missing-allow-user --value 77
+npx hardhat --network sepolia antipatterns:public-decrypt-demo
+npx hardhat --network sepolia antipatterns:loop-demo --upper 8
 ```
 
 {% endtab %} {% endtabs %}

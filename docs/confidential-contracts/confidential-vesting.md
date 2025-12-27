@@ -4,6 +4,25 @@
 > on-chain.
 
 {% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example confidential-vesting
+```
+
+Then run it:
+
+```bash
+npm run create-example confidential-vesting ./output/confidential-vesting
+cd ./output/confidential-vesting
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
+{% hint style="info" %}
 **Concepts covered:** encrypted arithmetic with clear constants, safe encrypted math using
 `FHE.select`, ACL permissions (who can decrypt which ciphertexts), ERC7984 confidential token integration.
 {% endhint %}
@@ -209,7 +228,7 @@ A contract address has no private key, so there's no way to perform user decrypt
 wallet. If you need to reveal this information, implement explicit public decryption logic.
 {% endhint %}
 
-## Deploy
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
@@ -217,8 +236,18 @@ wallet. If you need to reveal this information, implement explicit public decryp
 # Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: deploy contracts
+# Terminal 2: deploy
 npx hardhat --network localhost deploy --tags ConfidentialVesting
+
+# Interact
+npx hardhat --network localhost vesting:address
+npx hardhat --network localhost vesting:initialize --amount 1000
+npx hardhat --network localhost vesting:status
+npx hardhat --network localhost vesting:release
+npx hardhat --network localhost vesting:allocation
+npx hardhat --network localhost vesting:released
+npx hardhat --network localhost vesting:beneficiary-balance
+npx hardhat --network localhost vesting:wallet-balance
 ```
 
 {% endtab %}
@@ -232,6 +261,16 @@ npx hardhat vars set INFURA_API_KEY
 
 # Deploy
 npx hardhat --network sepolia deploy --tags ConfidentialVesting
+
+# Interact
+npx hardhat --network sepolia vesting:address
+npx hardhat --network sepolia vesting:initialize --amount 1000
+npx hardhat --network sepolia vesting:status
+npx hardhat --network sepolia vesting:release
+npx hardhat --network sepolia vesting:allocation
+npx hardhat --network sepolia vesting:released
+npx hardhat --network sepolia vesting:beneficiary-balance
+npx hardhat --network sepolia vesting:wallet-balance
 ```
 
 {% endtab %} {% endtabs %}
@@ -241,32 +280,6 @@ npx hardhat --network sepolia deploy --tags ConfidentialVesting
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
-
-## Interact (tasks)
-
-```bash
-# View deployment info and vesting schedule
-npx hardhat --network localhost vesting:address
-
-# Initialize allocation (also funds the wallet with minted tokens)
-npx hardhat --network localhost vesting:initialize --amount 1000
-
-# Check vesting progress
-npx hardhat --network localhost vesting:status
-
-# Release vested tokens to beneficiary
-npx hardhat --network localhost vesting:release
-
-# Decrypt allocation and released amounts (beneficiary only)
-npx hardhat --network localhost vesting:allocation
-npx hardhat --network localhost vesting:released
-
-# Check beneficiary's token balance
-npx hardhat --network localhost vesting:beneficiary-balance
-
-# View wallet balance handle (not decryptable)
-npx hardhat --network localhost vesting:wallet-balance
-```
 
 ## Available tasks
 

@@ -4,7 +4,7 @@ Deploy your FHEVM contracts to Sepolia testnet.
 
 ## Prerequisites
 
-- Node.js >= 20
+- Node.js LTS (v20, v22, or v24)
 - Project dependencies installed (`npm install`)
 - Contracts compiled (`npm run compile`)
 - Sepolia ETH in your wallet

@@ -5,6 +5,25 @@
 introduces the three foundational concepts: **input proofs**, **ciphertext handles**, and the **permission system**.
 {% endhint %}
 
+{% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example fhe-counter
+```
+
+Then run it:
+
+```bash
+npm run create-example fhe-counter ./output/fhe-counter
+cd ./output/fhe-counter
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
 ## Why start here?
 
 Before building complex privacy-preserving applications, you need to understand how data flows in FHEVM:
@@ -190,36 +209,29 @@ This returns the **handle**, not the decrypted value. To see the actual count, u
 1. Have `allow` permission on the handle
 2. Perform user decryption off-chain
 
-## Try it yourself
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
 ```bash
-# Terminal 1: Start local FHEVM node
+# Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: Deploy and interact
-npm run deploy:localhost
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags FHECounter
 
-# Check initial count (should be 0/uninitialized)
+# Interact
+npx hardhat --network localhost task:address
 npx hardhat --network localhost task:decrypt-count
-
-# Increment by 5
 npx hardhat --network localhost task:increment --value 5
-
-# Check count (should be 5)
 npx hardhat --network localhost task:decrypt-count
-
-# Decrement by 2
 npx hardhat --network localhost task:decrement --value 2
-
-# Check count (should be 3)
 npx hardhat --network localhost task:decrypt-count
 ```
 
 {% endtab %}
 
-{% tab title="Sepolia Testnet" %}
+{% tab title="Sepolia" %}
 
 ```bash
 # One-time setup
@@ -227,9 +239,10 @@ npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
 # Deploy
-npm run deploy:sepolia
+npx hardhat --network sepolia deploy --tags FHECounter
 
 # Interact
+npx hardhat --network sepolia task:address
 npx hardhat --network sepolia task:decrypt-count
 npx hardhat --network sepolia task:increment --value 5
 npx hardhat --network sepolia task:decrypt-count

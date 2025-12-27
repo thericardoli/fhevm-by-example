@@ -1,15 +1,15 @@
 # Getting Started
 
-This section will guide you through setting up your development environment and building your first FHEVM smart
-contract.
+This section is a quick orientation for this documentation set: what it covers, where to start, and how to progress
+through the topics.
 
 ## What You'll Learn
 
 By the end of this section, you will:
 
-1. Have a working FHEVM development environment
-2. Understand the basic project structure
-3. Deploy and interact with your first encrypted smart contract
+1. Know the minimum prerequisites to follow and run the examples
+2. Understand how the docs are organized (concepts, examples, deployment, reference)
+3. Have a clear learning path through the rest of the docs
 
 ## Sections
 
@@ -17,37 +17,39 @@ By the end of this section, you will:
 
 System requirements and tools you need before starting.
 
-### [Installation](installation.md)
+### Next: Learn by Example
 
-Step-by-step setup instructions for your development environment.
+Once your environment is ready, jump straight into the concept pages and example-driven explanations under
+[Learn by Example](../learn/README.md).
 
-### [Your First Contract](your-first-contract.md)
-
-Build, test, and deploy an encrypted counter contract.
-
-## Quick Overview
+## How These Docs Are Organized
 
 {% hint style="info" %}
-**Already familiar with Hardhat?**
+**Already familiar with Hardhat?** FHEVM development will feel familiar. The “new” parts mostly come from:
 
-If you've worked with Hardhat before, FHEVM development will feel familiar. The main differences are:
-
-- Use `@fhevm/solidity` for encrypted types and operations
-- Use `@fhevm/hardhat-plugin` for testing with encrypted values
-- Handle input proofs when accepting encrypted inputs
-- Manage permissions with `FHE.allow` / `FHE.allowThis`
+- Encrypted types and operations (`@fhevm/solidity`, `FHE.*`)
+- Encrypted inputs + proof verification (`FHE.fromExternal` and input proofs)
+- Permission management for ciphertext handles (`FHE.allowThis`, `FHE.allow`)
 {% endhint %}
 
 ## Recommended Learning Path
 
 ```
-Prerequisites → Installation → Your First Contract
-      ↓
-Core Concepts (understand the "why")
-      ↓
-Examples (see patterns in action)
-      ↓
-Build your own confidential dApp!
+Prerequisites
+  ↓
+Learn by Example (start here)
+  - FHE Basics (overview → counter → add/select)
+  - Input & Encryption (input proofs, encrypt single/multiple)
+  - Permission System (ACL patterns)
+  - Decryption (user vs public)
+  ↓
+Anti-Patterns (common mistakes to avoid)
+  ↓
+Deployment (localhost → Sepolia)
+  ↓
+OpenZeppelin Confidential Contracts / Advanced Applications
+  ↓
+Reference & Troubleshooting (when you get stuck)
 ```
 
 ---

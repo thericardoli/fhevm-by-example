@@ -3,6 +3,25 @@
 This example demonstrates how to decrypt a single encrypted value off-chain for an authorized user. It shows both the
 correct permission pattern (`allowThis` + `allow`) and a common failure mode when `allowThis` is missing.
 
+{% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example user-decrypt-single
+```
+
+Then run it:
+
+```bash
+npm run create-example user-decrypt-single ./output/user-decrypt-single
+cd ./output/user-decrypt-single
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
 ## Why user decryption?
 
 In FHEVM, encrypted values (ciphertext handles) are stored on-chain, but their plaintext values are never directly
@@ -106,27 +125,23 @@ This design means:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## Try it yourself
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
 ```bash
-# Terminal 1: Start local node
+# Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: Deploy and interact
-npm run deploy:localhost
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags UserDecryptSingleValue
 
-# Initialize with correct pattern
+# Interact
+npx hardhat --network localhost task:address
 npx hardhat --network localhost task:initialize --value 41
-
-# Decrypt (should show 42 = 41 + 1)
+npx hardhat --network localhost task:encrypted
 npx hardhat --network localhost task:decrypt
-
-# Now try the wrong pattern
 npx hardhat --network localhost task:initialize-wrong --value 41
-
-# Decrypt again (should fail!)
 npx hardhat --network localhost task:decrypt
 ```
 
@@ -140,11 +155,14 @@ npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
 # Deploy
-npm run deploy:sepolia
+npx hardhat --network sepolia deploy --tags UserDecryptSingleValue
 
-# Initialize and decrypt
+# Interact
+npx hardhat --network sepolia task:address
 npx hardhat --network sepolia task:initialize --value 41
+npx hardhat --network sepolia task:encrypted
 npx hardhat --network sepolia task:decrypt
+npx hardhat --network sepolia task:initialize-wrong --value 41
 ```
 
 {% endtab %} {% endtabs %}

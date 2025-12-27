@@ -2,6 +2,25 @@
 
 > Import multiple encrypted values with a single input proof — demonstrates batching and positional handle ordering.
 
+{% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example encrypt-multiple-values
+```
+
+Then run it:
+
+```bash
+npm run create-example encrypt-multiple-values ./output/encrypt-multiple-values
+cd ./output/encrypt-multiple-values
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
 This page explains how to encrypt multiple values off-chain and import them together with one shared proof. It's
 implemented in the generator example `src/encrypt-multiple-values/`.
 
@@ -220,7 +239,7 @@ function init(
 
 {% endtab %} {% endtabs %}
 
-## Deploy
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
@@ -228,8 +247,13 @@ function init(
 # Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: deploy contracts
-npm run deploy:localhost
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags EncryptMultipleValues
+
+# Interact
+npx hardhat --network localhost task:address
+npx hardhat --network localhost task:initialize --a true --b 123456 --c 0x0000000000000000000000000000000000000001
+npx hardhat --network localhost task:decrypt
 ```
 
 {% endtab %}
@@ -237,16 +261,17 @@ npm run deploy:localhost
 {% tab title="Sepolia" %}
 
 ```bash
-# One-time setup: set required Hardhat variables
+# One-time setup
 npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
-# Deploy to Sepolia
-npm run deploy:sepolia
+# Deploy
+npx hardhat --network sepolia deploy --tags EncryptMultipleValues
 
-# (Optional) Verify on Etherscan
-npx hardhat vars set ETHERSCAN_API_KEY
-npm run verify:sepolia -- <CONTRACT_ADDRESS>
+# Interact
+npx hardhat --network sepolia task:address
+npx hardhat --network sepolia task:initialize --a true --b 123456 --c 0x0000000000000000000000000000000000000001
+npx hardhat --network sepolia task:decrypt
 ```
 
 {% endtab %} {% endtabs %}
@@ -257,36 +282,13 @@ npm run verify:sepolia -- <CONTRACT_ADDRESS>
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
 
-## Tasks (interact with the contract)
+## Available Tasks
 
 | Task              | Parameters                              | Description                             |
 | ----------------- | --------------------------------------- | --------------------------------------- |
 | `task:address`    | —                                       | Print deployed contract address         |
 | `task:initialize` | `--a <bool> --b <uint32> --c <address>` | Encrypt three values and store on-chain |
 | `task:decrypt`    | —                                       | User-decrypt and display all values     |
-
-### Example session
-
-```bash
-# Check the deployed address
-npx hardhat --network localhost task:address
-# Output: EncryptMultipleValues address is 0x...
-
-# Initialize with encrypted values
-npx hardhat --network localhost task:initialize \
-    --a true \
-    --b 123456 \
-    --c 0x0000000000000000000000000000000000000001
-# Output: Wait for tx:0x...
-# Output: tx:0x... status=1
-
-# Decrypt and view all stored values
-npx hardhat --network localhost task:decrypt
-# Output: EncryptMultipleValues: 0x...
-# Output: Clear bool   : true
-# Output: Clear uint32 : 123456
-# Output: Clear address: 0x0000000000000000000000000000000000000001
-```
 
 ## Common mistakes
 

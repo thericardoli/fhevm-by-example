@@ -4,6 +4,25 @@
 > confidential end-to-end.
 
 {% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example swap-erc7984-to-erc7984
+```
+
+Then run it:
+
+```bash
+npm run create-example swap-erc7984-to-erc7984 ./output/swap-erc7984-to-erc7984
+cd ./output/swap-erc7984-to-erc7984
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
+{% hint style="info" %}
 **Concepts covered:** Atomic swaps, handle sharing with `FHE.allow()`, transfer-and-call
 pattern, privacy-preserving token exchanges
 {% endhint %}
@@ -167,25 +186,13 @@ npm run chain
 # Terminal 2: deploy
 npx hardhat --network localhost deploy --tags SwapERC7984ToERC7984
 
-# Check addresses
+# Interact
 npx hardhat --network localhost swap-7984:address
-
-# Mint tokenIn to yourself
 npx hardhat --network localhost swap-7984:mint-in --amount 100
-
-# Fund the swap contract with tokenOut
 npx hardhat --network localhost swap-7984:mint-out --amount 100
-
-# Check balances before
 npx hardhat --network localhost swap-7984:balance-in
 npx hardhat --network localhost swap-7984:balance-out
-
-# Execute atomic swap (1 transaction, no decryption!)
 npx hardhat --network localhost swap-7984:swap --amount 3
-
-# Check balances after
-npx hardhat --network localhost swap-7984:balance-in
-npx hardhat --network localhost swap-7984:balance-out
 ```
 
 {% endtab %}
@@ -200,11 +207,12 @@ npx hardhat vars set INFURA_API_KEY
 # Deploy
 npx hardhat --network sepolia deploy --tags SwapERC7984ToERC7984
 
-# Mint and fund
+# Interact
+npx hardhat --network sepolia swap-7984:address
 npx hardhat --network sepolia swap-7984:mint-in --amount 100
 npx hardhat --network sepolia swap-7984:mint-out --amount 100
-
-# Execute atomic swap
+npx hardhat --network sepolia swap-7984:balance-in
+npx hardhat --network sepolia swap-7984:balance-out
 npx hardhat --network sepolia swap-7984:swap --amount 3
 ```
 

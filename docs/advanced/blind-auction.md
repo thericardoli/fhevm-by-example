@@ -4,6 +4,25 @@
 > and only the winner identity is publicly revealed.
 
 {% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example blind-auction
+```
+
+Then run it:
+
+```bash
+npm run create-example blind-auction ./output/blind-auction
+cd ./output/blind-auction
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
+{% hint style="info" %}
 **Concepts covered:** encrypted comparisons (`FHE.gt`), conditional selection (`FHE.select`),
 ERC7984 transfer-and-call, public decryption with on-chain proof verification (`FHE.checkSignatures`).
 {% endhint %}
@@ -191,7 +210,7 @@ function claimProceeds() external returns (euint64 paid) {
 `confidentialTransfer`. Without this, the token contract cannot read the encrypted amount, and the transfer reverts.
 {% endhint %}
 
-## Deploy
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
@@ -199,8 +218,26 @@ function claimProceeds() external returns (euint64 paid) {
 # Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: deploy contracts
+# Terminal 2: deploy
 npx hardhat --network localhost deploy --tags BlindAuction
+
+# Interact
+npx hardhat --network localhost blind-auction:addresses
+npx hardhat --network localhost blind-auction:signers --count 4
+npx hardhat --network localhost blind-auction:fund --tosigner 1 --amount 0.02
+npx hardhat --network localhost blind-auction:register --signer 1
+npx hardhat --network localhost blind-auction:register --signer 2
+npx hardhat --network localhost blind-auction:mint --to <SIGNER_1_ADDR> --amount 100
+npx hardhat --network localhost blind-auction:mint --to <SIGNER_2_ADDR> --amount 100
+npx hardhat --network localhost blind-auction:bid --signer 1 --amount 10
+npx hardhat --network localhost blind-auction:bid --signer 2 --amount 42
+npx hardhat --network localhost blind-auction:close
+npx hardhat --network localhost blind-auction:reveal-winner
+npx hardhat --network localhost blind-auction:record-winner --abi <ABI> --proof <PROOF>
+npx hardhat --network localhost blind-auction:winner
+npx hardhat --network localhost blind-auction:claim-proceeds
+npx hardhat --network localhost blind-auction:claim-refund --signer 1
+npx hardhat --network localhost blind-auction:decrypt-balance --account <SIGNER_1_ADDR> --signer 1
 ```
 
 {% endtab %}
@@ -212,11 +249,24 @@ npx hardhat --network localhost deploy --tags BlindAuction
 npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
-# Deploy (default auction duration: 15 minutes)
+# Deploy
 npx hardhat --network sepolia deploy --tags BlindAuction
-
-# Or customize duration
 AUCTION_DURATION_SECONDS=900 npx hardhat --network sepolia deploy --tags BlindAuction
+
+# Interact
+npx hardhat --network sepolia blind-auction:addresses
+npx hardhat --network sepolia blind-auction:signers --count 4
+npx hardhat --network sepolia blind-auction:fund --tosigner 1 --amount 0.02
+npx hardhat --network sepolia blind-auction:register --signer 1
+npx hardhat --network sepolia blind-auction:mint --to <SIGNER_1_ADDR> --amount 100
+npx hardhat --network sepolia blind-auction:bid --signer 1 --amount 42
+npx hardhat --network sepolia blind-auction:close
+npx hardhat --network sepolia blind-auction:reveal-winner
+npx hardhat --network sepolia blind-auction:record-winner --abi <ABI> --proof <PROOF>
+npx hardhat --network sepolia blind-auction:winner
+npx hardhat --network sepolia blind-auction:claim-proceeds
+npx hardhat --network sepolia blind-auction:claim-refund --signer 1
+npx hardhat --network sepolia blind-auction:decrypt-balance --account <SIGNER_1_ADDR> --signer 1
 ```
 
 {% endtab %} {% endtabs %}
@@ -226,72 +276,6 @@ AUCTION_DURATION_SECONDS=900 npx hardhat --network sepolia deploy --tags BlindAu
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
-
-## Interact with the contract
-
-{% tabs %} {% tab title="Localhost" %}
-
-```bash
-# Print deployed addresses
-npx hardhat --network localhost blind-auction:addresses
-
-# List signers
-npx hardhat --network localhost blind-auction:signers --count 4
-
-# Register bidders
-npx hardhat --network localhost blind-auction:register --signer 1
-npx hardhat --network localhost blind-auction:register --signer 2
-
-# Mint bid tokens
-npx hardhat --network localhost blind-auction:mint --to <SIGNER_1_ADDR> --amount 100
-npx hardhat --network localhost blind-auction:mint --to <SIGNER_2_ADDR> --amount 100
-
-# Place bids
-npx hardhat --network localhost blind-auction:bid --signer 1 --amount 10
-npx hardhat --network localhost blind-auction:bid --signer 2 --amount 42
-
-# Close (auto-warps time on localhost)
-npx hardhat --network localhost blind-auction:close
-
-# Reveal winner (outputs abi and proof)
-npx hardhat --network localhost blind-auction:reveal-winner
-
-# Record winner on-chain
-npx hardhat --network localhost blind-auction:record-winner --abi <ABI> --proof <PROOF>
-
-# Check winner
-npx hardhat --network localhost blind-auction:winner
-
-# Settle
-npx hardhat --network localhost blind-auction:claim-proceeds
-npx hardhat --network localhost blind-auction:claim-refund --signer 1
-```
-
-{% endtab %}
-
-{% tab title="Sepolia" %}
-
-```bash
-# List signers and fund with ETH
-npx hardhat --network sepolia blind-auction:signers --count 4
-npx hardhat --network sepolia blind-auction:fund --tosigner 1 --amount 0.02
-
-# Register and mint
-npx hardhat --network sepolia blind-auction:register --signer 1
-npx hardhat --network sepolia blind-auction:mint --to <SIGNER_1_ADDR> --amount 100
-
-# Bid
-npx hardhat --network sepolia blind-auction:bid --signer 1 --amount 42
-
-# Wait for auction end, then close
-npx hardhat --network sepolia blind-auction:close
-
-# Reveal and record winner
-npx hardhat --network sepolia blind-auction:reveal-winner
-npx hardhat --network sepolia blind-auction:record-winner --abi <ABI> --proof <PROOF>
-```
-
-{% endtab %} {% endtabs %}
 
 ## Comparison: Traditional vs FHE Auction
 

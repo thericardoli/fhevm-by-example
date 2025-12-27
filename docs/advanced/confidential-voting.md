@@ -4,6 +4,25 @@
 > final result is publicly revealed with a verifiable proof.
 
 {% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example confidential-voting
+```
+
+Then run it:
+
+```bash
+npm run create-example confidential-voting ./output/confidential-voting
+cd ./output/confidential-voting
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
+{% hint style="info" %}
 **Concepts covered:** encrypted vote counting, input proofs, preventing double voting,
 homomorphic conditional selection, public result reveal + on-chain verification.
 {% endhint %}
@@ -249,7 +268,7 @@ contract ConfidentialVoting is ZamaEthereumConfig {
 
 {% endtab %} {% endtabs %}
 
-## Deploy
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
@@ -257,8 +276,20 @@ contract ConfidentialVoting is ZamaEthereumConfig {
 # Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: deploy contracts (default 10-minute voting window)
+# Terminal 2: deploy
 npx hardhat --network localhost deploy --tags ConfidentialVoting
+
+# Interact
+npx hardhat --network localhost confidential-voting:address
+npx hardhat --network localhost confidential-voting:signers --count 3
+npx hardhat --network localhost confidential-voting:register --signer 1
+npx hardhat --network localhost confidential-voting:register --signer 2
+npx hardhat --network localhost confidential-voting:vote --signer 1 --proposalid 1 --yes true
+npx hardhat --network localhost confidential-voting:vote --signer 2 --proposalid 1 --yes false
+npx hardhat --network localhost confidential-voting:close --proposalid 1
+npx hardhat --network localhost confidential-voting:reveal-result --proposalid 1
+npx hardhat --network localhost confidential-voting:record-result --proposalid 1 --abi <ABI> --proof <PROOF>
+npx hardhat --network localhost confidential-voting:result --proposalid 1
 ```
 
 {% endtab %}
@@ -270,11 +301,19 @@ npx hardhat --network localhost deploy --tags ConfidentialVoting
 npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
-# Deploy (default 15-minute voting window)
+# Deploy
 npx hardhat --network sepolia deploy --tags ConfidentialVoting
-
-# Or customize duration
 VOTING_DURATION_SECONDS=1800 npx hardhat --network sepolia deploy --tags ConfidentialVoting
+
+# Interact
+npx hardhat --network sepolia confidential-voting:address
+npx hardhat --network sepolia confidential-voting:signers --count 3
+npx hardhat --network sepolia confidential-voting:register --signer 1
+npx hardhat --network sepolia confidential-voting:vote --signer 1 --proposalid 1 --yes true
+npx hardhat --network sepolia confidential-voting:close --proposalid 1
+npx hardhat --network sepolia confidential-voting:reveal-result --proposalid 1
+npx hardhat --network sepolia confidential-voting:record-result --proposalid 1 --abi <ABI> --proof <PROOF>
+npx hardhat --network sepolia confidential-voting:result --proposalid 1
 ```
 
 {% endtab %} {% endtabs %}
@@ -285,35 +324,7 @@ VOTING_DURATION_SECONDS=1800 npx hardhat --network sepolia deploy --tags Confide
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
 
-## Interact (tasks)
-
-### Complete voting flow
-
-```bash
-# 1. Print signer addresses
-npx hardhat --network localhost confidential-voting:signers --count 3
-
-# 2. Register voters
-npx hardhat --network localhost confidential-voting:register --signer 1
-npx hardhat --network localhost confidential-voting:register --signer 2
-
-# 3. Cast votes (signer 1 votes yes, signer 2 votes no)
-npx hardhat --network localhost confidential-voting:vote --signer 1 --proposalid 1 --yes true
-npx hardhat --network localhost confidential-voting:vote --signer 2 --proposalid 1 --yes false
-
-# 4. Close voting (auto-advances time on localhost)
-npx hardhat --network localhost confidential-voting:close --proposalid 1
-
-# 5. Reveal and record result
-npx hardhat --network localhost confidential-voting:reveal-result --proposalid 1
-# Copy the output abiEncodedClearValues and decryptionProof
-npx hardhat --network localhost confidential-voting:record-result --proposalid 1 --abi <ABI> --proof <PROOF>
-
-# 6. View final result
-npx hardhat --network localhost confidential-voting:result --proposalid 1
-```
-
-### Available tasks
+## Available tasks
 
 | Task                                | Parameters                                   | Description                                        |
 | ----------------------------------- | -------------------------------------------- | -------------------------------------------------- |

@@ -3,6 +3,25 @@
 This example extends user decryption to multiple encrypted values of different types (`ebool`, `euint32`, `euint64`). It
 demonstrates that **permissions are granted per-handle**, not globally.
 
+{% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example user-decrypt-multiple
+```
+
+Then run it:
+
+```bash
+npm run create-example user-decrypt-multiple ./output/user-decrypt-multiple
+cd ./output/user-decrypt-multiple
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
 ## Why multiple value decryption?
 
 Real-world contracts often store multiple encrypted values. For example, a confidential token might track:
@@ -121,24 +140,21 @@ FHEVM supports multiple encrypted types:
 
 Each type uses the same permission model - you need `allowThis` + `allow` for each handle, regardless of type.
 
-## Try it yourself
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
 ```bash
-# Terminal 1: Start local node
+# Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: Deploy and interact
-npm run deploy:localhost
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags UserDecryptMultipleValues
 
-# Initialize all three values
+# Interact
+npx hardhat --network localhost task:address
 npx hardhat --network localhost task:initialize --a true --b 123456 --c 78901234567
-
-# Read the handles (not plaintext!)
 npx hardhat --network localhost task:encrypted
-
-# Decrypt all values
 npx hardhat --network localhost task:decrypt
 ```
 
@@ -160,9 +176,10 @@ npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
 # Deploy
-npm run deploy:sepolia
+npx hardhat --network sepolia deploy --tags UserDecryptMultipleValues
 
-# Initialize and decrypt
+# Interact
+npx hardhat --network sepolia task:address
 npx hardhat --network sepolia task:initialize --a false --b 100 --c 999999999
 npx hardhat --network sepolia task:decrypt
 ```

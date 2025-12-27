@@ -2,6 +2,25 @@
 
 > Import a single encrypted `uint32` on-chain via `FHE.fromExternal` + input proof — the minimal encryption example.
 
+{% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example encrypt-single-value
+```
+
+Then run it:
+
+```bash
+npm run create-example encrypt-single-value ./output/encrypt-single-value
+cd ./output/encrypt-single-value
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
 This page explains how to encrypt a value off-chain and safely import it into a smart contract. It's implemented in the
 generator example `src/encrypt-single-value/`.
 
@@ -143,7 +162,7 @@ intended sender address and `FHE.fromExternal` checks it against `msg.sender`.
 Note: `inputProof` is not signed by Alice — it is a bundle of coprocessor EIP-712 signatures that bind the ciphertext
 handles to `(contract, sender, chain)` (and optional extra data). {% endhint %}
 
-## Deploy
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
@@ -151,8 +170,13 @@ handles to `(contract, sender, chain)` (and optional extra data). {% endhint %}
 # Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: deploy contracts
-npm run deploy:localhost
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags EncryptSingleValue
+
+# Interact
+npx hardhat --network localhost task:address
+npx hardhat --network localhost task:initialize --value 42
+npx hardhat --network localhost task:decrypt
 ```
 
 {% endtab %}
@@ -160,16 +184,17 @@ npm run deploy:localhost
 {% tab title="Sepolia" %}
 
 ```bash
-# One-time setup: set required Hardhat variables
+# One-time setup
 npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
-# Deploy to Sepolia
-npm run deploy:sepolia
+# Deploy
+npx hardhat --network sepolia deploy --tags EncryptSingleValue
 
-# (Optional) Verify on Etherscan
-npx hardhat vars set ETHERSCAN_API_KEY
-npm run verify:sepolia -- <CONTRACT_ADDRESS>
+# Interact
+npx hardhat --network sepolia task:address
+npx hardhat --network sepolia task:initialize --value 42
+npx hardhat --network sepolia task:decrypt
 ```
 
 {% endtab %} {% endtabs %}
@@ -180,31 +205,13 @@ npm run verify:sepolia -- <CONTRACT_ADDRESS>
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
 
-## Tasks (interact with the contract)
+## Available Tasks
 
 | Task              | Parameters         | Description                               |
 | ----------------- | ------------------ | ----------------------------------------- |
 | `task:address`    | —                  | Print deployed contract address           |
 | `task:initialize` | `--value <uint32>` | Encrypt a uint32 and store it on-chain    |
 | `task:decrypt`    | —                  | User-decrypt and display the stored value |
-
-### Example session
-
-```bash
-# Check the deployed address
-npx hardhat --network localhost task:address
-# Output: EncryptSingleValue address is 0x...
-
-# Initialize with encrypted value 42
-npx hardhat --network localhost task:initialize --value 42
-# Output: Wait for tx:0x...
-# Output: tx:0x... status=1
-
-# Decrypt and view the stored value
-npx hardhat --network localhost task:decrypt
-# Output: Encrypted value: 0x...
-# Output: Clear value    : 42
-```
 
 ## Common mistakes
 

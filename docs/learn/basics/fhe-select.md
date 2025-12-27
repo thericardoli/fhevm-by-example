@@ -5,6 +5,25 @@
 branch on encrypted conditions without revealing which branch was taken.
 {% endhint %}
 
+{% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example fhe-select
+```
+
+Then run it:
+
+```bash
+npm run create-example fhe-select ./output/fhe-select
+cd ./output/fhe-select
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
 ## Why this matters
 
 In traditional programming, `if-else` statements reveal which branch was executed through timing, gas usage, or state
@@ -179,41 +198,32 @@ Just like other FHE operations, `FHE.select` returns a **new handle**. You must 
 - `allowThis`: So the contract can use `_max` later
 - `allow(msg.sender)`: So the caller can decrypt the result
 
-## Try it yourself
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
 ```bash
-# Terminal 1: Start local FHEVM node
+# Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: Deploy and interact
-npm run deploy:localhost
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags FHESelect
 
-# Set values: a=80, b=123
+# Interact
+npx hardhat --network localhost task:address
 npx hardhat --network localhost task:set-a --value 80
 npx hardhat --network localhost task:set-b --value 123
-
-# Compute max(80, 123) = 123
 npx hardhat --network localhost task:compute
 npx hardhat --network localhost task:decrypt
-```
-
-Expected output: `Clear result: 123`
-
-```bash
-# Try with a > b: a=200, b=50
 npx hardhat --network localhost task:set-a --value 200
 npx hardhat --network localhost task:set-b --value 50
 npx hardhat --network localhost task:compute
 npx hardhat --network localhost task:decrypt
 ```
 
-Expected output: `Clear result: 200`
-
 {% endtab %}
 
-{% tab title="Sepolia Testnet" %}
+{% tab title="Sepolia" %}
 
 ```bash
 # One-time setup
@@ -221,9 +231,10 @@ npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
 # Deploy
-npm run deploy:sepolia
+npx hardhat --network sepolia deploy --tags FHESelect
 
 # Interact
+npx hardhat --network sepolia task:address
 npx hardhat --network sepolia task:set-a --value 80
 npx hardhat --network sepolia task:set-b --value 123
 npx hardhat --network sepolia task:compute

@@ -4,56 +4,19 @@ Before you begin developing with FHEVM, ensure you have the following tools inst
 
 ## Required Software
 
-### Node.js (v20 or higher)
+### Node.js (LTS v20, v22, or v24)
 
-FHEVM tooling requires Node.js version 20 or higher.
+Hardhat (and this repo's tooling) requires a supported Node.js **LTS** release. Use one of:
+
+- Node.js **v20** (LTS)
+- Node.js **v22** (LTS)
+- Node.js **v24** (LTS)
 
 ```bash
 # Check your Node.js version
 node --version
-# Should output v20.x.x or higher
+# Should output v20.x.x, v22.x.x, or v24.x.x
 ```
-
-{% tabs %} {% tab title="macOS" %}
-
-```bash
-# Using Homebrew
-brew install node@20
-
-# Or using nvm (recommended)
-nvm install 20
-nvm use 20
-```
-
-{% endtab %}
-
-{% tab title="Ubuntu/Debian" %}
-
-```bash
-# Using NodeSource
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt-get install -y nodejs
-
-# Or using nvm (recommended)
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-nvm install 20
-nvm use 20
-```
-
-{% endtab %}
-
-{% tab title="Windows" %} Download and install from [nodejs.org](https://nodejs.org/) or use:
-
-```powershell
-# Using winget
-winget install OpenJS.NodeJS.LTS
-
-# Or using nvm-windows
-nvm install 20
-nvm use 20
-```
-
-{% endtab %} {% endtabs %}
 
 ### npm (comes with Node.js)
 
@@ -122,7 +85,7 @@ git --version && echo "✓ Git installed"
 Expected output:
 
 ```
-v20.x.x
+v20.x.x (or v22.x.x / v24.x.x)
 ✓ Node.js installed
 10.x.x
 ✓ npm installed
@@ -132,4 +95,4 @@ git version 2.x.x
 
 ---
 
-**Next:** [Installation](installation.md)
+**Next:** [Learn by Example](../learn/README.md)

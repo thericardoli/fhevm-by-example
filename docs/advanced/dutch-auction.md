@@ -3,6 +3,25 @@
 > A descending-price auction where pricing is public but all settlement amounts remain encrypted on-chain.
 
 {% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example confidential-dutch-auction
+```
+
+Then run it:
+
+```bash
+npm run create-example confidential-dutch-auction ./output/confidential-dutch-auction
+cd ./output/confidential-dutch-auction
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
+{% hint style="info" %}
 **Concepts covered:** ERC7984 transfer-and-call, branchless settlement with `FHE.select`,
 inventory snapshot + public decrypt verification.
 {% endhint %}
@@ -202,7 +221,7 @@ function recordAndVerifyRemainingOut(bytes calldata abiEncodedClearRemaining, by
 different from **user decrypt**, where only authorized addresses can decrypt.
 {% endhint %}
 
-## Deploy
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
@@ -210,8 +229,21 @@ different from **user decrypt**, where only authorized addresses can decrypt.
 # Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: deploy contracts
+# Terminal 2: deploy
 npx hardhat --network localhost deploy --tags ConfidentialDutchAuction
+
+# Interact
+npx hardhat --network localhost confidential-dutch-auction:addresses
+npx hardhat --network localhost confidential-dutch-auction:signers --count 5
+npx hardhat --network localhost confidential-dutch-auction:fund --tosigner 1 --amount 0.02
+npx hardhat --network localhost confidential-dutch-auction:fund-inventory --amount 1000
+npx hardhat --network localhost confidential-dutch-auction:mint-in --to <BUYER_ADDR> --amount 100
+npx hardhat --network localhost confidential-dutch-auction:buy --signer 1 --amountin 20
+npx hardhat --network localhost confidential-dutch-auction:close
+npx hardhat --network localhost confidential-dutch-auction:reveal-remaining
+npx hardhat --network localhost confidential-dutch-auction:record-remaining --abi <ABI> --proof <PROOF>
+npx hardhat --network localhost confidential-dutch-auction:claim-proceeds
+npx hardhat --network localhost confidential-dutch-auction:decrypt-balance --token <TOKEN_ADDR> --account <ACCOUNT>
 ```
 
 {% endtab %}
@@ -223,8 +255,21 @@ npx hardhat --network localhost deploy --tags ConfidentialDutchAuction
 npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
-# Deploy to Sepolia
+# Deploy
 npx hardhat --network sepolia deploy --tags ConfidentialDutchAuction
+
+# Interact
+npx hardhat --network sepolia confidential-dutch-auction:addresses
+npx hardhat --network sepolia confidential-dutch-auction:signers --count 5
+npx hardhat --network sepolia confidential-dutch-auction:fund --tosigner 1 --amount 0.02
+npx hardhat --network sepolia confidential-dutch-auction:fund-inventory --amount 1000
+npx hardhat --network sepolia confidential-dutch-auction:mint-in --to <BUYER_ADDR> --amount 100
+npx hardhat --network sepolia confidential-dutch-auction:buy --signer 1 --amountin 20
+npx hardhat --network sepolia confidential-dutch-auction:close
+npx hardhat --network sepolia confidential-dutch-auction:reveal-remaining
+npx hardhat --network sepolia confidential-dutch-auction:record-remaining --abi <ABI> --proof <PROOF>
+npx hardhat --network sepolia confidential-dutch-auction:claim-proceeds
+npx hardhat --network sepolia confidential-dutch-auction:decrypt-balance --token <TOKEN_ADDR> --account <ACCOUNT>
 ```
 
 {% endtab %} {% endtabs %}
@@ -234,51 +279,6 @@ npx hardhat --network sepolia deploy --tags ConfidentialDutchAuction
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
-
-## Interact with tasks
-
-### Setup phase
-
-```bash
-# Check deployed addresses
-npx hardhat --network localhost confidential-dutch-auction:addresses
-
-# List available signers
-npx hardhat --network localhost confidential-dutch-auction:signers --count 5
-
-# Fund inventory (deployer-only)
-npx hardhat --network localhost confidential-dutch-auction:fund-inventory --amount 1000
-
-# Mint tokenIn to a buyer
-npx hardhat --network localhost confidential-dutch-auction:mint-in --to <BUYER_ADDR> --amount 100
-```
-
-### Buying phase
-
-```bash
-# Buy using encrypted transfer-and-call (as signer 1)
-npx hardhat --network localhost confidential-dutch-auction:buy --signer 1 --amountin 20
-```
-
-### Closing and reveal phase
-
-```bash
-# Close the auction (auto-advances time on localhost)
-npx hardhat --network localhost confidential-dutch-auction:close
-
-# Public-decrypt remaining inventory
-npx hardhat --network localhost confidential-dutch-auction:reveal-remaining
-
-# Record the verified value on-chain
-npx hardhat --network localhost confidential-dutch-auction:record-remaining --abi <ABI> --proof <PROOF>
-```
-
-### Claim phase
-
-```bash
-# Seller claims all tokenIn proceeds
-npx hardhat --network localhost confidential-dutch-auction:claim-proceeds
-```
 
 ## Understanding the settlement math
 

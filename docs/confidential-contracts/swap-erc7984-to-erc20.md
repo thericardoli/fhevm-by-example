@@ -4,6 +4,25 @@
 > on-chain proof verification.
 
 {% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example swap-erc7984-to-erc20
+```
+
+Then run it:
+
+```bash
+npm run create-example swap-erc7984-to-erc20 ./output/swap-erc7984-to-erc20
+cd ./output/swap-erc7984-to-erc20
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
+{% hint style="info" %}
 **Concepts covered:** Transfer-and-call pattern, IERC7984Receiver, public decryption, proof
 verification, privacy boundaries
 {% endhint %}
@@ -175,23 +194,18 @@ npm run chain
 # Terminal 2: deploy
 npx hardhat --network localhost deploy --tags SwapERC7984ToERC20
 
-# Fund the swap contract with ERC20
+# Interact
+npx hardhat --network localhost swap-to-erc20:address
 npx hardhat --network localhost swap-to-erc20:mint-out --amount 1000
-
-# Mint ERC7984 to yourself
 npx hardhat --network localhost swap-to-erc20:mint-in --amount 100
-
-# Request swap (step 1)
 npx hardhat --network localhost swap-to-erc20:request --amount 7
-
-# Check pending status
 npx hardhat --network localhost swap-to-erc20:pending --swap-id 1
-
-# Finalize (step 2) - requires KMS proof
 npx hardhat --network localhost swap-to-erc20:finalize \
   --swap-id 1 \
   --clear-amount 7 \
   --proof 0x...
+npx hardhat --network localhost swap-to-erc20:balance-in
+npx hardhat --network localhost swap-to-erc20:balance-out
 ```
 
 {% endtab %}
@@ -206,12 +220,15 @@ npx hardhat vars set INFURA_API_KEY
 # Deploy
 npx hardhat --network sepolia deploy --tags SwapERC7984ToERC20
 
-# Fund and mint
+# Interact
+npx hardhat --network sepolia swap-to-erc20:address
 npx hardhat --network sepolia swap-to-erc20:mint-out --amount 1000
 npx hardhat --network sepolia swap-to-erc20:mint-in --amount 100
-
-# Request swap
 npx hardhat --network sepolia swap-to-erc20:request --amount 7
+npx hardhat --network sepolia swap-to-erc20:pending --swap-id 1
+npx hardhat --network sepolia swap-to-erc20:finalize --swap-id 1 --clear-amount 7 --proof 0x...
+npx hardhat --network sepolia swap-to-erc20:balance-in
+npx hardhat --network sepolia swap-to-erc20:balance-out
 ```
 
 {% endtab %} {% endtabs %}

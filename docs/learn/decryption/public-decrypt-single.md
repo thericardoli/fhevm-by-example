@@ -3,6 +3,25 @@
 This example demonstrates how to reveal an encrypted value **on-chain** for everyone to see. Unlike user decryption
 (which is private), public decryption makes the plaintext permanently visible to anyone.
 
+{% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example public-decrypt-single
+```
+
+Then run it:
+
+```bash
+npm run create-example public-decrypt-single ./output/public-decrypt-single
+cd ./output/public-decrypt-single
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
 The example implements a simple "Heads or Tails" coin flip game where the result is generated as an encrypted boolean
 and revealed after the game.
 
@@ -142,30 +161,21 @@ The `checkSignatures` function takes three parameters:
 If the proof is valid (i.e., the clear values are the true decryption of the handles), the function succeeds. Otherwise,
 it reverts.
 
-## Try it yourself
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
 ```bash
-# Terminal 1: Start local node
+# Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: Deploy and interact
-npm run deploy:localhost
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags HeadsOrTails
 
-# Create a new game
+# Interact
+npx hardhat --network localhost task:address
 npx hardhat --network localhost task:play
-
-# Output shows:
-# gameId: 1
-# headsPlayer: 0x...
-# tailsPlayer: 0x...
-# encryptedHasHeadsWon: 0x... (handle, not result!)
-
-# Reveal the result
 npx hardhat --network localhost task:reveal --game-id 1
-
-# Output shows the winner!
 ```
 
 {% endtab %}
@@ -178,9 +188,10 @@ npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
 # Deploy
-npm run deploy:sepolia
+npx hardhat --network sepolia deploy --tags HeadsOrTails
 
-# Create and reveal a game
+# Interact
+npx hardhat --network sepolia task:address
 npx hardhat --network sepolia task:play
 npx hardhat --network sepolia task:reveal --game-id 1
 ```

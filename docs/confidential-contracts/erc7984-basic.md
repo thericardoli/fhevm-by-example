@@ -4,6 +4,25 @@
 > delegation.
 
 {% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example erc7984-basic
+```
+
+Then run it:
+
+```bash
+npm run create-example erc7984-basic ./output/erc7984-basic
+cd ./output/erc7984-basic
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
+{% hint style="info" %}
 **Concepts covered:** Confidential balances, encrypted transfers, input proofs, operator
 delegation
 {% endhint %}
@@ -150,6 +169,7 @@ npx hardhat --network localhost erc7984:address
 npx hardhat --network localhost erc7984:mint --to 0x... --amount 1000
 npx hardhat --network localhost erc7984:balance --account 0x...
 npx hardhat --network localhost erc7984:transfer --to 0x... --amount 100
+npx hardhat --network localhost erc7984:set-operator --operator 0x... --until 1893456000
 ```
 
 {% endtab %}
@@ -168,6 +188,8 @@ npx hardhat --network sepolia deploy --tags ERC7984Basic
 npx hardhat --network sepolia erc7984:address
 npx hardhat --network sepolia erc7984:mint --to 0x... --amount 1000
 npx hardhat --network sepolia erc7984:balance --account 0x...
+npx hardhat --network sepolia erc7984:transfer --to 0x... --amount 100
+npx hardhat --network sepolia erc7984:set-operator --operator 0x... --until 1893456000
 ```
 
 {% endtab %} {% endtabs %}

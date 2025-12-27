@@ -3,6 +3,25 @@
 This example demonstrates how to verify **multiple** encrypted values in a single proof verification. It shows why
 handle order is critical and how to build safe multi-value public reveal flows.
 
+{% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example public-decrypt-multiple
+```
+
+Then run it:
+
+```bash
+npm run create-example public-decrypt-multiple ./output/public-decrypt-multiple
+cd ./output/public-decrypt-multiple
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
 The example implements a "Highest Die Roll" game where two players each roll an encrypted 8-sided die, and both results
 are revealed together.
 
@@ -168,34 +187,21 @@ requested:
 
 Your contract's handle array must match the order used when requesting decryption.
 
-## Try it yourself
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
 ```bash
-# Terminal 1: Start local node
+# Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: Deploy and interact
-npm run deploy:localhost
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags HighestDieRoll
 
-# Create a new game
+# Interact
+npx hardhat --network localhost task:address
 npx hardhat --network localhost task:play
-
-# Output shows:
-# gameId: 1
-# playerA: 0x...
-# playerB: 0x...
-# playerAEncryptedDieRoll: 0x... (handle)
-# playerBEncryptedDieRoll: 0x... (handle)
-
-# Reveal both die rolls
 npx hardhat --network localhost task:reveal --game-id 1
-
-# Output shows:
-# d8(A): 5
-# d8(B): 3
-# winner: 0x... (playerA wins)
 ```
 
 {% endtab %}
@@ -208,9 +214,10 @@ npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
 # Deploy
-npm run deploy:sepolia
+npx hardhat --network sepolia deploy --tags HighestDieRoll
 
-# Create and reveal a game
+# Interact
+npx hardhat --network sepolia task:address
 npx hardhat --network sepolia task:play
 npx hardhat --network sepolia task:reveal --game-id 1
 ```

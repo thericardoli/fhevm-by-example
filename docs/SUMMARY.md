@@ -4,8 +4,6 @@
 
 - [Overview](getting-started/README.md)
 - [Prerequisites](getting-started/prerequisites.md)
-- [Installation](getting-started/installation.md)
-- [Your First Contract](getting-started/your-first-contract.md)
 
 ## Learn by Example
 

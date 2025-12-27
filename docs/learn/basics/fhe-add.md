@@ -5,6 +5,25 @@
 produces a **new ciphertext handle**, not an in-place update.
 {% endhint %}
 
+{% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example fhe-add
+```
+
+Then run it:
+
+```bash
+npm run create-example fhe-add ./output/fhe-add
+cd ./output/fhe-add
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
 ## Why this matters
 
 In traditional Solidity, arithmetic operations modify values in place:
@@ -169,29 +188,28 @@ plaintext, the caller must:
 1. Have been granted `allow` permission on the handle
 2. Perform user decryption off-chain using `fhevm.userDecryptEuint()`
 
-## Try it yourself
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
 ```bash
-# Terminal 1: Start local FHEVM node
+# Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: Deploy and interact
-npm run deploy:localhost
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags FHEAdd
 
-# Set operands
+# Interact
+npx hardhat --network localhost task:address
 npx hardhat --network localhost task:set-a --value 80
 npx hardhat --network localhost task:set-b --value 123
-
-# Compute and decrypt
 npx hardhat --network localhost task:compute
 npx hardhat --network localhost task:decrypt
 ```
 
-Expected output: `Clear result: 203` (80 + 123 = 203) {% endtab %}
+{% endtab %}
 
-{% tab title="Sepolia Testnet" %}
+{% tab title="Sepolia" %}
 
 ```bash
 # One-time setup
@@ -199,9 +217,10 @@ npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
 # Deploy
-npm run deploy:sepolia
+npx hardhat --network sepolia deploy --tags FHEAdd
 
-# Set operands and compute
+# Interact
+npx hardhat --network sepolia task:address
 npx hardhat --network sepolia task:set-a --value 80
 npx hardhat --network sepolia task:set-b --value 123
 npx hardhat --network sepolia task:compute

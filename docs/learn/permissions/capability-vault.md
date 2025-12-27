@@ -4,10 +4,20 @@
 > permission management.
 
 {% hint style="info" %}
-This example is in the generator at `src/access-control/`. Generate a standalone repo with:
+Generate a standalone repo with:
 
 ```bash
 npm run create-example access-control
+```
+
+Then run it:
+
+```bash
+npm run create-example access-control ./output/access-control
+cd ./output/access-control
+npm install
+npm run compile
+npm run test
 ```
 
 {% endhint %}
@@ -150,7 +160,7 @@ The `BadCapabilityOperator` contract demonstrates what happens when the operator
 reverts with `OutputNotAllowedToVault`.
 {% endhint %}
 
-## Deploy
+## Deploy & Interact
 
 {% tabs %} {% tab title="Localhost" %}
 
@@ -158,8 +168,16 @@ reverts with `OutputNotAllowedToVault`.
 # Terminal 1: start a local FHEVM-ready node
 npm run chain
 
-# Terminal 2: deploy contracts
-npx hardhat --network localhost deploy
+# Terminal 2: deploy
+npx hardhat --network localhost deploy --tags AccessControl
+
+# Interact
+npx hardhat --network localhost access-control:address
+npx hardhat --network localhost access-control:register-operator --allowed true
+npx hardhat --network localhost access-control:set-secret --value 42
+npx hardhat --network localhost access-control:get-secret
+npx hardhat --network localhost access-control:compute-plus-one
+npx hardhat --network localhost access-control:get-last-result
 ```
 
 {% endtab %}
@@ -172,43 +190,11 @@ npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
 # Deploy
-npx hardhat --network sepolia deploy
-```
+npx hardhat --network sepolia deploy --tags AccessControl
 
-{% endtab %} {% endtabs %}
-
-For detailed deployment instructions, see:
-
-- [Localhost deployment](../../deployment/localhost.md)
-- [Sepolia deployment](../../deployment/sepolia.md)
-
-## Interact with the contract
-
-{% tabs %} {% tab title="Localhost" %}
-
-```bash
-# Print deployed addresses
-npx hardhat --network localhost access-control:address
-
-# Store an encrypted secret
-npx hardhat --network localhost access-control:set-secret --value 42
-
-# Read and decrypt your secret
-npx hardhat --network localhost access-control:get-secret
-
-# Compute secret+1 via operator
-npx hardhat --network localhost access-control:compute-plus-one
-
-# Read and decrypt the result
-npx hardhat --network localhost access-control:get-last-result
-```
-
-{% endtab %}
-
-{% tab title="Sepolia" %}
-
-```bash
+# Interact
 npx hardhat --network sepolia access-control:address
+npx hardhat --network sepolia access-control:register-operator --allowed true
 npx hardhat --network sepolia access-control:set-secret --value 42
 npx hardhat --network sepolia access-control:get-secret
 npx hardhat --network sepolia access-control:compute-plus-one
@@ -285,7 +271,5 @@ The test `"allowTransient does not persist across transactions"` verifies this b
 
 ## Next steps
 
-- [Permission System (ACL)](README.md) — Learn the fundamentals of FHEVM permissions
 - [Permission Mistakes](../../anti-patterns/permission-mistakes.md) — More anti-patterns to avoid
-- [Input Proofs](../encryption/input-proofs.md) — How encrypted inputs are bound to (contract, user) pairs
 - [User Decrypt](../decryption/user-decrypt-single.md) — How users decrypt their encrypted data

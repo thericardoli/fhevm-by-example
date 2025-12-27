@@ -13,12 +13,6 @@ Examples using
 | [Swap ERC7984 to ERC7984](swap-erc7984-to-erc7984.md) | Confidential to confidential swap |
 | [Confidential Vesting](confidential-vesting.md)       | Private vesting schedules         |
 
-## Installation
-
-```bash
-npm install @openzeppelin/confidential-contracts
-```
-
 ---
 
 **Start with:** [ERC7984 Basic](erc7984-basic.md)

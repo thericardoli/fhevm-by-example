@@ -118,9 +118,3 @@ of one value with proof verification {% endcontent-ref %}
 
 {% content-ref url="public-decrypt-multiple.md" %} [Public Decrypt (Multiple)](public-decrypt-multiple.md) - On-chain
 reveal of multiple values in one proof {% endcontent-ref %}
-
-## Next steps
-
-- Learn about [Input Proofs](../encryption/input-proofs.md) to understand how encrypted values enter the system
-- See [Permission System](../permissions/README.md) for a deep dive into ACL management
-- Check [Anti-Patterns](../../anti-patterns/permission-mistakes.md) for common decryption mistakes to avoid

@@ -4,6 +4,25 @@
 > flow.
 
 {% hint style="info" %}
+Generate a standalone repo with:
+
+```bash
+npm run create-example erc7984-wrapper
+```
+
+Then run it:
+
+```bash
+npm run create-example erc7984-wrapper ./output/erc7984-wrapper
+cd ./output/erc7984-wrapper
+npm install
+npm run compile
+npm run test
+```
+
+{% endhint %}
+
+{% hint style="info" %}
 **Concepts covered:** ERC20 wrapping/unwrapping, public decryption, proof verification, privacy
 boundaries
 {% endhint %}
@@ -173,20 +192,13 @@ npm run chain
 # Terminal 2: deploy
 npx hardhat --network localhost deploy --tags ERC7984Wrapper
 
-# Wrap 10 ERC20 tokens
+# Interact
+npx hardhat --network localhost wrapper:address
 npx hardhat --network localhost wrapper:wrap --amount 10
-
-# Check balances
 npx hardhat --network localhost wrapper:erc20-balance
 npx hardhat --network localhost wrapper:erc7984-balance
-
-# Request unwrap (step 1)
 npx hardhat --network localhost wrapper:request-unwrap --amount 4
-
-# Inspect pending unwrap
 npx hardhat --network localhost wrapper:pending-unwrap --unwrap-id 1
-
-# Finalize unwrap (step 2) - requires proof from KMS
 npx hardhat --network localhost wrapper:finalize-unwrap \
   --unwrap-id 1 \
   --clear-wrapped-amount 4000000 \
@@ -205,12 +217,14 @@ npx hardhat vars set INFURA_API_KEY
 # Deploy
 npx hardhat --network sepolia deploy --tags ERC7984Wrapper
 
-# Wrap tokens
+# Interact
+npx hardhat --network sepolia wrapper:address
 npx hardhat --network sepolia wrapper:wrap --amount 10
-
-# Check balances
 npx hardhat --network sepolia wrapper:erc20-balance
 npx hardhat --network sepolia wrapper:erc7984-balance
+npx hardhat --network sepolia wrapper:request-unwrap --amount 4
+npx hardhat --network sepolia wrapper:pending-unwrap --unwrap-id 1
+npx hardhat --network sepolia wrapper:finalize-unwrap --unwrap-id 1 --clear-wrapped-amount 4000000 --proof 0x...
 ```
 
 {% endtab %} {% endtabs %}
