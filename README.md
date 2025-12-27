@@ -12,11 +12,10 @@ example demonstrates one clear concept of privacy-preserving smart contracts usi
 ## Features
 
 - **Single-command generation** — Generate a complete, runnable example repo with one command
-- **20+ working examples** — From basic counters to confidential auctions and voting
+- **20 working examples** — From basic counters to confidential auctions and voting
 - **Category-based generation** — Bundle related examples into one project
 - **Auto-dependency detection** — Automatically adds OpenZeppelin Confidential Contracts when needed
 - **Clean Hardhat setup** — Each generated repo includes compile, test, lint, and deploy scripts
-- \*\*[GitBook documentation](https://ricardos-organization-4.gitbook.io/fhevm-by-example)
 
 ## Quick Start
 
