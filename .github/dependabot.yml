@@ -1,0 +1,40 @@
+version: 2
+
+updates:
+  # 1) Keep the `fhevm-hardhat-template` git submodule pointer up to date.
+  - package-ecosystem: "gitsubmodule"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "deps"
+      - "template"
+
+  # 2) Keep generator tooling deps (this repo root) up to date.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "deps"
+      - "generator"
+    groups:
+      generator-deps:
+        patterns:
+          - "*"
+
+  # 3) Keep the template's npm deps up to date (lint/test toolchain used by generated repos).
+  - package-ecosystem: "npm"
+    directory: "/fhevm-hardhat-template"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "deps"
+      - "template"
+    groups:
+      template-deps:
+        patterns:
+          - "*"
