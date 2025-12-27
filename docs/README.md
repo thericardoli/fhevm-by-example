@@ -12,9 +12,11 @@ FHEVM (Fully Homomorphic Encryption Virtual Machine) is a protocol by [Zama](htt
 - Perform computations on encrypted data without decrypting it
 - Control who can decrypt results through a permission system
 
-{% hint style="info" %} **New to FHE?** Fully Homomorphic Encryption allows computations on encrypted data. The result,
+{% hint style="info" %}
+**New to FHE?** Fully Homomorphic Encryption allows computations on encrypted data. The result,
 when decrypted, matches the result of performing the same operations on the plaintext. This enables privacy-preserving
-computation where even the compute node never sees the actual data. {% endhint %}
+computation where even the compute node never sees the actual data.
+{% endhint %}
 
 ## Quick Start
 

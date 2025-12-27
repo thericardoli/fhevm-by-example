@@ -3,7 +3,8 @@
 > Atomic 1:1 swap between two confidential ERC7984-style tokens without any public decryption—the encrypted amount stays
 > confidential end-to-end.
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example swap-erc7984-to-erc7984
@@ -21,8 +22,10 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %} **Concepts covered:** Atomic swaps, handle sharing with `FHE.allow()`, transfer-and-call
-pattern, privacy-preserving token exchanges {% endhint %}
+{% hint style="info" %}
+**Concepts covered:** Atomic swaps, handle sharing with `FHE.allow()`, transfer-and-call
+pattern, privacy-preserving token exchanges
+{% endhint %}
 
 ## Why This Pattern?
 
@@ -139,10 +142,12 @@ FHE.allow(encryptedAmount, address(_tokenOut));
 This is the magic that enables atomic swaps. The `encryptedAmount` handle was created by tokenIn. By calling
 `FHE.allow()`, we grant tokenOut permission to use the same handle for its transfer.
 
-{% hint style="info" %} **Why Handle Sharing Works**
+{% hint style="info" %}
+**Why Handle Sharing Works**
 
 In FHEVM, handles are just identifiers pointing to ciphertexts. Multiple contracts can reference the same ciphertext if
-they have permission. `FHE.allow()` grants that permission. {% endhint %}
+they have permission. `FHE.allow()` grants that permission.
+{% endhint %}
 
 ### Step 3: Transfer TokenOut
 
@@ -215,7 +220,8 @@ npx hardhat --network sepolia swap-7984:swap --amount 3 # Atomic swap (no decryp
 
 ## Common Pitfalls
 
-{% hint style="danger" %} **Forgetting `FHE.allow()`**
+{% hint style="danger" %}
+**Forgetting `FHE.allow()`**
 
 If you don't call `FHE.allow(encryptedAmount, address(_tokenOut))`, the tokenOut contract won't have permission to use
 the handle. The transfer will fail.
@@ -231,15 +237,19 @@ _tokenOut.confidentialTransfer(from, encryptedAmount);
 
 {% endhint %}
 
-{% hint style="warning" %} **Swap Contract Not Funded**
+{% hint style="warning" %}
+**Swap Contract Not Funded**
 
 The swap contract must hold enough tokenOut. Some ERC7984 implementations may "silently fail" by transferring 0 instead
-of reverting on insufficient balance. Always fund the swap contract before users try to swap. {% endhint %}
+of reverting on insufficient balance. Always fund the swap contract before users try to swap.
+{% endhint %}
 
-{% hint style="warning" %} **Wrong Token Calling**
+{% hint style="warning" %}
+**Wrong Token Calling**
 
 The hook only accepts calls from tokenIn. If you configure the wrong token address or deploy with swapped parameters,
-swaps will fail. {% endhint %}
+swaps will fail.
+{% endhint %}
 
 ## Comparing Swap Patterns
 

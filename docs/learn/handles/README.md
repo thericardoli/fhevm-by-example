@@ -1,9 +1,11 @@
 # Ciphertext Handles
 
-{% hint style="info" %} **What is a handle?**
+{% hint style="info" %}
+**What is a handle?**
 
 In FHEVM, encrypted types like `euint32` and `ebool` do not store actual encrypted bytes. Instead, they store a
-**handle**—a 32-byte identifier that references ciphertext data managed by the FHE backend. {% endhint %}
+**handle**—a 32-byte identifier that references ciphertext data managed by the FHE backend.
+{% endhint %}
 
 ## Why handles instead of encrypted bytes?
 
@@ -69,10 +71,12 @@ ebool isGreater = FHE.gt(a, b);   // Boolean handle
 
 ### Operations produce new handles
 
-{% hint style="warning" %} **Critical concept: Handle immutability**
+{% hint style="warning" %}
+**Critical concept: Handle immutability**
 
 Every FHE operation creates a **brand-new handle**. The original handles remain unchanged. You must update your state
-variables to point to the new handle. {% endhint %}
+variables to point to the new handle.
+{% endhint %}
 
 ```solidity
 euint32 private _balance;
@@ -113,7 +117,8 @@ A handle alone is not enough—you also need **permission** to use it:
 
 ## Common mistakes
 
-{% hint style="danger" %} **Mistake 1: Treating handles as values**
+{% hint style="danger" %}
+**Mistake 1: Treating handles as values**
 
 ```solidity
 // ❌ Wrong: Comparing handles directly
@@ -125,7 +130,8 @@ ebool isEqual = FHE.eq(_balance, otherBalance);
 
 {% endhint %}
 
-{% hint style="danger" %} **Mistake 2: Forgetting to update permissions after operations**
+{% hint style="danger" %}
+**Mistake 2: Forgetting to update permissions after operations**
 
 ```solidity
 // ❌ Wrong: New handle has no persistent permission
@@ -138,7 +144,8 @@ FHE.allowThis(_balance);
 
 {% endhint %}
 
-{% hint style="danger" %} **Mistake 3: Trusting off-chain "decrypted" values**
+{% hint style="danger" %}
+**Mistake 3: Trusting off-chain "decrypted" values**
 
 ```solidity
 // ❌ Wrong: Never trust client-provided plaintext
@@ -168,8 +175,10 @@ function increment(euint32 value) external {
 }
 ```
 
-{% hint style="info" %} You don't need to explicitly initialize `euint32` state variables. The zero handle works as a
-neutral element for addition. {% endhint %}
+{% hint style="info" %}
+You don't need to explicitly initialize `euint32` state variables. The zero handle works as a
+neutral element for addition.
+{% endhint %}
 
 ## Available encrypted types
 

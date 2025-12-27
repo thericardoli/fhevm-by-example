@@ -3,7 +3,8 @@
 This example demonstrates how to reveal an encrypted value **on-chain** for everyone to see. Unlike user decryption
 (which is private), public decryption makes the plaintext permanently visible to anyone.
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example public-decrypt-single
@@ -33,10 +34,12 @@ Sometimes you need to make encrypted computation results publicly visible:
 - **Election tallies**: Final counts should be publicly auditable
 - **Random number reveals**: On-chain randomness needs to be verified
 
-{% hint style="warning" %} **Public decryption is irreversible**
+{% hint style="warning" %}
+**Public decryption is irreversible**
 
 Once you reveal a value publicly, it becomes visible to everyone forever. There's no way to "re-encrypt" or hide it.
-Only use public decryption when the result should truly be public. {% endhint %}
+Only use public decryption when the result should truly be public.
+{% endhint %}
 
 ## How public decryption works
 
@@ -60,10 +63,12 @@ Only use public decryption when the result should truly be public. {% endhint %}
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-{% hint style="danger" %} **Always verify on-chain**
+{% hint style="danger" %}
+**Always verify on-chain**
 
 Never trust an off-chain "decrypted value" without calling `FHE.checkSignatures`. A malicious actor could provide a
-forged plaintext. The on-chain verification cryptographically proves the value is correct. {% endhint %}
+forged plaintext. The on-chain verification cryptographically proves the value is correct.
+{% endhint %}
 
 ## Code walkthrough
 
@@ -103,8 +108,10 @@ function headsOrTails(address headsPlayer, address tailsPlayer) external {
 1. **Line 6**: `FHE.randEbool()` generates a random encrypted boolean - nobody knows the result yet
 2. **Line 19**: `FHE.makePubliclyDecryptable()` marks the handle so anyone can request decryption
 
-{% hint style="info" %} **Note**: Unlike user decryption, public decryption doesn't use `allowThis` or `allow`. Instead,
-you use `makePubliclyDecryptable` to enable permissionless decryption. {% endhint %}
+{% hint style="info" %}
+**Note**: Unlike user decryption, public decryption doesn't use `allowThis` or `allow`. Instead,
+you use `makePubliclyDecryptable` to enable permissionless decryption.
+{% endhint %}
 
 ### Verifying and recording the result
 
@@ -193,7 +200,8 @@ npx hardhat --network sepolia task:reveal --game-id 1 # Public-decrypt + verify 
 
 ## Common mistakes
 
-{% hint style="danger" %} **Mistake 1: Skipping on-chain verification**
+{% hint style="danger" %}
+**Mistake 1: Skipping on-chain verification**
 
 ```solidity
 // ❌ WRONG - trusting unverified input!
@@ -203,17 +211,22 @@ function unsafeRecordWinner(uint256 gameId, bool clearResult) external {
 }
 ```
 
-Without `FHE.checkSignatures`, anyone can submit a fake result and cheat. {% endhint %}
+Without `FHE.checkSignatures`, anyone can submit a fake result and cheat.
+{% endhint %}
 
-{% hint style="warning" %} **Mistake 2: Using public decrypt for private data**
+{% hint style="warning" %}
+**Mistake 2: Using public decrypt for private data**
 
 If you need to keep data private to specific users, use user decryption instead. Public decryption makes the value
-visible to everyone forever. {% endhint %}
+visible to everyone forever.
+{% endhint %}
 
-{% hint style="warning" %} **Mistake 3: Forgetting `makePubliclyDecryptable`**
+{% hint style="warning" %}
+**Mistake 3: Forgetting `makePubliclyDecryptable`**
 
 If you don't call `FHE.makePubliclyDecryptable(handle)` when creating the ciphertext, the relayer will refuse to decrypt
-it. {% endhint %}
+it.
+{% endhint %}
 
 ## Security considerations
 

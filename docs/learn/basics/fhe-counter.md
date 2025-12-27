@@ -1,10 +1,12 @@
 # FHE Counter
 
-{% hint style="info" %} **Your first FHEVM contract**: This is the "Hello World" of FHEVM — an encrypted counter that
+{% hint style="info" %}
+**Your first FHEVM contract**: This is the "Hello World" of FHEVM — an encrypted counter that
 introduces the three foundational concepts: **input proofs**, **ciphertext handles**, and the **permission system**.
 {% endhint %}
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example fhe-counter
@@ -161,11 +163,13 @@ function increment(externalEuint32 input, bytes calldata proof) external {
    - Was the proof created by THIS sender (`msg.sender`)?
 4. If validation passes, returns a usable `euint32` handle
 
-{% hint style="warning" %} **Proof binding is strict**: If Alice creates a proof but Bob sends the transaction,
+{% hint style="warning" %}
+**Proof binding is strict**: If Alice creates a proof but Bob sends the transaction,
 `FHE.fromExternal` reverts because the proof encodes the intended sender address and is checked against `msg.sender`.
 
 Note: the proof is not signed by Alice. It is a coprocessor-signed (EIP-712) proof blob that binds the ciphertext
-handles to an intended `(contract, sender, chain)` context. {% endhint %}
+handles to an intended `(contract, sender, chain)` context.
+{% endhint %}
 
 ### 2. Homomorphic operation
 
@@ -176,8 +180,10 @@ _count = FHE.add(_count, value);
 `FHE.add` performs addition on encrypted values without decrypting them. The result is a **brand-new handle** — the
 original `_count` handle is unchanged.
 
-{% hint style="info" %} **New handle = new permissions needed**: The result of `FHE.add` starts with only ephemeral
-(transient) permission. You must explicitly grant persistent permissions. {% endhint %}
+{% hint style="info" %}
+**New handle = new permissions needed**: The result of `FHE.add` starts with only ephemeral
+(transient) permission. You must explicitly grant persistent permissions.
+{% endhint %}
 
 ### 3. Granting permissions
 
@@ -244,14 +250,17 @@ npx hardhat --network sepolia task:increment --value 5 # Increment by encrypted 
 npx hardhat --network sepolia task:decrypt-count # User-decrypt updated count
 ```
 
-{% hint style="warning" %} **Sepolia ETH required**: Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from
-[Sepolia Faucet](https://sepoliafaucet.com/). {% endhint %}
+{% hint style="warning" %}
+**Sepolia ETH required**: Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from
+[Sepolia Faucet](https://sepoliafaucet.com/).
+{% endhint %}
 
 {% endtab %} {% endtabs %}
 
 ## Common mistakes
 
-{% hint style="danger" %} **Wrong sender in input proof**
+{% hint style="danger" %}
+**Wrong sender in input proof**
 
 ```typescript
 // Create encrypted input for Alice...
@@ -264,9 +273,11 @@ await contract.connect(bob).increment(encrypted.handles[0], encrypted.inputProof
 The proof is bound to Alice's address (the intended sender). `FHE.fromExternal` checks that this matches `msg.sender`.
 
 **Fix**: Call `createEncryptedInput(contractAddr, txSenderAddress)` with the same address that will send the
-transaction. {% endhint %}
+transaction.
+{% endhint %}
 
-{% hint style="danger" %} **Missing `allowThis` after state update**
+{% hint style="danger" %}
+**Missing `allowThis` after state update**
 
 ```solidity
 function increment(externalEuint32 input, bytes calldata proof) external {
@@ -280,9 +291,11 @@ function increment(externalEuint32 input, bytes calldata proof) external {
 The contract loses permission on `_count` after the transaction ends. The next call to `increment` will fail because the
 contract can't access `_count`.
 
-**Fix**: Always call `FHE.allowThis()` when storing a handle for later use. {% endhint %}
+**Fix**: Always call `FHE.allowThis()` when storing a handle for later use.
+{% endhint %}
 
-{% hint style="danger" %} **Missing `allow(user)` for decryption**
+{% hint style="danger" %}
+**Missing `allow(user)` for decryption**
 
 ```solidity
 function increment(externalEuint32 input, bytes calldata proof) external {
@@ -295,7 +308,8 @@ function increment(externalEuint32 input, bytes calldata proof) external {
 
 The user cannot decrypt `_count` because they were never granted permission.
 
-**Fix**: Call `FHE.allow(handle, user)` if the user needs to decrypt. {% endhint %}
+**Fix**: Call `FHE.allow(handle, user)` if the user needs to decrypt.
+{% endhint %}
 
 ## Data flow diagram
 

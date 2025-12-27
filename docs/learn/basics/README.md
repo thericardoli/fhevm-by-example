@@ -14,5 +14,7 @@ This section covers the minimum concepts you need to reason about FHEVM contract
 - [FHE Add](fhe-add.md)
 - [FHE Select](fhe-select.md)
 
-{% hint style="info" %} If you are brand new, start with **FHE Counter** and then move to **FHE Add** and **FHE
-Select**. {% endhint %}
+{% hint style="info" %}
+If you are brand new, start with **FHE Counter** and then move to **FHE Add** and **FHE
+Select**.
+{% endhint %}

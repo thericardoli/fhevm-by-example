@@ -3,7 +3,8 @@
 This example demonstrates how to verify **multiple** encrypted values in a single proof verification. It shows why
 handle order is critical and how to build safe multi-value public reveal flows.
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example public-decrypt-multiple
@@ -32,10 +33,12 @@ When revealing multiple related values, it's more efficient and safer to verify 
 - **Atomicity**: All values are verified together or all fail
 - **Consistency**: Ensures the values came from the same decryption request
 
-{% hint style="danger" %} **Order matters!**
+{% hint style="danger" %}
+**Order matters!**
 
 When verifying multiple handles, the order in your `bytes32[]` array must **exactly match** the order of values in
-`abiEncodedClearValues`. If the orders don't match, `FHE.checkSignatures` will revert. {% endhint %}
+`abiEncodedClearValues`. If the orders don't match, `FHE.checkSignatures` will revert.
+{% endhint %}
 
 ## How multi-value public decryption works
 
@@ -156,7 +159,8 @@ cts[0] = handleA;  // corresponds to first value in abi.encode(valueA, valueB)
 cts[1] = handleB;  // corresponds to second value in abi.encode(valueA, valueB)
 ```
 
-{% hint style="danger" %} **What happens if you swap the order?**
+{% hint style="danger" %}
+**What happens if you swap the order?**
 
 ```solidity
 // ❌ WRONG - handles in wrong order
@@ -167,7 +171,8 @@ cts[1] = FHE.toBytes32(games[gameId].playerAEncryptedDieRoll); // A second
 // FHE.checkSignatures will REVERT
 ```
 
-The proof is tied to specific handles in a specific order. Swapping handles causes verification failure. {% endhint %}
+The proof is tied to specific handles in a specific order. Swapping handles causes verification failure.
+{% endhint %}
 
 ## Understanding ABI encoding order
 
@@ -221,7 +226,8 @@ npx hardhat --network sepolia task:reveal --game-id 1 # Public-decrypt both roll
 
 ## Common mistakes
 
-{% hint style="danger" %} **Mistake 1: Swapping handle order**
+{% hint style="danger" %}
+**Mistake 1: Swapping handle order**
 
 The most common error. Double-check that your handle array matches the expected ABI encoding order.
 
@@ -237,12 +243,15 @@ cts[1] = FHE.toBytes32(playerAHandle);
 
 {% endhint %}
 
-{% hint style="warning" %} **Mistake 2: Forgetting to mark all handles as publicly decryptable**
+{% hint style="warning" %}
+**Mistake 2: Forgetting to mark all handles as publicly decryptable**
 
 Every handle you want to include in the public decryption must have `FHE.makePubliclyDecryptable()` called on it. If you
-forget one, the relayer will refuse to decrypt it. {% endhint %}
+forget one, the relayer will refuse to decrypt it.
+{% endhint %}
 
-{% hint style="warning" %} **Mistake 3: Using wrong decode types**
+{% hint style="warning" %}
+**Mistake 3: Using wrong decode types**
 
 The types in `abi.decode()` must match the encrypted types:
 

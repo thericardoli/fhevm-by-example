@@ -3,7 +3,8 @@
 > Your first confidential token: a minimal ERC7984-style fungible token with encrypted balances, transfers, and operator
 > delegation.
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example erc7984-basic
@@ -21,8 +22,10 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %} **Concepts covered:** Confidential balances, encrypted transfers, input proofs, operator
-delegation {% endhint %}
+{% hint style="info" %}
+**Concepts covered:** Confidential balances, encrypted transfers, input proofs, operator
+delegation
+{% endhint %}
 
 ## Why ERC7984?
 
@@ -107,10 +110,12 @@ euint64 amount = FHE.fromExternal(encryptedAmount, inputProof);
 return _mint(to, amount);
 ```
 
-{% hint style="warning" %} **Input Proof Binding**
+{% hint style="warning" %}
+**Input Proof Binding**
 
 The input proof is bound to `(contractAddress, userAddress)`. If Alice creates an encrypted input but Bob tries to send
-the transaction, `FHE.fromExternal()` will revert. {% endhint %}
+the transaction, `FHE.fromExternal()` will revert.
+{% endhint %}
 
 ### 2. Reading Balances
 
@@ -191,18 +196,22 @@ npx hardhat --network sepolia erc7984:set-operator --operator 0x... --until 1893
 
 ## Common Pitfalls
 
-{% hint style="danger" %} **Forgetting Input Proofs**
+{% hint style="danger" %}
+**Forgetting Input Proofs**
 
 All encrypted inputs must include a valid proof. Calling `FHE.fromExternal()` without a valid proof will revert.
 {% endhint %}
 
-{% hint style="warning" %} **Silent Transfer Failures**
+{% hint style="warning" %}
+**Silent Transfer Failures**
 
 Some ERC7984 implementations may transfer 0 on insufficient balance instead of reverting. This is a design choice to
 prevent balance leakage—a revert would reveal that the sender doesn't have enough funds. Always verify the behavior you
-rely on. {% endhint %}
+rely on.
+{% endhint %}
 
-{% hint style="warning" %} **Decryption Key Mismatch**
+{% hint style="warning" %}
+**Decryption Key Mismatch**
 
 User decryption only works if you hold the private key for the account. You cannot decrypt someone else's balance.
 {% endhint %}

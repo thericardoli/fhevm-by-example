@@ -3,7 +3,8 @@
 > Private yes/no voting where individual votes remain encrypted on-chain, the tally is computed homomorphically, and the
 > final result is publicly revealed with a verifiable proof.
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example confidential-voting
@@ -21,8 +22,10 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %} **Concepts covered:** encrypted vote counting, input proofs, preventing double voting,
-homomorphic conditional selection, public result reveal + on-chain verification. {% endhint %}
+{% hint style="info" %}
+**Concepts covered:** encrypted vote counting, input proofs, preventing double voting,
+homomorphic conditional selection, public result reveal + on-chain verification.
+{% endhint %}
 
 ## Why this example exists
 
@@ -146,10 +149,12 @@ function vote(uint32 proposalId, externalEbool voteExternal, bytes calldata inpu
 
 {% endcode %}
 
-{% hint style="warning" %} **Why `FHE.select` instead of `if`?**
+{% hint style="warning" %}
+**Why `FHE.select` instead of `if`?**
 
 In FHE, you cannot branch on encrypted values. `FHE.select(condition, a, b)` returns `a` if condition is true, `b`
-otherwise—all computed homomorphically without revealing the condition. {% endhint %}
+otherwise—all computed homomorphically without revealing the condition.
+{% endhint %}
 
 ### Closing and revealing results
 
@@ -198,12 +203,14 @@ function recordAndVerifyResult(
 
 {% endcode %}
 
-{% hint style="info" %} **Public decryption flow:**
+{% hint style="info" %}
+**Public decryption flow:**
 
 1. `close()` marks handles as publicly decryptable via `FHE.makePubliclyDecryptable`
 2. Anyone calls `publicDecrypt` off-chain to get clear values + proof
 3. `recordAndVerifyResult` verifies the KMS signature via `FHE.checkSignatures`
-4. If verification passes, clear values are stored on-chain {% endhint %}
+4. If verification passes, clear values are stored on-chain
+{% endhint %}
 
 ## Comparison: Traditional vs Confidential Voting
 
@@ -311,14 +318,16 @@ npx hardhat --network sepolia confidential-voting:result --proposalid 1 # Print 
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %} **Sepolia ETH required**
+{% hint style="warning" %}
+**Sepolia ETH required**
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
 
 ## Anti-patterns & pitfalls
 
-{% hint style="danger" %} **Common mistake: Input proof sender mismatch**
+{% hint style="danger" %}
+**Common mistake: Input proof sender mismatch**
 
 The input proof is bound to `(contractAddress, userAddress)`. If Alice creates the encrypted input but Bob sends the
 transaction, `FHE.fromExternal` will revert.
@@ -329,9 +338,11 @@ ebool v = FHE.fromExternal(voteExternal, inputProof);
 ```
 
 **Solution:** The wallet signing the transaction must be the same wallet used in
-`createEncryptedInput(contract, sender)`. {% endhint %}
+`createEncryptedInput(contract, sender)`.
+{% endhint %}
 
-{% hint style="warning" %} **Common mistake: Forgetting `FHE.allowThis` after FHE operations**
+{% hint style="warning" %}
+**Common mistake: Forgetting `FHE.allowThis` after FHE operations**
 
 Every FHE operation produces a NEW handle. Without `FHE.allowThis`, the contract loses permission on stored handles.
 
@@ -346,9 +357,11 @@ FHE.allowThis(p.yesCountEnc);
 
 {% endhint %}
 
-{% hint style="info" %} **Hardhat CLI note**
+{% hint style="info" %}
+**Hardhat CLI note**
 
-All task flags must be lowercase. Use `--proposalid`, not `--proposalId`. {% endhint %}
+All task flags must be lowercase. Use `--proposalid`, not `--proposalId`.
+{% endhint %}
 
 ## Key concepts summary
 

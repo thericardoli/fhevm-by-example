@@ -3,7 +3,8 @@
 > Input proofs prevent **forwarding/substitution** attacks when importing encrypted inputs on-chain by binding imported
 > ciphertext handles to a specific `(contractAddress, senderAddress, chainId)` context.
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example input-proofs
@@ -21,11 +22,13 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %} **Why do input proofs exist?**
+{% hint style="info" %}
+**Why do input proofs exist?**
 
 Without input proofs, a malicious user could submit someone else's encrypted input in their own transaction, or reuse
 ciphertexts intended for a different contract. Input proofs bind each encrypted value to a specific
-`(contractAddress, senderAddress)` pair. {% endhint %}
+`(contractAddress, senderAddress)` pair.
+{% endhint %}
 
 ## What is an input proof?
 
@@ -165,15 +168,18 @@ await contract.verifyAddition(
 4. **FHE operation**: After verification, the imported `euint32` can be used in FHE operations
 5. **Permission management**: `FHE.allowThis()` + `FHE.allow()` enable storage and user decryption
 
-{% hint style="warning" %} **Batching ciphertexts**
+{% hint style="warning" %}
+**Batching ciphertexts**
 
 When encrypting multiple values, all handles must be covered by the same proof and consumed in the same order they were
 added. If you reorder handles between encryption and on-chain consumption, you will compute on the wrong encrypted
-values! {% endhint %}
+values!
+{% endhint %}
 
 ## Common failure modes
 
-{% hint style="danger" %} **Wrong sender**
+{% hint style="danger" %}
+**Wrong sender**
 
 If Alice creates the encrypted input but Bob sends the transaction, `FHE.fromExternal` reverts.
 
@@ -187,7 +193,8 @@ await contract.connect(bob).foo(enc.handles[0], enc.inputProof);
 
 {% endhint %}
 
-{% hint style="danger" %} **Wrong contract**
+{% hint style="danger" %}
+**Wrong contract**
 
 If the proof was created for Contract A but submitted to Contract B, `FHE.fromExternal` reverts.
 
@@ -201,7 +208,8 @@ await contractB.connect(alice).foo(enc.handles[0], enc.inputProof);
 
 {% endhint %}
 
-{% hint style="danger" %} **Missing handles**
+{% hint style="danger" %}
+**Missing handles**
 
 If the proof does not cover all ciphertext handles passed to the contract, the call reverts.
 

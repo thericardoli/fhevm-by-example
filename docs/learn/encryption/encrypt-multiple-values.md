@@ -2,7 +2,8 @@
 
 > Import multiple encrypted values with a single input proof — demonstrates batching and positional handle ordering.
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example encrypt-multiple-values
@@ -33,12 +34,14 @@ batch them:
 - **Atomicity**: All values are bound together to the same `(contract, sender)` pair
 - **Gas savings**: Single proof verification on-chain instead of multiple
 
-{% hint style="info" %} **How batching works**
+{% hint style="info" %}
+**How batching works**
 
 Call `add*()` multiple times on the same `EncryptedInput` object. When you call `encrypt()`, you get:
 
 - `handles[]`: An array of ciphertext handles, one per `add*()` call
-- `inputProof`: A single proof that covers ALL handles {% endhint %}
+- `inputProof`: A single proof that covers ALL handles
+{% endhint %}
 
 ## The batching flow
 
@@ -83,7 +86,8 @@ Call `add*()` multiple times on the same `EncryptedInput` object. When you call 
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-{% hint style="danger" %} **Critical: Order is positional!**
+{% hint style="danger" %}
+**Critical: Order is positional!**
 
 The order of `add*()` calls defines the handle order. If you call `addBool`, then `add32`, then `addAddress`, the
 contract must receive them in that exact order. Swapping arguments will cause type mismatches and incorrect decryption.
@@ -272,7 +276,8 @@ npx hardhat --network sepolia task:decrypt # User-decrypt the stored values
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %} **Sepolia ETH required**
+{% hint style="warning" %}
+**Sepolia ETH required**
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
@@ -296,10 +301,12 @@ function init(
 )
 ```
 
-{% hint style="danger" %} **This compiles and runs, but decrypts garbage!**
+{% hint style="danger" %}
+**This compiles and runs, but decrypts garbage!**
 
 The contract will accept the wrong-typed handles and store them. When you decrypt, you'll get nonsensical values because
-the handle metadata doesn't match the expected type. {% endhint %}
+the handle metadata doesn't match the expected type.
+{% endhint %}
 
 ### Forgetting permissions for one handle
 

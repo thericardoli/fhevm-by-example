@@ -24,12 +24,14 @@ Once your environment is ready, jump straight into the concept pages and example
 
 ## How These Docs Are Organized
 
-{% hint style="info" %} **Already familiar with Hardhat?** FHEVM development will feel familiar. The “new” parts mostly
+{% hint style="info" %}
+**Already familiar with Hardhat?** FHEVM development will feel familiar. The “new” parts mostly
 come from:
 
 - Encrypted types and operations (`@fhevm/solidity`, `FHE.*`)
 - Encrypted inputs + proof verification (`FHE.fromExternal` and input proofs)
-- Permission management for ciphertext handles (`FHE.allowThis`, `FHE.allow`) {% endhint %}
+- Permission management for ciphertext handles (`FHE.allowThis`, `FHE.allow`) 
+{% endhint %}
 
 ## Recommended Learning Path
 

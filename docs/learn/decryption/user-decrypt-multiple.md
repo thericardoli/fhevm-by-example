@@ -3,7 +3,8 @@
 This example extends user decryption to multiple encrypted values of different types (`ebool`, `euint32`, `euint64`). It
 demonstrates that **permissions are granted per-handle**, not globally.
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example user-decrypt-multiple
@@ -34,10 +35,12 @@ how to correctly manage permissions for multiple handles.
 
 ## Permissions are per-handle
 
-{% hint style="warning" %} **Critical concept: Per-handle permissions**
+{% hint style="warning" %}
+**Critical concept: Per-handle permissions**
 
 In FHEVM, permissions are granted to specific ciphertext handles, not to "all encrypted data" or "all data in a
-contract". If you have three encrypted values, you need to grant permissions to all three handles. {% endhint %}
+contract". If you have three encrypted values, you need to grant permissions to all three handles.
+{% endhint %}
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -87,10 +90,12 @@ function initialize(bool a, uint32 b, uint64 c) external {
 2. **Lines 8-10**: `allowThis` must be called for EACH handle
 3. **Lines 13-15**: `allow` must be called for EACH handle
 
-{% hint style="danger" %} **Common mistake: Partial permissions**
+{% hint style="danger" %}
+**Common mistake: Partial permissions**
 
 If you forget to grant permissions for one handle, that specific value cannot be decrypted. For example, if you omit
-`FHE.allow(_encryptedUint64, msg.sender)`, the user can decrypt the bool and uint32, but NOT the uint64. {% endhint %}
+`FHE.allow(_encryptedUint64, msg.sender)`, the user can decrypt the bool and uint32, but NOT the uint64.
+{% endhint %}
 
 ### Reading handles vs. reading values
 
@@ -113,10 +118,12 @@ function encryptedUint64() public view returns (euint64) {
 
 {% endcode %}
 
-{% hint style="info" %} **Handles are NOT plaintext**
+{% hint style="info" %}
+**Handles are NOT plaintext**
 
 These getter functions return ciphertext handles (bytes32 values), not the actual plaintext values. Anyone can read the
-handles, but only authorized users can decrypt them to reveal the plaintext. {% endhint %}
+handles, but only authorized users can decrypt them to reveal the plaintext.
+{% endhint %}
 
 ## Different encrypted types
 
@@ -182,7 +189,8 @@ npx hardhat --network sepolia task:decrypt # User-decrypt all handles (bool/uint
 
 ## Common mistakes
 
-{% hint style="danger" %} **Mistake 1: Granting permissions for only some handles**
+{% hint style="danger" %}
+**Mistake 1: Granting permissions for only some handles**
 
 ```solidity
 // ❌ Wrong - only granting permission for bool and uint32
@@ -191,14 +199,18 @@ FHE.allow(_encryptedUint32, msg.sender);
 // Missing: FHE.allow(_encryptedUint64, msg.sender);
 ```
 
-Result: User can decrypt bool and uint32, but decrypting uint64 fails. {% endhint %}
+Result: User can decrypt bool and uint32, but decrypting uint64 fails.
+{% endhint %}
 
-{% hint style="warning" %} **Mistake 2: Assuming global permissions**
+{% hint style="warning" %}
+**Mistake 2: Assuming global permissions**
 
 There's no "grant permission to all encrypted values in this contract" function. You must explicitly grant permission
-for each handle. {% endhint %}
+for each handle.
+{% endhint %}
 
-{% hint style="warning" %} **Mistake 3: Confusing types in decryption**
+{% hint style="warning" %}
+**Mistake 3: Confusing types in decryption**
 
 When decrypting off-chain, you must use the correct decryption function for each type:
 

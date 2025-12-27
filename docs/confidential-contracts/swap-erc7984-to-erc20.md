@@ -3,7 +3,8 @@
 > Exchange confidential ERC7984-style tokens for public ERC20 tokens using a two-step swap with public decryption and
 > on-chain proof verification.
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example swap-erc7984-to-erc20
@@ -21,8 +22,10 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %} **Concepts covered:** Transfer-and-call pattern, IERC7984Receiver, public decryption, proof
-verification, privacy boundaries {% endhint %}
+{% hint style="info" %}
+**Concepts covered:** Transfer-and-call pattern, IERC7984Receiver, public decryption, proof
+verification, privacy boundaries
+{% endhint %}
 
 ## Why This Pattern?
 
@@ -100,10 +103,12 @@ function onConfidentialTransferReceived(
 
 {% endcode %}
 
-{% hint style="warning" %} **Validate the Caller**
+{% hint style="warning" %}
+**Validate the Caller**
 
 Always check that `msg.sender` is the expected token contract. Otherwise, anyone could call your hook directly and
-potentially exploit your contract. {% endhint %}
+potentially exploit your contract.
+{% endhint %}
 
 ## Step 1: Request Swap
 
@@ -125,10 +130,12 @@ This triggers the receiver hook, which:
 3. Calls `FHE.makePubliclyDecryptable(encryptedAmount)`
 4. Emits `SwapRequested` event with the `swapId`
 
-{% hint style="danger" %} **Privacy Boundary**
+{% hint style="danger" %}
+**Privacy Boundary**
 
 The `makePubliclyDecryptable` call is the point of no return for privacy. After this, anyone with the KMS proof can see
-the swap amount. Make sure your UX clearly communicates this to users. {% endhint %}
+the swap amount. Make sure your UX clearly communicates this to users.
+{% endhint %}
 
 ## Step 2: Finalize Swap
 
@@ -228,7 +235,8 @@ npx hardhat --network sepolia swap-to-erc20:balance-out # Read ERC20 (tokenOut) 
 
 ## Common Pitfalls
 
-{% hint style="danger" %} **Swap Contract Not Funded**
+{% hint style="danger" %}
+**Swap Contract Not Funded**
 
 The swap contract must hold enough ERC20 (tokenOut) to pay out swaps. If unfunded, `finalizeSwap` will revert when
 trying to transfer.
@@ -240,7 +248,8 @@ npx hardhat --network localhost swap-to-erc20:mint-out --amount 10000
 
 {% endhint %}
 
-{% hint style="warning" %} **Proof Must Match Exactly**
+{% hint style="warning" %}
+**Proof Must Match Exactly**
 
 The `abiEncodedClearAmount` must be ABI-encoded exactly as the KMS signed it:
 
@@ -254,10 +263,12 @@ bytes memory wrong = abi.encode(uint256(clearAmount));
 
 {% endhint %}
 
-{% hint style="warning" %} **Only Swap Owner Can Finalize**
+{% hint style="warning" %}
+**Only Swap Owner Can Finalize**
 
 The contract checks `s.user != msg.sender`. Only the user who requested the swap can finalize it. This prevents
-front-running attacks. {% endhint %}
+front-running attacks.
+{% endhint %}
 
 ## Key Takeaways
 

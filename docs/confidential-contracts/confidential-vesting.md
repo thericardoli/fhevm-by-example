@@ -3,7 +3,8 @@
 > A linear vesting wallet for ERC7984-style confidential tokens, keeping allocation and release amounts encrypted
 > on-chain.
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example confidential-vesting
@@ -21,8 +22,10 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %} **Concepts covered:** encrypted arithmetic with clear constants, safe encrypted math using
-`FHE.select`, ACL permissions (who can decrypt which ciphertexts), ERC7984 confidential token integration. {% endhint %}
+{% hint style="info" %}
+**Concepts covered:** encrypted arithmetic with clear constants, safe encrypted math using
+`FHE.select`, ACL permissions (who can decrypt which ciphertexts), ERC7984 confidential token integration.
+{% endhint %}
 
 ## Why this example exists
 
@@ -52,10 +55,12 @@ schedule (start time, duration) remains public, but the actual token amounts are
 6. Beneficiary can decrypt their allocation and released amounts
 ```
 
-{% hint style="warning" %} **Funding and allocation are separate.**
+{% hint style="warning" %}
+**Funding and allocation are separate.**
 
 The vesting wallet can only release tokens it actually holds. Setting an allocation of 1000 tokens means nothing if the
-wallet only holds 100 tokens. {% endhint %}
+wallet only holds 100 tokens.
+{% endhint %}
 
 ## Key contract mechanics
 
@@ -117,11 +122,13 @@ function release() external returns (euint64 releasedAmount) {
 
 {% endcode %}
 
-{% hint style="danger" %} **Why use `FHE.select` for subtraction?**
+{% hint style="danger" %}
+**Why use `FHE.select` for subtraction?**
 
 In FHE, you cannot branch on encrypted values. If `_released > vested` due to rounding, `FHE.sub(vested, _released)`
 would underflow. The pattern `FHE.select(ok, FHE.sub(a, b), 0)` ensures safe subtraction by returning 0 when the
-condition fails. {% endhint %}
+condition fails.
+{% endhint %}
 
 ### Permission management
 
@@ -214,10 +221,12 @@ Understanding ACL permissions is crucial:
 | Beneficiary's token balance    | Beneficiary     | ERC7984 grants balance access to the owner              |
 | Vesting wallet's token balance | **Nobody**      | Contract addresses have no private key                  |
 
-{% hint style="info" %} **Contract-owned ciphertexts cannot be user-decrypted.**
+{% hint style="info" %}
+**Contract-owned ciphertexts cannot be user-decrypted.**
 
 A contract address has no private key, so there's no way to perform user decryption on balances held by the vesting
-wallet. If you need to reveal this information, implement explicit public decryption logic. {% endhint %}
+wallet. If you need to reveal this information, implement explicit public decryption logic.
+{% endhint %}
 
 ## Deploy & Interact
 
@@ -266,14 +275,16 @@ npx hardhat --network sepolia vesting:wallet-balance # Print wallet balance hand
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %} **Sepolia ETH required**
+{% hint style="warning" %}
+**Sepolia ETH required**
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
 
 ## Anti-patterns & pitfalls
 
-{% hint style="danger" %} **Allocating without funding**
+{% hint style="danger" %}
+**Allocating without funding**
 
 ```solidity
 // ❌ Wrong: Set allocation but wallet has no tokens
@@ -287,7 +298,8 @@ vesting.initializeAllocation(encryptedAmount, proof); // Set allocation
 
 {% endhint %}
 
-{% hint style="danger" %} **Trying to decrypt contract balances**
+{% hint style="danger" %}
+**Trying to decrypt contract balances**
 
 ```typescript
 // ❌ Wrong: Contract addresses have no private key
@@ -301,7 +313,8 @@ console.log(`Wallet balance handle: ${walletBalance}`);
 
 {% endhint %}
 
-{% hint style="danger" %} **Forgetting ACL for transfer amounts**
+{% hint style="danger" %}
+**Forgetting ACL for transfer amounts**
 
 ```solidity
 // ❌ Wrong: Token contract can't read the transfer amount

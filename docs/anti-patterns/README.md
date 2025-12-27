@@ -1,11 +1,14 @@
 # Anti-Patterns
 
-{% hint style="danger" %} **Learn from others' mistakes!**
+{% hint style="danger" %}
+**Learn from others' mistakes!**
 
 These anti-patterns are collected from real-world issues encountered when developing with FHEVM. Understanding them will
-save you hours of debugging time and help you write secure, correct confidential smart contracts. {% endhint %}
+save you hours of debugging time and help you write secure, correct confidential smart contracts.
+{% endhint %}
 
-{% hint style="info" %} Generate a standalone repo with:
+{% hint style="info" %}
+Generate a standalone repo with:
 
 ```bash
 npm run create-example anti-patterns
@@ -45,7 +48,8 @@ later, or worse, security is compromised.
 
 ## The Top 5 Mistakes
 
-{% hint style="warning" %} If you only read one section, make sure you understand these five critical mistakes:
+{% hint style="warning" %}
+If you only read one section, make sure you understand these five critical mistakes:
 {% endhint %}
 
 ### 1. Forgetting `FHE.allowThis` After FHE Operations
