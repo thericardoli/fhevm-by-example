@@ -1,226 +1,195 @@
 # FHEVM Example Generator Scripts
 
-This directory contains automation scripts for generating standalone FHEVM example repositories and documentation.
+This directory contains TypeScript CLI tools for generating standalone FHEVM example repositories.
 
-## Scripts Overview
+## Scripts
 
-### 1. `create-fhevm-example.ts` - Single Example Generator
+| Script                         | Description                                       |
+| ------------------------------ | ------------------------------------------------- |
+| `create-fhevm-example.ts`      | Generate a single standalone example repository   |
+| `create-fhevm-category.ts`     | Generate a project with multiple related examples |
+| `create-fhevm-all-examples.ts` | Generate all examples at once                     |
+| `fhevm-examples-map.ts`        | Single source of truth for all example configs    |
 
-Generates a complete, standalone FHEVM example repository from the base template.
+## Usage
 
-**Usage:**
-
-```bash
-tsx scripts/create-fhevm-example.ts <example-name> [output-dir]
-```
-
-**Features:**
-
-- Clones the `fhevm-hardhat-template/` base template
-- Copies specified contract from `contracts/`
-- Copies corresponding test from `test/`
-- Updates deployment scripts with correct contract name
-- Generates example-specific README.md
-- Updates package.json with example metadata
-- Creates a ready-to-use, standalone repository
-
-**Available Examples:**
-
-Run:
+### Generate a Single Example
 
 ```bash
-tsx scripts/create-fhevm-example.ts --help
+npm run create-example <example-name> [output-dir]
+
+# Examples
+npm run create-example fhe-counter
+npm run create-example fhe-counter ./output/my-counter
 ```
 
-The output is generated from `scripts/fhevm-examples-map.ts` (single source of truth).
-
-**Example:**
+### Generate a Category Project
 
 ```bash
-# Generate fhe-counter example
-tsx scripts/create-fhevm-example.ts fhe-counter ./output/fhe-counter-example
+npm run create-category <category-name> [output-dir]
 
-# Navigate to generated example
-cd output/fhe-counter-example
-
-# Install and test
-npm install
-npm run compile
-npm run test
+# Examples
+npm run create-category basic
+npm run create-category openzeppelin ./output/oz-examples
 ```
 
-### 2. `create-fhevm-category.ts` - Category Project Generator
-
-Generates a project containing all examples from a specific category.
-
-**Usage:**
+### Generate All Examples
 
 ```bash
-tsx scripts/create-fhevm-category.ts <category> [output-dir]
+npm run create-all [output-dir]
+
+# Examples
+npm run create-all              # Default: ./output
+npm run create-all ./my-output
 ```
 
-**Features:**
-
-- Copies all contracts from a category
-- Includes all corresponding tests
-- Generates unified deployment script for all contracts
-- Creates comprehensive README listing all examples
-- Perfect for learning multiple related concepts at once
-
-**Available Categories:**
-
-Run:
+### List Available Examples/Categories
 
 ```bash
-tsx scripts/create-fhevm-category.ts --help
+npm run help:create    # List all examples
+npm run help:category  # List all categories
 ```
 
-**Example:**
+## Available Examples (20 total)
 
-```bash
-# Generate basic examples project
-tsx scripts/create-fhevm-category.ts basic ./output/basic-examples
+### FHE Basics
 
-# Navigate and test
-cd output/basic-examples
-npm install
-npm run compile
-npm run test
-```
+- `fhe-counter` — Encrypted counter with input proofs
+- `fhe-add` — Encrypted addition and permission patterns
+- `fhe-select` — Conditional logic using FHE.select
 
-### 3. Documentation (GitBook)
+### Encryption
 
-GitBook docs are maintained manually under `docs/`.
+- `encrypt-single-value` — Single value encryption with proof binding
+- `encrypt-multiple-values` — Multiple values with bundled handles
 
-See `docs-maintainers/` for:
+### User Decryption
 
-- structure and navigation rules (`docs/SUMMARY.md`)
-- GitBook syntax guidance (`{% hint %}`, `{% tabs %}`, Mermaid, etc.)
-- writing templates and publishing checklist
+- `user-decrypt-single` — User decryption with allowThis + allow
+- `user-decrypt-multiple` — Batch user decryption patterns
 
-## Development Workflow
+### Public Decryption
 
-### Creating a New Example
+- `public-decrypt-single` — Public decrypt with on-chain verification
+- `public-decrypt-multiple` — Multi-handle public decrypt
 
-1. **Write the example template** in `src/<example-slug>/`
+### Access Control
 
-   ```solidity
-   // contracts/basic/MyExample.sol
-   contract MyExample is SepoliaConfig {
-     // Implementation with detailed comments
-   }
-   ```
+- `access-control` — Ciphertext handles as capabilities
+- `input-proofs` — Input proof binding to (contract, sender)
 
-2. **Write comprehensive tests** in `test/<category>/`
+### Anti-Patterns
 
-   ```typescript
-   // test/basic/MyExample.ts
-   describe("MyExample", function () {
-     // Tests with explanatory comments
-     // Include both success and failure cases
-   });
-   ```
+- `anti-patterns` — Common mistakes and how to avoid them
 
-3. **Add to script configurations**
-   - Add your slug to `scripts/fhevm-examples-map.ts`
-   - Optionally add it to a category in `scripts/create-fhevm-category.ts`
+### OpenZeppelin Confidential Contracts
 
-4. **Update documentation**
-   - Add/update the corresponding GitBook page(s) under `docs/`
-   - Add/update navigation in `docs/SUMMARY.md`
+- `erc7984-basic` — Basic ERC7984 confidential token
+- `erc7984-wrapper` — ERC20 to ERC7984 wrapper
+- `swap-erc7984-to-erc20` — Swap ERC7984 to ERC20
+- `swap-erc7984-to-erc7984` — Atomic ERC7984 swap
+- `confidential-vesting` — Confidential token vesting
 
-5. **Create standalone repo**
-   ```bash
-   tsx scripts/create-fhevm-example.ts my-example ./output/my-example
-   ```
+### Advanced Applications
 
-### Testing Generated Examples
+- `blind-auction` — Confidential blind auction
+- `confidential-dutch-auction` — Confidential Dutch auction
+- `confidential-voting` — Encrypted voting with public tally
 
-Always test that generated examples work:
+## Available Categories
 
-```bash
-cd output/my-example
-npm install
-npm run compile
-npm run test
-npm run lint
-```
-
-## File Structure
-
-```
-scripts/
-├── README.md                    # This file
-├── create-fhevm-example.ts     # Repository generator (TypeScript)
-├── create-fhevm-category.ts    # Category project generator (TypeScript)
-```
-
-**Note:** All scripts are written in TypeScript for better type safety and maintainability.
+| Category       | Examples                                                       |
+| -------------- | -------------------------------------------------------------- |
+| `basic`        | fhe-counter, fhe-add, fhe-select                               |
+| `encrypt`      | encrypt-\*, user-decrypt-\*, public-decrypt-\*                 |
+| `access`       | access-control                                                 |
+| `openzeppelin` | erc7984-\*, swap-\*, confidential-vesting                      |
+| `advanced`     | blind-auction, confidential-dutch-auction, confidential-voting |
 
 ## Configuration
 
-All scripts use TypeScript configuration objects that map example names to their source files:
+### fhevm-examples-map.ts
 
-**create-fhevm-example.ts:**
+Single source of truth for all examples:
 
 ```typescript
-interface ExampleConfig {
-  contract: string;
-  test: string;
-  testFixture?: string;
-  description: string;
+export interface ExampleConfig {
+  exampleDir: string; // Source directory under src/
+  description: string; // Short description
+  readme?: string; // Optional custom README path
 }
 
-const EXAMPLES_MAP: Record<string, ExampleConfig> = {
-  "example-name": {
-    contract: "path/to/contract.sol",
-    test: "path/to/test.ts",
-    testFixture: "path/to/fixture.ts", // Optional
-    description: "Short description",
+export const EXAMPLES_MAP: Record<string, ExampleConfig> = {
+  "fhe-counter": {
+    exampleDir: "src/fhe-counter",
+    description: "FHE Hello World: encrypted counter with input proofs",
   },
   // ...
 };
 ```
 
-Documentation can be tutorial-quality while still being reproducible: keep narrative sections human-written, and keep
-snippets/commands/pitfalls in generator-owned blocks.
+### Adding a New Example
 
-## Contributing
+1. Create the example directory:
 
-When adding new examples:
+   ```bash
+   mkdir -p src/my-example/{contracts,test}
+   ```
 
-1. Ensure contracts include detailed comments explaining FHE concepts
-2. Tests should demonstrate both correct usage and common pitfalls
-3. Use ✅/❌ markers to highlight good vs bad patterns
-4. Update both script configurations
-5. Test the generated standalone repository
-6. Verify documentation renders correctly in GitBook
+2. Add contracts to `src/my-example/contracts/`
 
-## Maintenance
+3. Add tests to `src/my-example/test/`
 
-When updating `@fhevm/solidity` or other dependencies:
+4. Create `src/my-example/README.md`
 
-1. Update the base template in `fhevm-hardhat-template/`
-2. Regenerate all examples to ensure compatibility
-3. Update documentation if APIs have changed
-4. Test all generated examples compile and pass tests
+5. Register in `fhevm-examples-map.ts`:
 
-Docs are updated by editing `docs/**` directly.
+   ```typescript
+   "my-example": {
+     exampleDir: "src/my-example",
+     description: "What this example demonstrates",
+   },
+   ```
 
-## Troubleshooting
+6. Generate and test:
 
-**Contract name extraction fails:**
+   ```bash
+   npm run create-example my-example
+   cd output/fhevm-example-my-example
+   npm install && npm run compile && npm test
+   ```
 
-- Ensure contract declaration is on its own line
-- Format: `contract ContractName is BaseContract {`
+### Adding to a Category
 
-**Generated example doesn't compile:**
+Edit `create-fhevm-category.ts`:
 
-- Check that all dependencies are in base template
-- Verify import paths are correct
-- Ensure no template-specific files are referenced
+```typescript
+const CATEGORIES: Record<string, CategoryConfig> = {
+  basic: {
+    name: "Basic FHEVM Examples",
+    description: "Core concepts",
+    examples: ["fhe-counter", "fhe-add", "fhe-select", "my-example"],
+  },
+};
+```
 
-**Docs not showing in GitBook sidebar:**
+## What Gets Generated
 
-- Ensure the page is listed in `docs/SUMMARY.md`
-- Ensure `.gitbook.yaml` points to `root: ./docs/`
+When generating an example:
+
+1. Copies `fhevm-hardhat-template/` as the base
+2. Overlays `src/<example>/` contents (contracts/, test/, tasks/, deploy/)
+3. Updates `package.json` with example name and description
+4. Auto-generates `tasks/index.ts`
+5. Copies example's `README.md` to repo root
+6. Adds `@openzeppelin/confidential-contracts` if needed
+
+## Testing Generated Output
+
+```bash
+cd output/fhevm-example-<name>
+npm install
+npm run compile
+npm test
+npm run lint
+```
