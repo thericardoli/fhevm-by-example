@@ -131,6 +131,20 @@ describe("CapabilityVault", function () {
     ).to.be.revertedWithCustomError(operator, "NotAllowed");
   });
 
+  it("computeMySecretViaOperatorWithoutTransient reverts when operator is not whitelisted", async function () {
+    await (await vault.connect(signers.deployer).registerOperator(operatorAddress, false)).wait();
+
+    await expect(
+      vault.connect(signers.alice).computeMySecretViaOperatorWithoutTransient(operatorAddress),
+    ).to.be.revertedWithCustomError(vault, "OperatorNotWhitelisted");
+  });
+
+  it("computeMySecretViaOperatorWithoutTransient reverts with SecretNotSet when called before setMySecret", async function () {
+    await expect(
+      vault.connect(signers.alice).computeMySecretViaOperatorWithoutTransient(operatorAddress),
+    ).to.be.revertedWithCustomError(vault, "SecretNotSet");
+  });
+
   it("reverts when allowTransient is granted to the wrong address", async function () {
     const fhevm: HardhatFhevmRuntimeEnvironment = hre.fhevm;
     const clearSecret = 7;
@@ -145,6 +159,20 @@ describe("CapabilityVault", function () {
     await expect(
       vault.connect(signers.alice).computeMySecretViaOperatorWrongTransient(signers.bob.address, operatorAddress),
     ).to.be.revertedWithCustomError(operator, "NotAllowed");
+  });
+
+  it("computeMySecretViaOperatorWrongTransient reverts when operator is not whitelisted", async function () {
+    await (await vault.connect(signers.deployer).registerOperator(operatorAddress, false)).wait();
+
+    await expect(
+      vault.connect(signers.alice).computeMySecretViaOperatorWrongTransient(signers.bob.address, operatorAddress),
+    ).to.be.revertedWithCustomError(vault, "OperatorNotWhitelisted");
+  });
+
+  it("computeMySecretViaOperatorWrongTransient reverts with SecretNotSet when called before setMySecret", async function () {
+    await expect(
+      vault.connect(signers.alice).computeMySecretViaOperatorWrongTransient(signers.bob.address, operatorAddress),
+    ).to.be.revertedWithCustomError(vault, "SecretNotSet");
   });
 
   it("allowTransient does not persist across transactions (grant in tx1, use in tx2 fails)", async function () {
@@ -167,6 +195,20 @@ describe("CapabilityVault", function () {
       operator,
       "NotAllowed",
     );
+  });
+
+  it("grantMySecretTransientToOperator reverts when operator is not whitelisted", async function () {
+    await (await vault.connect(signers.deployer).registerOperator(operatorAddress, false)).wait();
+
+    await expect(
+      vault.connect(signers.alice).grantMySecretTransientToOperator(operatorAddress),
+    ).to.be.revertedWithCustomError(vault, "OperatorNotWhitelisted");
+  });
+
+  it("grantMySecretTransientToOperator reverts with SecretNotSet when called before setMySecret", async function () {
+    await expect(
+      vault.connect(signers.alice).grantMySecretTransientToOperator(operatorAddress),
+    ).to.be.revertedWithCustomError(vault, "SecretNotSet");
   });
 
   it("userDecrypt fails for a different user even if they know the handle", async function () {

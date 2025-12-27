@@ -89,7 +89,11 @@ task("access-control:set-secret", "Encrypts a uint32 and calls CapabilityVault.s
       throw new Error("Argument --value must be a non-negative integer");
     }
 
-    await fhevm.initializeCLIApi();
+    if (fhevm.isMock) {
+      await fhevm.createInstance();
+    } else {
+      await fhevm.initializeCLIApi();
+    }
 
     const vaultAddress = await resolveDeploymentAddress(hre, "CapabilityVault", taskArguments.vault);
 
@@ -120,7 +124,11 @@ task("access-control:get-secret", "Calls getMySecret() and user-decrypts it")
   .setAction(async function (taskArguments: TaskArguments, hre: HardhatRuntimeEnvironment) {
     const { ethers, fhevm } = hre;
 
-    await fhevm.initializeCLIApi();
+    if (fhevm.isMock) {
+      await fhevm.createInstance();
+    } else {
+      await fhevm.initializeCLIApi();
+    }
 
     const vaultAddress = await resolveDeploymentAddress(hre, "CapabilityVault", taskArguments.vault);
 
@@ -149,7 +157,11 @@ task("access-control:compute-plus-one", "Calls computeMySecretPlusOneViaOperator
   .setAction(async function (taskArguments: TaskArguments, hre: HardhatRuntimeEnvironment) {
     const { ethers, fhevm } = hre;
 
-    await fhevm.initializeCLIApi();
+    if (fhevm.isMock) {
+      await fhevm.createInstance();
+    } else {
+      await fhevm.initializeCLIApi();
+    }
 
     const vaultAddress = await resolveDeploymentAddress(hre, "CapabilityVault", taskArguments.vault);
     const operatorAddress = await resolveDeploymentAddress(hre, "CapabilityOperator", taskArguments.operator);
@@ -185,7 +197,11 @@ task("access-control:get-last-result", "Calls getMyLastResult() and user-decrypt
   .setAction(async function (taskArguments: TaskArguments, hre: HardhatRuntimeEnvironment) {
     const { ethers, fhevm } = hre;
 
-    await fhevm.initializeCLIApi();
+    if (fhevm.isMock) {
+      await fhevm.createInstance();
+    } else {
+      await fhevm.initializeCLIApi();
+    }
 
     const vaultAddress = await resolveDeploymentAddress(hre, "CapabilityVault", taskArguments.vault);
 
