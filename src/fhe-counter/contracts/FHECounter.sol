@@ -5,7 +5,7 @@ import {FHE, euint32, externalEuint32} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /// @title FHE Counter
-/// @author thericardoli
+/// @author Zama
 /// @notice Stores an encrypted counter and lets users update it with proof-bound encrypted inputs.
 /// @dev Demonstrates:
 /// - Input proof binding via `FHE.fromExternal(handle, inputProof)` (bound to `(address(this), msg.sender)`).

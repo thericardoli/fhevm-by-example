@@ -6,7 +6,7 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /**
  * @title HighestDieRoll
- * @author thericardoli
+ * @author Zama
  * @notice Implements a simple 8-sided Die Roll game demonstrating public, permissionless decryption
  *         using the FHE.makePubliclyDecryptable feature.
  * @dev Inherits from ZamaEthereumConfig to access FHE functions like FHE.randEuint8() and FHE.verifySignatures().

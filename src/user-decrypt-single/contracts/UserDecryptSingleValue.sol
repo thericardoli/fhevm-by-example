@@ -5,7 +5,7 @@ import {FHE, euint32} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /// @title User Decryption (Single)
-/// @author thericardoli
+/// @author Zama
 /// @notice Stores a single encrypted value and demonstrates the permission requirements for user decryption.
 /// @dev User decryption is permissioned: it requires both contract permission (`allowThis`) and user permission
 /// (`allow`). This example derives the ciphertext from a clear value for simplicity; in production, users typically

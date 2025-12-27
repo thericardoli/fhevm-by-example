@@ -1,15 +1,12 @@
 {
-  "name": "fhevm-examples-generator",
+  "name": "fhevm-by-example",
   "version": "1.0.0",
-  "description": "Tooling for generating standalone FHEVM example repositories and documentation",
+  "description": "Comprehensive tooling for generating standalone FHEVM example repositories with documentation",
   "scripts": {
     "create-example": "ts-node scripts/create-fhevm-example.ts",
     "create-category": "ts-node scripts/create-fhevm-category.ts",
-    "generate-docs": "ts-node scripts/generate-docs.ts",
-    "generate-all-docs": "ts-node scripts/generate-docs.ts --all",
     "help:create": "ts-node scripts/create-fhevm-example.ts --help",
     "help:category": "ts-node scripts/create-fhevm-category.ts --help",
-    "help:docs": "ts-node scripts/generate-docs.ts --help",
     "lint": "npm run lint:sol && npm run lint:ts && npm run prettier:check",
     "lint:sol": "solhint --max-warnings 0 \"src/**/contracts/**/*.sol\"",
     "lint:ts": "eslint --ignore-path ./.eslintignore --ext .js,.ts .",
@@ -32,8 +29,9 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/zama-ai/fhevm-examples"
+    "url": "https://github.com/YOUR_USERNAME/fhevm-by-example"
   },
+  "homepage": "https://ricardos-organization-4.gitbook.io/fhevm-by-example",
   "devDependencies": {
     "@types/node": "^20.19.8",
     "@typescript-eslint/eslint-plugin": "^8.37.0",

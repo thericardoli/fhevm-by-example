@@ -5,7 +5,7 @@ import {FHE, ebool, euint32, euint64} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /// @title User Decryption (Multiple)
-/// @author thericardoli
+/// @author Zama
 /// @notice Stores multiple ciphertext handles and demonstrates that permissions are granted per-handle.
 /// @dev User decryption requires both contract permission (`allowThis`) and user permission (`allow`) on each handle.
 contract UserDecryptMultipleValues is ZamaEthereumConfig {

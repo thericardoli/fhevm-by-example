@@ -1,275 +1,286 @@
-# FHEVM Examples Generator
+# FHEVM by Example
 
-A comprehensive system for creating standalone FHEVM (Fully Homomorphic Encryption Virtual Machine) example repositories
-with GitBook documentation.
+A comprehensive tooling system for generating **standalone, Hardhat-based FHEVM example repositories**. Each generated
+example demonstrates one clear concept of privacy-preserving smart contracts using Fully Homomorphic Encryption (FHE).
 
-## Project Overview
+**[Read the Full Documentation](https://ricardos-organization-4.gitbook.io/fhevm-by-example)**
 
-This project provides tools and examples for building privacy-preserving smart contracts using FHEVM by Zama. It
-includes:
+> **What is FHEVM?** FHEVM (Fully Homomorphic Encryption Virtual Machine) is a protocol by [Zama](https://zama.ai) that
+> enables confidential smart contracts on Ethereum — store encrypted data on-chain, perform computations on encrypted
+> data without decrypting it, and control who can decrypt results.
 
-- **Base Template**: A complete Hardhat setup for FHEVM development
-- **Example Contracts**: Categorized collection of FHEVM examples
-- **Automation Tools**: Scripts to generate standalone repositories
-- **Documentation**: GitBook-formatted guides under `docs/` (maintained manually)
+## Features
+
+- **Single-command generation** — Generate a complete, runnable example repo with one command
+- **20+ working examples** — From basic counters to confidential auctions and voting
+- **Category-based generation** — Bundle related examples into one project
+- **Auto-dependency detection** — Automatically adds OpenZeppelin Confidential Contracts when needed
+- **Clean Hardhat setup** — Each generated repo includes compile, test, lint, and deploy scripts
+- **[GitBook documentation](https://ricardos-organization-4.gitbook.io/fhevm-by-example)** — Comprehensive docs
+  explaining each concept
+
+## Requirements
+
+- Node.js `>=20`
+- npm
+- Git
 
 ## Quick Start
 
-### Generate a Standalone Example
+### Generate a Single Example
 
 ```bash
-# Using npm scripts (recommended)
-npm run create-example fhe-counter ./test-output/my-fhe-counter
+# Clone this repository
+git clone https://github.com/thericardoli/fhevm-by-example
+cd fhevm-by-example
 
-# Or directly
-tsx scripts/create-fhevm-example.ts fhe-counter ../test-output/my-fhe-counter
+# Install generator dependencies
+npm install
 
-# Navigate and run
-cd my-fhe-counter
+# Generate a standalone example repo
+npm run create-example fhe-counter
+
+# Navigate to the generated repo and run it
+cd ./output/my-fhe-counter
 npm install
 npm run compile
-npm run test
+npm test
 ```
 
 ### Generate a Category Project (Multiple Examples)
 
 ```bash
-# Using npm scripts (recommended)
-npm run create-category basic ./test-output/my-basic-examples
+npm install
 
-# Or directly
-tsx scripts/create-fhevm-category.ts basic ./test-output/my-basic-examples
+# Generate a project with multiple related examples
+npm run create-category basic ./output/my-basic-examples
 
-# Available categories: basic, access, openzeppelin, advanced
-npm run help:category  # See all categories
-```
-
-### Documentation
-
-GitBook docs live under `docs/` and are maintained manually. See `docs-maintainers/00-index.md` for conventions and
-templates.
-
-## Project Structure
-
-```
-fhevm-examples-generator/
-├── scripts/                     # TypeScript CLI tools (repo generator)
-├── src/<example>/               # Example templates (copied into generated repos)
-│   ├── contracts/               # Solidity sources
-│   ├── test/                    # Hardhat tests
-│   ├── deploy/                  # Deploy scripts
-│   ├── tasks/                   # Hardhat tasks
-│   └── README.md                # Example README (copied to generated repo root)
-├── fhevm-hardhat-template/      # Base Hardhat template used by generators
-├── output/                      # Generated example repos (build artifacts)
-├── docs/                        # GitBook docs (manual + generated)
-├── docs-maintainers/            # How to write/maintain GitBook docs
-└── README.md
+cd ./output/my-basic-examples
+npm install
+npm run compile
+npm test
 ```
 
 ## Available Examples
 
-### Basic Examples
+### FHE Basics
 
-- **fhe-counter** - Simple encrypted counter demonstrating FHE basics
-- **encrypt-single-value** - FHE encryption mechanism and common pitfalls
-- **encrypt-multiple-values** - Handling multiple encrypted values
-- **user-decrypt-single-value** - User decryption with permission requirements
-- **user-decrypt-multiple-values** - Decrypting multiple values
-- **fhe-add** - FHE addition operations
-- **fhe-if-then-else** - Conditional operations on encrypted values
+| Example       | Description                                                 |
+| ------------- | ----------------------------------------------------------- |
+| `fhe-counter` | FHE "Hello World": encrypted counter with input proofs      |
+| `fhe-add`     | FHE arithmetic: encrypted addition and permission patterns  |
+| `fhe-select`  | FHE conditional logic: select/max patterns using FHE.select |
 
-### Advanced Examples
+### Encryption
 
-- **blind-auction** - Sealed-bid auction with confidential bids
-- **confidential-dutch-auction** - Dutch auction with encrypted prices
+| Example                   | Description                                            |
+| ------------------------- | ------------------------------------------------------ |
+| `encrypt-single-value`    | Encrypt a single value with fromExternal proof binding |
+| `encrypt-multiple-values` | Encrypt multiple values with bundled handles           |
 
-### OpenZeppelin Integration
+### User Decryption
 
-- **erc7984-basic** - Confidential token standard implementation
-- **erc7984-wrapper** - ERC7984 ↔ ERC20 wrapper
-- **swap-erc7984-to-erc20** - Swap confidential to public token
-- **swap-erc7984-to-erc7984** - Swap confidential to confidential token
+| Example                 | Description                                          |
+| ----------------------- | ---------------------------------------------------- |
+| `user-decrypt-single`   | User decryption (single): allowThis + allow patterns |
+| `user-decrypt-multiple` | User decryption (multiple): batch patterns           |
 
-## Core Concepts
+### Public Decryption
 
-### FHEVM Encryption Model
+| Example                   | Description                                   |
+| ------------------------- | --------------------------------------------- |
+| `public-decrypt-single`   | Public decrypt with on-chain verification     |
+| `public-decrypt-multiple` | Multi-handle public decrypt with ABI encoding |
 
-FHEVM uses encryption binding where values are bound to `[contract, user]` pairs:
+### Access Control & Input Proofs
 
-1. **Encryption Binding**: Values encrypted locally, bound to specific contract/user
-2. **Input Proofs**: Coprocessor-signed proof bundles attest correct binding
-3. **Permission System**: Both contract and user need FHE permissions
+| Example          | Description                                                 |
+| ---------------- | ----------------------------------------------------------- |
+| `access-control` | Ciphertext handles as capabilities + trusted operator calls |
+| `input-proofs`   | Input proof binding to (contract, sender) pairs             |
 
-### Critical Patterns
+### Anti-Patterns
 
-**✅ DO: Grant Both Permissions**
+| Example         | Description                                              |
+| --------------- | -------------------------------------------------------- |
+| `anti-patterns` | Common mistakes: views with ciphertexts, ACL errors, etc |
 
-```solidity
-FHE.allowThis(encryptedValue);        // Contract permission
-FHE.allow(encryptedValue, msg.sender); // User permission
-```
+### OpenZeppelin Confidential Contracts
 
-**❌ DON'T: Forget allowThis**
+| Example                   | Description                                     |
+| ------------------------- | ----------------------------------------------- |
+| `erc7984-basic`           | Basic ERC7984 confidential fungible token       |
+| `erc7984-wrapper`         | ERC20 to ERC7984 wrapper with public decryption |
+| `swap-erc7984-to-erc20`   | Swap confidential ERC7984 to public ERC20       |
+| `swap-erc7984-to-erc7984` | Atomic 1:1 swap between two ERC7984 tokens      |
+| `confidential-vesting`    | Linear vesting of confidential tokens           |
 
-```solidity
-FHE.allow(encryptedValue, msg.sender); // Missing allowThis - will fail!
-```
+### Advanced Applications
 
-**✅ DO: Match Encryption Signer**
+| Example                      | Description                                     |
+| ---------------------------- | ----------------------------------------------- |
+| `blind-auction`              | Sealed encrypted bids with public winner reveal |
+| `confidential-dutch-auction` | Time-based price curve with encrypted fills     |
+| `confidential-voting`        | Encrypted voting with verifiable public tally   |
 
-```typescript
-const enc = await fhevm.createEncryptedInput(contractAddr, alice.address).add32(123).encrypt();
-await contract.connect(alice).operate(enc.handles[0], enc.inputProof);
-```
+## Available Categories
 
-**❌ DON'T: Mismatch Signer**
+Categories bundle related examples into a single project:
 
-```typescript
-const enc = await fhevm.createEncryptedInput(contractAddr, alice.address).add32(123).encrypt();
-await contract.connect(bob).operate(enc.handles[0], enc.inputProof); // Fails!
-```
-
-## Development Workflow
-
-### Creating a New Example
-
-1. **Write Contract** in `contracts/<category>/YourExample.sol`
-   - Include detailed comments explaining FHE concepts
-   - Show both correct usage and common pitfalls
-
-2. **Write Tests** in `test/<category>/YourExample.ts`
-   - Include success and failure cases
-   - Use ✅/❌ markers for clarity
-   - Add explanatory comments
-
-3. **Update Script Configurations**
-   - Add to `EXAMPLES_MAP` in `scripts/create-fhevm-example.ts`
-
-4. **Update Documentation (GitBook)**
-   - Add/update the corresponding page(s) under `docs/`
-   - Update `docs/SUMMARY.md` if you add a new page
-
-5. **Test Standalone Repository**
-   ```bash
-   npm run create-example your-example ./test-output
-   cd test-output
-   npm install && npm run compile && npm run test
-   ```
-
-### Testing in the Base Template
+| Category       | Name                                | Included Examples                                                                       |
+| -------------- | ----------------------------------- | --------------------------------------------------------------------------------------- |
+| `basic`        | Basic FHEVM Examples                | `fhe-counter`, `fhe-add`, `fhe-select`                                                  |
+| `encrypt`      | Encryption & Decryption             | `encrypt-single-value`, `encrypt-multiple-values`, `user-decrypt-*`, `public-decrypt-*` |
+| `access`       | Access Control                      | `access-control`                                                                        |
+| `openzeppelin` | OpenZeppelin Confidential Contracts | `erc7984-*`, `swap-*`, `confidential-vesting`                                           |
+| `advanced`     | Advanced Examples                   | `blind-auction`, `confidential-dutch-auction`, `confidential-voting`                    |
 
 ```bash
-cd fhevm-hardhat-template/
+# List all available categories
+npm run help:category
 
-# Copy your contract and test
-cp ../contracts/basic/YourExample.sol contracts/
-cp ../test/basic/YourExample.ts test/
-
-# Test
-npm run compile
-npm run test
-npm run lint
+# Generate a category project
+npm run create-category advanced
 ```
 
-## Automation Tools
+## Project Structure
 
-### create-fhevm-example.ts
+```
+.
+├── scripts/                    # TypeScript CLI tools for generation
+│   ├── create-fhevm-example.ts # Generate single example repos
+│   ├── create-fhevm-category.ts# Generate category (multi-example) repos
+│   └── fhevm-examples-map.ts   # Source of truth for all examples
+├── src/                        # Example source templates
+│   └── <example-name>/
+│       ├── contracts/          # Solidity contracts
+│       ├── test/               # Hardhat tests
+│       ├── tasks/              # Hardhat tasks (optional)
+│       ├── deploy/             # Deploy scripts (optional)
+│       └── README.md           # Example documentation
+├── fhevm-hardhat-template/     # Base Hardhat template
+├── docs/                       # GitBook documentation
+├── output/                     # Generated repos (build artifacts)
+└── package.json
+```
 
-Generates complete standalone repositories for **single examples**:
+## Developer Guide
 
-- Clones base template
-- Copies contract and test files
-- Updates configuration
-- Generates README
-- Creates deployment scripts
+### Adding a New Example
 
-[See `scripts/README.md` for details](scripts/README.md)
+1. **Create the example directory structure:**
 
-### create-fhevm-category.ts
+   ```bash
+   mkdir -p src/my-new-example/{contracts,test}
+   ```
 
-Generates projects with **multiple examples from a category**:
+2. **Add Solidity contracts** to `src/my-new-example/contracts/`
 
-- Copies all contracts from a category (basic, auctions, etc.)
-- Includes all corresponding tests
-- Generates unified deployment script
-- Creates comprehensive README
-- Perfect for learning multiple related concepts
+3. **Add tests** to `src/my-new-example/test/`
 
-**Categories:**
+4. **Create a README** at `src/my-new-example/README.md`
 
-- **basic** (9 contracts) - Encryption, decryption, FHE operations
-- **auctions** (2 contracts) - Blind auction, Dutch auction
-- **openzeppelin** (4 contracts) - ERC7984, token wrappers, swaps
-- **games** (2 contracts) - FHEWordle
+5. **Register the example** in `scripts/fhevm-examples-map.ts`:
 
-[See `scripts/README.md` for details](scripts/README.md)
+   ```typescript
+   "my-new-example": {
+     exampleDir: "src/my-new-example",
+     description: "Brief description of what this example demonstrates",
+   },
+   ```
 
-## Key Dependencies
+6. **Generate and validate:**
 
-- `@fhevm/solidity` (v0.9.1) - Core FHEVM Solidity library
-- `@fhevm/hardhat-plugin` (v0.3.0-1) - FHEVM testing integration
-- `@zama-fhe/relayer-sdk` - Decryption relayer SDK
-- `hardhat-deploy` - Deployment management
-- `encrypted-types` - TypeScript encrypted type support
+   ```bash
+   npm run create-example my-new-example
+   cd ./output/my-new-example
+   npm install
+   npm run compile
+   npm test
+   npm run lint
+   ```
 
-## Resources
+### Iterating on an Example
 
-- **FHEVM Docs**: https://docs.zama.ai/fhevm
-- **Protocol Examples**: https://docs.zama.org/protocol/examples
-- **Base Template**: https://github.com/zama-ai/fhevm-hardhat-template
-- **Live dApps**: https://github.com/zama-ai/dapps
-- **OpenZeppelin Confidential**: https://github.com/OpenZeppelin/openzeppelin-confidential-contracts
+The recommended workflow:
 
-## Maintenance
+1. Generate a standalone repo into `output/`
+2. Run `npm install && npm run compile` to generate TypeChain types
+3. Develop and test inside the generated repo
+4. **Copy changes back** to `src/<example>/` when done
+
+```bash
+# After finishing development in the generated repo:
+cp -r output/my-example/test/* src/my-example/test/
+cp -r output/my-example/contracts/* src/my-example/contracts/
+```
 
 ### Updating Dependencies
 
-When `@fhevm/solidity` releases a new version:
+To update the base template dependencies (affects all generated repos):
 
-1. **Update Base Template**
+1. Update `fhevm-hardhat-template/package.json`
+2. Test by generating an example and running its tests
+3. Update `OZ_CONFIDENTIAL_CONTRACTS_VERSION` in the scripts if needed
 
-   ```bash
-   cd fhevm-hardhat-template/
-   npm install @fhevm/solidity@latest
-   npm run compile
-   npm run test
-   ```
+### Adding an Example to a Category
 
-2. **Test All Examples**
-   - Regenerate a few key examples
-   - Ensure they compile and pass tests
-   - Update if breaking changes exist
+Edit `scripts/create-fhevm-category.ts` and add the example slug to the appropriate category:
 
-3. **Update Documentation**
-   - Update GitBook pages under `docs/` if APIs changed
-   - Update `docs/SUMMARY.md` if TOC changed
-
-### Bulk Operations
-
-```bash
-# Test multiple examples
-for example in fhe-counter encrypt-single-value user-decrypt-single-value; do
-  npm run create-example $example ./test-output/$example
-  cd ./test-output/$example && npm install && npm test && cd ../..
-done
+```typescript
+const CATEGORIES: Record<string, CategoryConfig> = {
+  basic: {
+    name: "Basic FHEVM Examples",
+    description: "Core concepts: encrypted state and operations.",
+    examples: ["fhe-counter", "fhe-add", "fhe-select", "my-new-example"], // Add here
+  },
+  // ...
+};
 ```
 
-## Contributing
+## CLI Reference
 
-Contributions are welcome! When adding examples:
+```bash
+# Show help and list all available examples
+npm run help:create
 
-1. Follow existing patterns and structure
-2. Include comprehensive comments in code
-3. Demonstrate both correct and incorrect usage
-4. Update both automation scripts
-5. Test generated standalone repository
-6. Verify documentation renders correctly
+# Show help and list all available categories
+npm run help:category
+
+# Generate a single example
+npm run create-example <example-name> [output-dir]
+
+# Generate a category project
+npm run create-category <category-name> [output-dir]
+
+# Lint source templates
+npm run lint
+
+# Format code
+npm run prettier:write
+```
+
+## What Gets Generated
+
+When you run `create-example` or `create-category`, the generator:
+
+1. Copies the `fhevm-hardhat-template/` as the base
+2. Overlays example files (`contracts/`, `test/`, `tasks/`, `deploy/`)
+3. Updates `package.json` with the example name and description
+4. Auto-generates `tasks/index.ts` to import all task files
+5. Copies the example's `README.md` to the repo root
+6. Adds `@openzeppelin/confidential-contracts` dependency if contracts import it
+
+## Resources
+
+- **[FHEVM by Example Documentation](https://ricardos-organization-4.gitbook.io/fhevm-by-example)** — Full documentation
+  for this project
+- [Zama FHEVM Documentation](https://docs.zama.ai/protocol)
+- [FHEVM Hardhat Template](https://github.com/zama-ai/fhevm-hardhat-template)
+- [OpenZeppelin Confidential Contracts](https://github.com/OpenZeppelin/openzeppelin-confidential-contracts)
+- [Zama Discord](https://discord.gg/zama)
 
 ## License
 
-BSD-3-Clause-Clear License - See LICENSE file
-
----
-
-**Built with ❤️ using [FHEVM](https://github.com/zama-ai/fhevm) by Zama**
+This project is licensed under `BSD-3-Clause-Clear`. See
+[fhevm-hardhat-template/LICENSE](fhevm-hardhat-template/LICENSE) for details.

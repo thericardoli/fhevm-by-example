@@ -5,7 +5,7 @@ import {FHE, ebool, euint8, externalEuint8} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /// @title FHEIfThenElse
-/// @author thericardoli
+/// @author Zama
 /// @notice Encrypted conditionals using FHE.select — branching without revealing the condition.
 /// @dev Demonstrates encrypted comparison (`ebool`) + encrypted selection to compute `max(a,b)` without revealing the
 /// comparison result.

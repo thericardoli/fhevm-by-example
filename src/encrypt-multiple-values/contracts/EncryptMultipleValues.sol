@@ -13,7 +13,7 @@ import {
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /// @title EncryptMultipleValues
-/// @author thericardoli
+/// @author Zama
 /// @notice Imports multiple encrypted inputs in one call using a single input proof.
 /// @dev Handles are positional: the client `add*()` order must match the contract parameter order. The shared proof is
 /// bound to `(address(this), msg.sender)` for the whole bundle.

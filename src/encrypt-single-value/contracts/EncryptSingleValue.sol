@@ -5,7 +5,7 @@ import {FHE, externalEuint32, euint32} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /// @title EncryptSingleValue
-/// @author thericardoli
+/// @author Zama
 /// @notice Imports a single encrypted input via FHE.fromExternal and stores it on-chain.
 /// @dev The input proof binds the ciphertext to `(address(this), msg.sender)` and prevents forwarding attacks
 /// (replaying an encrypted input from a different sender or to a different contract).

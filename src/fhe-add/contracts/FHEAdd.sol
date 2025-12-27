@@ -5,7 +5,7 @@ import {FHE, euint8, externalEuint8} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /// @title FHE Addition
-/// @author thericardoli
+/// @author Zama
 /// @notice Encrypted addition with separate input setters and a compute function.
 /// @dev Demonstrates:
 /// - `FHE.add` returns a new ciphertext handle (no in-place update).
