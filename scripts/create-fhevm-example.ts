@@ -344,4 +344,7 @@ function main(): void {
   createExample(exampleName, outputDir);
 }
 
-main();
+// Only run main() when this script is executed directly (not imported)
+if (require.main === module) {
+  main();
+}
