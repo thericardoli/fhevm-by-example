@@ -54,19 +54,6 @@ describe("FHEAdd", function () {
     contract = deployment.fheAdd;
   });
 
-  // DOCGEN_COMMAND: group=quickstart step=1
-  // npm install
-  // DOCGEN_COMMAND: group=quickstart step=2
-  // npm run create-example fhe-add
-  // DOCGEN_COMMAND: group=quickstart step=3
-  // cd output/fhevm-example-fhe-add
-  // DOCGEN_COMMAND: group=quickstart step=4
-  // npm install
-  // DOCGEN_COMMAND: group=quickstart step=5
-  // npm run compile
-  // DOCGEN_COMMAND: group=quickstart step=6
-  // npm run test
-
   /**
    * @section Happy path: encrypted addition with correct permissions
    * @dev Demonstrates the complete flow:

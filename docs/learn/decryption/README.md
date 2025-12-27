@@ -1,258 +1,126 @@
-# Decryption Mechanisms
+# Decryption
 
-This page explains how to reveal encrypted values when needed.
+Decryption is where encrypted computation becomes useful - it's how you get plaintext values out of FHEVM ciphertexts.
+Understanding decryption is crucial because **choosing the wrong method can permanently leak private data**.
 
-## Two Types of Decryption
+## Why are there two decryption methods?
 
-FHEVM provides two ways to decrypt values:
+FHEVM provides two fundamentally different decryption patterns for different use cases:
 
-| Type                  | Who sees the result      | Use case                      |
-| --------------------- | ------------------------ | ----------------------------- |
-| **User Decryption**   | Only the authorized user | Private balance checks        |
-| **Public Decryption** | Everyone (on-chain)      | Auction winners, game results |
+| Feature              | User Decryption             | Public Decryption              |
+| -------------------- | --------------------------- | ------------------------------ |
+| **Who sees result**  | Only the authorized user    | Everyone (on-chain)            |
+| **Where it happens** | Off-chain                   | On-chain verification          |
+| **Reversibility**    | N/A (value stays encrypted) | Irreversible (public forever)  |
+| **Use case**         | Private balances, votes     | Auction results, game outcomes |
+| **Permission**       | `allowThis` + `allow(user)` | `makePubliclyDecryptable`      |
 
-## User Decryption
+## User Decryption (Private)
 
-User decryption reveals a value only to a specific authorized user. The decryption happens off-chain via the relayer.
+User decryption reveals the plaintext **off-chain** to a specific authorized user. On-chain, you only expose ciphertext
+handles - the actual value is never stored in cleartext on the blockchain.
 
-### Requirements
+{% hint style="info" %}
+**When to use user decryption**
 
-1. The user must have permission (`FHE.allow` was called)
-2. The contract must have stored the handle
-3. Decryption is initiated off-chain
+Use this when you want specific users to see their own private data (like account balances or votes), but you don't want
+that data to be public.
+{% endhint %}
 
-### Contract Side
+### Permission requirements
 
-```solidity
-contract Vault {
-  mapping(address => euint32) private _balances;
-
-  function deposit(externalEuint32 amount, bytes calldata proof) external {
-    euint32 value = FHE.fromExternal(amount, proof);
-    _balances[msg.sender] = FHE.add(_balances[msg.sender], value);
-
-    // Grant permissions for user decryption
-    FHE.allowThis(_balances[msg.sender]);
-    FHE.allow(_balances[msg.sender], msg.sender); // User can decrypt
-  }
-
-  function getBalance() external view returns (euint32) {
-    return _balances[msg.sender]; // Returns encrypted handle
-  }
-}
-```
-
-### Client Side (Test)
-
-```typescript
-import { fhevm } from "hardhat";
-import { FhevmType } from "@fhevm/hardhat-plugin";
-
-// Get the encrypted handle
-const encryptedBalance = await vault.getBalance();
-
-// Decrypt (only works if user has permission)
-const balance = await fhevm.userDecryptEuint(
-  FhevmType.euint32,
-  encryptedBalance,
-  vaultAddress,
-  alice, // The signer with permission
-);
-
-console.log(`Balance: ${balance}`);
-```
-
-### Client Side (Production)
-
-```typescript
-import { createInstance } from "@fhevm/sdk";
-
-// Create FHEVM instance
-const instance = await createInstance({ network: "sepolia" });
-
-// Generate keypair for decryption
-const { publicKey, privateKey } = instance.generateKeypair();
-
-// Get encrypted handle from contract
-const encryptedBalance = await vault.getBalance();
-
-// Request decryption via relayer
-const decrypted = await instance.userDecrypt(encryptedBalance, privateKey);
-```
-
-## Public Decryption
-
-Public decryption reveals a value on-chain for everyone to see. This is an asynchronous process that uses callbacks.
-
-### When to Use
-
-- Revealing auction winners
-- Publishing game results
-- Any case where the decrypted value should be public
-
-### Step 1: Request Decryption
+User decryption requires **both** permissions on a handle:
 
 ```solidity
-import { GatewayDecryptionConfig, GatewayDecryption } from "@fhevm/solidity/gateway/GatewayDecryption.sol";
-
-contract Auction is GatewayDecryption {
-  euint32 private _winningBid;
-  uint32 public revealedWinningBid;
-
-  function revealWinner() external {
-    // Request public decryption
-    uint256[] memory cts = new uint256[](1);
-    cts[0] = GatewayDecryption.toUint256(_winningBid);
-
-    GatewayDecryption.requestDecryption(
-      cts,
-      this.onWinnerRevealed.selector, // Callback function
-      0, // Request ID
-      block.timestamp + 1 hours // Deadline
-    );
-  }
-
-  // Callback - called by the gateway after decryption
-  function onWinnerRevealed(uint256 requestId, uint32 decryptedBid) public onlyGateway {
-    revealedWinningBid = decryptedBid;
-    emit WinnerRevealed(decryptedBid);
-  }
-}
+// After any FHE operation that produces a new handle:
+FHE.allowThis(newHandle);        // Contract keeps access to the handle
+FHE.allow(newHandle, msg.sender); // User can decrypt off-chain
 ```
 
-### Step 2: Wait for Callback
+{% hint style="danger" %}
+**Common mistake: Forgetting `allowThis`**
 
-Public decryption is **asynchronous**:
-
-1. Your contract requests decryption
-2. The gateway processes the request
-3. The gateway calls your callback function
-4. Your contract receives the decrypted value
-
-```
-┌──────────────────────────────────────────────────────────────────┐
-│                  Public Decryption Flow                          │
-├──────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│   Contract                    Gateway                            │
-│      │                           │                               │
-│      │  requestDecryption()      │                               │
-│      │ ─────────────────────────►│                               │
-│      │                           │                               │
-│      │                           │ (processes decryption)        │
-│      │                           │                               │
-│      │   onWinnerRevealed()      │                               │
-│      │ ◄─────────────────────────│                               │
-│      │                           │                               │
-│      │  (store/emit result)      │                               │
-│      │                           │                               │
-└──────────────────────────────────────────────────────────────────┘
-```
-
-### Multiple Values
-
-You can request decryption of multiple values at once:
+Without `allowThis`, the contract loses permission on the handle after the transaction ends. Future operations
+(including user decryption) will fail.
 
 ```solidity
-function revealResults() external {
-  uint256[] memory cts = new uint256[](3);
-  cts[0] = GatewayDecryption.toUint256(_value1);
-  cts[1] = GatewayDecryption.toUint256(_value2);
-  cts[2] = GatewayDecryption.toUint256(_value3);
+// ❌ Wrong - contract loses access
+_balance = FHE.add(_balance, amount);
+FHE.allow(_balance, msg.sender);
 
-  GatewayDecryption.requestDecryption(cts, this.onResultsRevealed.selector, 0, block.timestamp + 1 hours);
-}
-
-function onResultsRevealed(uint256 requestId, uint32 val1, uint32 val2, uint32 val3) public onlyGateway {
-  // Handle all three decrypted values
-}
+// ✅ Correct - both permissions granted
+_balance = FHE.add(_balance, amount);
+FHE.allowThis(_balance);
+FHE.allow(_balance, msg.sender);
 ```
 
-## Comparison
+{% endhint %}
 
-| Aspect         | User Decryption                       | Public Decryption                |
-| -------------- | ------------------------------------- | -------------------------------- |
-| **Visibility** | Only authorized user                  | Everyone                         |
-| **Execution**  | Off-chain (relayer)                   | On-chain (callback)              |
-| **Timing**     | Synchronous (from user's perspective) | Asynchronous (requires callback) |
-| **Gas Cost**   | No on-chain cost                      | Callback uses gas                |
-| **Use Case**   | Private data viewing                  | Public reveals                   |
+## Public Decryption (On-chain Reveal)
 
-## Testing Decryption
+Public decryption reveals the plaintext **on-chain** for everyone to see. It uses a relayer to generate a decryption
+proof, which is then verified on-chain via `FHE.checkSignatures`.
 
-### User Decryption in Tests
+{% hint style="warning" %}
+**Public decryption is irreversible**
 
-```typescript
-import { FhevmType } from "@fhevm/hardhat-plugin";
+Once you reveal a value publicly, it becomes public forever. There's no way to "re-encrypt" or hide it again. Use this
+only when the result should be public (e.g., auction winners, game outcomes).
+{% endhint %}
 
-it("should allow user to decrypt their balance", async () => {
-  // ... deposit some encrypted value ...
+### The verification flow
 
-  const encryptedBalance = await vault.connect(alice).getBalance();
+1. Mark the handle as publicly decryptable: `FHE.makePubliclyDecryptable(handle)`
+2. Request decryption from the relayer (off-chain)
+3. Relayer returns `abiEncodedClearValues` + `decryptionProof`
+4. Verify on-chain: `FHE.checkSignatures(handles, abiEncodedClearValues, decryptionProof)`
 
-  const balance = await fhevm.userDecryptEuint(FhevmType.euint32, encryptedBalance, vaultAddress, alice);
+{% hint style="danger" %}
+**Never trust unverified plaintext**
 
-  expect(balance).to.equal(100n);
-});
-```
-
-### Public Decryption in Tests
-
-```typescript
-it("should reveal winner publicly", async () => {
-  // Request decryption
-  await auction.revealWinner();
-
-  // In tests, the mock gateway processes immediately
-  // In production, you'd wait for the callback
-
-  const winner = await auction.revealedWinningBid();
-  expect(winner).to.be.gt(0);
-});
-```
-
-## Best Practices
-
-### 1. Prefer User Decryption When Possible
-
-Public decryption reveals data to everyone. Only use it when the data must be public.
-
-### 2. Set Reasonable Deadlines
-
-For public decryption, set appropriate deadlines:
+Always call `FHE.checkSignatures` before using decrypted values. Without verification, an attacker could provide forged
+plaintext values.
 
 ```solidity
-GatewayDecryption.requestDecryption(
-    cts,
-    this.callback.selector,
-    0,
-    block.timestamp + 1 hours  // Reasonable deadline
-);
+// ❌ Wrong - trusting unverified input
+(bool result) = abi.decode(abiEncodedClearValues, (bool));
+useResult(result);
+
+// ✅ Correct - verify first, then decode
+FHE.checkSignatures(cts, abiEncodedClearValues, decryptionProof);
+(bool result) = abi.decode(abiEncodedClearValues, (bool));
+useResult(result);
 ```
 
-### 3. Handle Callback Failures
+{% endhint %}
 
-Consider what happens if the callback fails or times out:
+## Comparison: When to use which?
 
-```solidity
-function onReveal(uint256 requestId, uint32 value) public onlyGateway {
-  require(!revealed, "Already revealed");
-  revealed = true;
-  revealedValue = value;
-}
-```
+| Scenario                       | Recommended Method | Why                                       |
+| ------------------------------ | ------------------ | ----------------------------------------- |
+| User views their token balance | User decryption    | Balance should stay private to the user   |
+| Reveal auction winner          | Public decryption  | Winner must be verifiably public          |
+| User checks their vote         | User decryption    | Individual votes should remain secret     |
+| Reveal election results        | Public decryption  | Final tally should be publicly verifiable |
+| Game player views their hand   | User decryption    | Hand should be private to the player      |
+| Reveal game outcome            | Public decryption  | Outcome must be publicly verifiable       |
 
-### 4. Grant Permissions Before Decryption
+## Examples in this section
 
-For user decryption, ensure `FHE.allow` was called:
+{% content-ref url="user-decrypt-single.md" %} [User Decrypt (Single)](user-decrypt-single.md) - Decrypt one value for a
+specific user {% endcontent-ref %}
 
-```solidity
-// At storage time
-FHE.allow(handle, user);
+{% content-ref url="user-decrypt-multiple.md" %} [User Decrypt (Multiple)](user-decrypt-multiple.md) - Decrypt multiple
+values with different types {% endcontent-ref %}
 
-// Later, user can decrypt
-```
+{% content-ref url="public-decrypt-single.md" %} [Public Decrypt (Single)](public-decrypt-single.md) - On-chain reveal
+of one value with proof verification {% endcontent-ref %}
 
----
+{% content-ref url="public-decrypt-multiple.md" %} [Public Decrypt (Multiple)](public-decrypt-multiple.md) - On-chain
+reveal of multiple values in one proof {% endcontent-ref %}
 
-**Next:** [Anti-Patterns Overview](../../anti-patterns/README.md)
+## Next steps
+
+- Learn about [Input Proofs](../encryption/input-proofs.md) to understand how encrypted values enter the system
+- See [Permission System](../permissions/README.md) for a deep dive into ACL management
+- Check [Anti-Patterns](../../anti-patterns/permission-mistakes.md) for common decryption mistakes to avoid

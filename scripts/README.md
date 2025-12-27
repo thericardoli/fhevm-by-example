@@ -4,7 +4,7 @@ This directory contains automation scripts for generating standalone FHEVM examp
 
 ## Scripts Overview
 
-### 1. `create-fhevm-example.js` - Single Example Generator
+### 1. `create-fhevm-example.ts` - Single Example Generator
 
 Generates a complete, standalone FHEVM example repository from the base template.
 
@@ -26,18 +26,13 @@ tsx scripts/create-fhevm-example.ts <example-name> [output-dir]
 
 **Available Examples:**
 
-- `fhe-counter` - Basic encrypted counter
-- `encrypt-single-value` - Single value encryption
-- `encrypt-multiple-values` - Multiple value encryption
-- `user-decrypt-single-value` - User decryption single
-- `user-decrypt-multiple-values` - User decryption multiple
-- `public-decrypt-single-value` - Public decryption single
-- `public-decrypt-multiple-values` - Public decryption multiple
-- `fhe-add` - FHE addition operations
-- `fhe-if-then-else` - FHE conditional operations
-- `blind-auction` - Sealed-bid auction
-- `confidential-dutch-auction` - Dutch auction with encryption
-- `erc7984-example` - ERC7984 confidential token
+Run:
+
+```bash
+tsx scripts/create-fhevm-example.ts --help
+```
+
+The output is generated from `scripts/fhevm-examples-map.ts` (single source of truth).
 
 **Example:**
 
@@ -54,7 +49,7 @@ npm run compile
 npm run test
 ```
 
-### 2. `create-fhevm-category.js` - Category Project Generator
+### 2. `create-fhevm-category.ts` - Category Project Generator
 
 Generates a project containing all examples from a specific category.
 
@@ -74,10 +69,11 @@ tsx scripts/create-fhevm-category.ts <category> [output-dir]
 
 **Available Categories:**
 
-- `basic` - 9 contracts (FHE operations, encryption, decryption)
-- `auctions` - 2 contracts (Blind auction, Dutch auction)
-- `openzeppelin` - 4 contracts (ERC7984, token wrappers, swaps)
-- `games` - 2 contracts (FHEWordle)
+Run:
+
+```bash
+tsx scripts/create-fhevm-category.ts --help
+```
 
 **Example:**
 
@@ -92,47 +88,21 @@ npm run compile
 npm run test
 ```
 
-### 3. `generate-docs.js` - Documentation Generator
+### 3. Documentation (GitBook)
 
-Generates GitBook-formatted documentation from contract and test files.
+GitBook docs are maintained manually under `docs/`.
 
-**Usage:**
+See `docs-maintainers/` for:
 
-```bash
-node scripts/generate-docs.js <example-name>
-node scripts/generate-docs.js --all
-```
-
-**Features:**
-
-- Extracts contract and test code
-- Generates GitBook markdown with tabs
-- Creates side-by-side contract/test view
-- Auto-updates `examples/SUMMARY.md`
-- Includes hints and proper formatting
-
-**Example:**
-
-```bash
-# Generate docs for single example
-tsx scripts/generate-docs.ts fhe-counter
-
-# Generate all documentation
-tsx scripts/generate-docs.ts --all
-```
-
-**Output Format:** The generator creates GitBook-compatible markdown files in `examples/` with:
-
-- Description and info hints
-- Tabbed interface for contract and test code
-- Proper syntax highlighting
-- Organized by category in SUMMARY.md
+- structure and navigation rules (`docs/SUMMARY.md`)
+- GitBook syntax guidance (`{% hint %}`, `{% tabs %}`, Mermaid, etc.)
+- writing templates and publishing checklist
 
 ## Development Workflow
 
 ### Creating a New Example
 
-1. **Write the contract** in `contracts/<category>/`
+1. **Write the example template** in `src/<example-slug>/`
 
    ```solidity
    // contracts/basic/MyExample.sol
@@ -152,14 +122,12 @@ tsx scripts/generate-docs.ts --all
    ```
 
 3. **Add to script configurations**
-   - Update `EXAMPLES_MAP` in `create-fhevm-example.ts`
-   - Update `EXAMPLES_CONFIG` in `generate-docs.ts`
+   - Add your slug to `scripts/fhevm-examples-map.ts`
+   - Optionally add it to a category in `scripts/create-fhevm-category.ts`
 
-4. **Generate documentation**
-
-   ```bash
-   tsx scripts/generate-docs.ts my-example
-   ```
+4. **Update documentation**
+   - Add/update the corresponding GitBook page(s) under `docs/`
+   - Add/update navigation in `docs/SUMMARY.md`
 
 5. **Create standalone repo**
    ```bash
@@ -185,7 +153,6 @@ scripts/
 ├── README.md                    # This file
 ├── create-fhevm-example.ts     # Repository generator (TypeScript)
 ├── create-fhevm-category.ts    # Category project generator (TypeScript)
-└── generate-docs.ts            # Documentation generator (TypeScript)
 ```
 
 **Note:** All scripts are written in TypeScript for better type safety and maintainability.
@@ -215,30 +182,8 @@ const EXAMPLES_MAP: Record<string, ExampleConfig> = {
 };
 ```
 
-**generate-docs.ts:**
-
-```typescript
-interface DocsConfig {
-  title: string;
-  description: string;
-  contract: string;
-  test: string;
-  output: string;
-  category: string;
-}
-
-const EXAMPLES_CONFIG: Record<string, DocsConfig> = {
-  "example-name": {
-    title: "Display Title",
-    description: "Full description for docs",
-    contract: "path/to/contract.sol",
-    test: "path/to/test.ts",
-    output: "examples/output-file.md",
-    category: "Category Name",
-  },
-  // ...
-};
-```
+Documentation can be tutorial-quality while still being reproducible: keep narrative sections human-written, and keep
+snippets/commands/pitfalls in generator-owned blocks.
 
 ## Contributing
 
@@ -260,10 +205,7 @@ When updating `@fhevm/solidity` or other dependencies:
 3. Update documentation if APIs have changed
 4. Test all generated examples compile and pass tests
 
-```bash
-# Quick regeneration of all docs
-tsx scripts/generate-docs.ts --all
-```
+Docs are updated by editing `docs/**` directly.
 
 ## Troubleshooting
 
@@ -278,8 +220,7 @@ tsx scripts/generate-docs.ts --all
 - Verify import paths are correct
 - Ensure no template-specific files are referenced
 
-**Documentation missing in SUMMARY.md:**
+**Docs not showing in GitBook sidebar:**
 
-- Check category name matches existing categories
-- Verify output path is in `examples/` directory
-- Run generator again without `--no-summary` flag
+- Ensure the page is listed in `docs/SUMMARY.md`
+- Ensure `.gitbook.yaml` points to `root: ./docs/`

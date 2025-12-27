@@ -58,8 +58,9 @@ interface ResolvedExample {
 
 const DEFAULT_OUTPUT_DIR = (exampleName: string) => path.join(process.cwd(), "output", `fhevm-example-${exampleName}`);
 const TEMPLATE_DIR_NAME = "fhevm-hardhat-template";
+const OZ_CONFIDENTIAL_CONTRACTS_VERSION = "^0.3.0";
 
-const SKIP_DIR_NAMES = new Set(["node_modules", "artifacts", "cache", "coverage", "types", "dist"]);
+const SKIP_DIR_NAMES = new Set([".git", "node_modules", "artifacts", "cache", "coverage", "types", "dist"]);
 
 function assertPathExists(filePath: string, label: string): void {
   if (!fs.existsSync(filePath)) {
@@ -156,6 +157,20 @@ function updatePackageJson(outputDir: string, exampleName: string, description: 
   packageJson.name = `fhevm-example-${exampleName}`;
   packageJson.description = description;
   packageJson.homepage = `https://github.com/zama-ai/fhevm-examples/${exampleName}`;
+
+  // If the example imports OpenZeppelin Confidential Contracts, ensure the dependency is present in the generated repo.
+  const allFiles = listFilesRecursive(outputDir);
+  const usesOZConfidentialContracts = allFiles
+    .filter((p) => p.endsWith(".sol"))
+    .some((p) => fs.readFileSync(p, "utf-8").includes("@openzeppelin/confidential-contracts"));
+
+  if (usesOZConfidentialContracts) {
+    const devDependencies = (packageJson.devDependencies ?? {}) as Record<string, string>;
+    if (!devDependencies["@openzeppelin/confidential-contracts"]) {
+      devDependencies["@openzeppelin/confidential-contracts"] = OZ_CONFIDENTIAL_CONTRACTS_VERSION;
+    }
+    packageJson.devDependencies = devDependencies;
+  }
 
   writeJson(packageJsonPath, packageJson);
 }

@@ -1,14 +1,3 @@
-/**
- * @title Confidential Vesting Wallet
- * @chapter confidential-vesting
- * @category ERC7984 (Confidential Tokens)
- * @repo confidential-vesting
- * @order 45
- * @description Linear vesting where allocations and released amounts remain encrypted.
- *
- * @doc Key Idea
- * You can compute vesting math on ciphertexts with clear constants, then only reveal what the beneficiary is allowed to decrypt.
- */
 import { FhevmType } from "@fhevm/hardhat-plugin";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 import { time } from "@nomicfoundation/hardhat-network-helpers";

@@ -7,12 +7,8 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {IERC7984Receiver} from "@openzeppelin/confidential-contracts/interfaces/IERC7984Receiver.sol";
 
-/// @custom:chapter blind-auction
-/// @custom:category ERC7984 (Confidential Tokens)
-/// @custom:repo blind-auction
-/// @custom:order 50
 /// @title ConfidentialBlindAuction
-/// @author Zama
+/// @author thericardoli
 /// @notice Blind auction where bids are encrypted on-chain.
 /// @dev Uses ERC7984's transfer-and-call to receive encrypted bids.
 ///

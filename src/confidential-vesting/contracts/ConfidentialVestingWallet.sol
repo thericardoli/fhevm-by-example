@@ -6,12 +6,8 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 
-/// @custom:chapter confidential-vesting
-/// @custom:category ERC7984 (Confidential Tokens)
-/// @custom:repo confidential-vesting
-/// @custom:order 45
 /// @title ConfidentialVestingWallet
-/// @author Zama
+/// @author thericardoli
 /// @notice Linear vesting for an ERC7984-style confidential token.
 /// @dev The vesting math is done on encrypted values using FHE.mul / FHE.div with clear constants.
 contract ConfidentialVestingWallet is ZamaEthereumConfig {

@@ -1,14 +1,3 @@
-/**
- * @title Confidential Dutch Auction
- * @chapter confidential-dutch-auction
- * @category ERC7984 (Confidential Tokens)
- * @repo confidential-dutch-auction
- * @order 60
- * @description Time-based Dutch auction: price decreases over time while payments/amounts remain encrypted.
- *
- * @doc Core idea
- * Keep pricing public (clear) and settlement private (encrypted): fill = min(amountIn / price, remainingOut).
- */
 import { FhevmType, HardhatFhevmRuntimeEnvironment } from "@fhevm/hardhat-plugin";
 import { time } from "@nomicfoundation/hardhat-network-helpers";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";

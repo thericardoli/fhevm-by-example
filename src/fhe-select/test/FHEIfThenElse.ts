@@ -1,16 +1,3 @@
-/**
- * @chapter basic
- * @slug fhe-select
- * @title FHE Select (Encrypted If-Then-Else)
- * @description Encrypted conditionals using FHE.select — branching without revealing the condition.
- * @tags basic,operations,conditionals
- * @learn How to compare ciphertexts with FHE.ge and keep the result encrypted (ebool)
- * @learn How FHE.select enables encrypted branching without revealing the chosen branch
- * @learn How to validate correctness by decrypting the output handle in tests
- * @prereq Read FHE Counter first (input proofs + permissions)
- * @related basic/fhe-counter.md
- * @related basic/fhe-add.md
- */
 import { FhevmType, HardhatFhevmRuntimeEnvironment } from "@fhevm/hardhat-plugin";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 import { expect } from "chai";

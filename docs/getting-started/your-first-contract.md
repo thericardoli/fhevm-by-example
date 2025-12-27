@@ -109,13 +109,15 @@ When users send encrypted values:
 2. They generate a proof binding it to `(contract address, their address)`
 3. The contract verifies this proof with `FHE.fromExternal`
 
-{% hint style="danger" %} **Why proofs matter:**
+{% hint style="danger" %}
+**Why proofs matter:**
 
 Without proof verification, an attacker could:
 
 - Replay encrypted values from other transactions
 - Use values encrypted for different contracts
-- Submit values encrypted by different users {% endhint %}
+- Submit values encrypted by different users
+{% endhint %}
 
 ### FHE Operations
 
@@ -125,8 +127,10 @@ _count = FHE.add(_count, value);
 
 `FHE.add` performs addition on encrypted values. The FHE backend computes the result without ever seeing the plaintext.
 
-{% hint style="warning" %} **Important:** Every FHE operation creates a **NEW handle**. The old `_count` handle is
-replaced with a fresh one. {% endhint %}
+{% hint style="warning" %}
+**Important:** Every FHE operation creates a **NEW handle**. The old `_count` handle is
+replaced with a fresh one.
+{% endhint %}
 
 ### Permission Management
 

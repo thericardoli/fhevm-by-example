@@ -1,14 +1,3 @@
-/**
- * @title Blind Auction
- * @chapter blind-auction
- * @category ERC7984 (Confidential Tokens)
- * @repo blind-auction
- * @order 50
- * @description Sealed encrypted bids on-chain, public winner reveal, and confidential settlement.
- *
- * @doc Key Constraint
- * You cannot homomorphically select an `address`; select an encrypted winner identifier instead, then reveal it.
- */
 import { FhevmType, HardhatFhevmRuntimeEnvironment } from "@fhevm/hardhat-plugin";
 import { time } from "@nomicfoundation/hardhat-network-helpers";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";

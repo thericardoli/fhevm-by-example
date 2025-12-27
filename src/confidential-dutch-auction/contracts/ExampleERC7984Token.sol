@@ -6,12 +6,8 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 import {ERC7984} from "@openzeppelin/confidential-contracts/token/ERC7984/ERC7984.sol";
 
-/// @custom:chapter confidential-dutch-auction
-/// @custom:category ERC7984 (Confidential Tokens)
-/// @custom:repo confidential-dutch-auction
-/// @custom:order 60
 /// @title ExampleERC7984Token
-/// @author Zama
+/// @author thericardoli
 /// @notice Mintable ERC7984-style token for testing/demo purposes.
 contract ExampleERC7984Token is ERC7984, ZamaEthereumConfig {
     error NotOwner();

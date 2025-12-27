@@ -1,7 +1,13 @@
 #!/usr/bin/env -S tsx
 
 /**
- * create-fhevm-category - CLI tool to generate FHEVM projects with multiple examples from a category
+ * create-fhevm-category - CLI tool to generate FHEVM projects with multiple examples from a category.
+ *
+ * Design:
+ * - EXAMPLES_MAP is the single source of truth for available examples.
+ * - Categories are just named lists of example slugs.
+ * - Category projects copy/merge only "safe-to-merge" directories (contracts/, test/, interface/).
+ *   Tasks are intentionally excluded to avoid task-name collisions across examples.
  *
  * Usage: tsx scripts/create-fhevm-category.ts <category> [output-dir]
  *
@@ -11,7 +17,8 @@
 import * as fs from "fs";
 import * as path from "path";
 
-// Color codes for terminal output
+import { EXAMPLES_MAP } from "./fhevm-examples-map";
+
 enum Color {
   Reset = "\x1b[0m",
   Green = "\x1b[32m",
@@ -19,7 +26,6 @@ enum Color {
   Yellow = "\x1b[33m",
   Red = "\x1b[31m",
   Cyan = "\x1b[36m",
-  Magenta = "\x1b[35m",
 }
 
 function log(message: string, color: Color = Color.Reset): void {
@@ -39,287 +45,329 @@ function info(message: string): void {
   log(`ℹ️  ${message}`, Color.Blue);
 }
 
-// Contract item interface
-interface ContractItem {
-  path: string;
-  test: string;
-  fixture?: string;
-  additionalFiles?: string[];
+function warn(message: string): void {
+  log(`⚠️  ${message}`, Color.Yellow);
 }
 
-// Category configuration interface
-interface CategoryConfig {
+const TEMPLATE_DIR_NAME = "fhevm-hardhat-template";
+const OZ_CONFIDENTIAL_CONTRACTS_VERSION = "^0.3.0";
+
+const DEFAULT_OUTPUT_DIR = (category: string) => path.join(process.cwd(), "output", `fhevm-category-${category}`);
+
+const SKIP_DIR_NAMES = new Set([".git", "node_modules", "artifacts", "cache", "coverage", "types", "dist"]);
+
+type CategoryConfig = {
   name: string;
   description: string;
-  contracts: ContractItem[];
-  additionalDeps?: Record<string, string>;
-}
+  examples: string[];
+};
 
-// Category definitions
 const CATEGORIES: Record<string, CategoryConfig> = {
   basic: {
     name: "Basic FHEVM Examples",
-    description: "Fundamental FHEVM operations including encryption, decryption, and basic FHE operations",
-    contracts: [
-      { path: "src/basic/contracts/FHECounter.sol", test: "src/basic/test/FHECounter.ts" },
-      { path: "src/encrypt/contracts/EncryptSingleValue.sol", test: "src/encrypt/test/EncryptSingleValue.ts" },
-      { path: "src/encrypt/contracts/EncryptMultipleValues.sol", test: "src/encrypt/test/EncryptMultipleValues.ts" },
-      { path: "src/decrypt/contracts/UserDecryptSingleValue.sol", test: "src/decrypt/test/UserDecryptSingleValue.ts" },
-      {
-        path: "src/decrypt/contracts/UserDecryptMultipleValues.sol",
-        test: "src/decrypt/test/UserDecryptMultipleValues.ts",
-      },
-      {
-        path: "src/decrypt/contracts/PublicDecryptSingleValue.sol",
-        test: "src/decrypt/test/PublicDecryptSingleValue.ts",
-      },
-      {
-        path: "src/decrypt/contracts/PublicDecryptMultipleValues.sol",
-        test: "src/decrypt/test/PublicDecryptMultipleValues.ts",
-      },
-      { path: "src/basic/contracts/FHEAdd.sol", test: "src/basic/test/FHEAdd.ts" },
-      { path: "src/basic/contracts/FHEIfThenElse.sol", test: "src/basic/test/FHEIfThenElse.ts" },
+    description: "Core concepts: encrypted state, operations, encryption, and decryption patterns.",
+    examples: [
+      "fhe-counter",
+      "fhe-add",
+      "fhe-select",
+      "encrypt-single-value",
+      "encrypt-multiple-values",
+      "user-decrypt-single",
+      "user-decrypt-multiple",
+      "public-decrypt-single",
+      "public-decrypt-multiple",
     ],
   },
-  auctions: {
-    name: "Auction Examples",
-    description: "Advanced auction implementations using confidential bids and prices",
-    contracts: [
-      {
-        path: "src/auctions/contracts/BlindAuction.sol",
-        test: "src/blindAuction/test/BlindAuction.ts",
-        fixture: "src/blindAuction/test/BlindAuction.fixture.ts",
-      },
-      {
-        path: "src/auctions/contracts/ConfidentialDutchAuction.sol",
-        test: "src/confidentialDutchAuction/test/ConfidentialDutchAuction.ts",
-      },
-    ],
+  access: {
+    name: "Access Control",
+    description: "Capability-style access control patterns for ciphertext handles.",
+    examples: ["access-control"],
   },
   openzeppelin: {
     name: "OpenZeppelin Confidential Contracts",
-    description: "ERC7984 and confidential token implementations using OpenZeppelin library",
-    contracts: [
-      {
-        path: "src/openzeppelin-confidential-contracts/contracts/ERC7984Example.sol",
-        test: "src/openzeppelin-confidential-contracts/test/confidentialToken/confToken.test.ts",
-        fixture: "src/openzeppelin-confidential-contracts/test/confidentialToken/confToken.fixture.ts",
-      },
-      {
-        path: "src/openzeppelin-confidential-contracts/contracts/ERC7984ERC20WrapperMock.sol",
-        test: "src/openzeppelin-confidential-contracts/test/ERC7984Wrapper.test.ts",
-      },
-      {
-        path: "src/openzeppelin-confidential-contracts/contracts/SwapERC7984ToERC20.sol",
-        test: "src/openzeppelin-confidential-contracts/test/ERC7984Wrapper.test.ts",
-      },
-      {
-        path: "src/openzeppelin-confidential-contracts/contracts/SwapERC7984ToERC7984.sol",
-        test: "src/openzeppelin-confidential-contracts/test/ERC7984Wrapper.test.ts",
-      },
+    description: "ERC7984 and confidential token integrations.",
+    examples: [
+      "erc7984-basic",
+      "erc7984-wrapper",
+      "swap-erc7984-to-erc20",
+      "swap-erc7984-to-erc7984",
+      "confidential-vesting",
     ],
-    additionalDeps: {
-      "@openzeppelin/confidential-contracts": "^0.1.0",
-    },
   },
-  games: {
-    name: "Game Examples",
-    description: "Privacy-preserving game implementations using FHEVM",
-    contracts: [
-      {
-        path: "src/fheWordle/contracts/FHEWordle.sol",
-        test: "src/fheWordle/test/FHEwordle.ts",
-        fixture: "src/fheWordle/test/FHEwordle.fixture.ts",
-        additionalFiles: ["src/fheWordle/test/validWordsList.ts", "src/fheWordle/test/wordslist.ts"],
-      },
-      {
-        path: "src/fheWordle/contracts/FHEWordleFactory.sol",
-        test: "src/fheWordle/test/FHEwordle.ts",
-      },
-    ],
+  advanced: {
+    name: "Advanced Examples",
+    description: "Larger end-to-end applications showcasing multiple patterns.",
+    examples: ["blind-auction", "confidential-dutch-auction", "confidential-voting"],
   },
 };
 
-function copyDirectoryRecursive(source: string, destination: string, excludeDirs: string[] = []): void {
-  if (!fs.existsSync(destination)) {
-    fs.mkdirSync(destination, { recursive: true });
+function assertPathExists(filePath: string, label: string): void {
+  if (!fs.existsSync(filePath)) {
+    error(`${label} not found: ${filePath}`);
   }
+}
 
-  const items = fs.readdirSync(source);
+function ensureDir(dirPath: string): void {
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+  }
+}
 
-  items.forEach((item) => {
-    const sourcePath = path.join(source, item);
-    const destPath = path.join(destination, item);
+function copyDirFiltered(sourceDir: string, destinationDir: string): void {
+  ensureDir(destinationDir);
+
+  for (const item of fs.readdirSync(sourceDir)) {
+    const sourcePath = path.join(sourceDir, item);
+    const destPath = path.join(destinationDir, item);
     const stat = fs.statSync(sourcePath);
 
     if (stat.isDirectory()) {
-      if (excludeDirs.includes(item)) {
-        return;
+      if (SKIP_DIR_NAMES.has(item)) continue;
+      copyDirFiltered(sourcePath, destPath);
+      continue;
+    }
+
+    fs.copyFileSync(sourcePath, destPath);
+  }
+}
+
+function removeDirIfExists(dirPath: string): void {
+  if (!fs.existsSync(dirPath)) return;
+  fs.rmSync(dirPath, { recursive: true, force: true });
+}
+
+function copyDirMergeFiltered(sourceDir: string, destinationDir: string): void {
+  ensureDir(destinationDir);
+
+  for (const item of fs.readdirSync(sourceDir)) {
+    const sourcePath = path.join(sourceDir, item);
+    const destPath = path.join(destinationDir, item);
+    const stat = fs.statSync(sourcePath);
+
+    if (stat.isDirectory()) {
+      if (SKIP_DIR_NAMES.has(item)) continue;
+      copyDirMergeFiltered(sourcePath, destPath);
+      continue;
+    }
+
+    if (fs.existsSync(destPath)) {
+      error(`File conflict while merging category example content: ${path.relative(process.cwd(), destPath)}`);
+    }
+    fs.copyFileSync(sourcePath, destPath);
+  }
+}
+
+function readJson<T>(filePath: string): T {
+  return JSON.parse(fs.readFileSync(filePath, "utf-8")) as T;
+}
+
+function writeJson(filePath: string, value: unknown): void {
+  fs.writeFileSync(filePath, JSON.stringify(value, null, 2) + "\n");
+}
+
+function listFilesRecursive(dirPath: string): string[] {
+  const out: string[] = [];
+  if (!fs.existsSync(dirPath)) return out;
+
+  for (const item of fs.readdirSync(dirPath)) {
+    const abs = path.join(dirPath, item);
+    const stat = fs.statSync(abs);
+    if (stat.isDirectory()) {
+      if (SKIP_DIR_NAMES.has(item)) continue;
+      out.push(...listFilesRecursive(abs));
+      continue;
+    }
+    out.push(abs);
+  }
+
+  return out;
+}
+
+function updatePackageJson(outputDir: string, category: string, description: string): void {
+  const packageJsonPath = path.join(outputDir, "package.json");
+  const packageJson = readJson<Record<string, unknown>>(packageJsonPath);
+
+  packageJson.name = `fhevm-category-${category}`;
+  packageJson.description = description;
+  packageJson.homepage = `https://github.com/zama-ai/fhevm-examples/categories/${category}`;
+
+  // If any included contracts import OpenZeppelin Confidential Contracts, ensure the dependency is present.
+  const allFiles = listFilesRecursive(outputDir);
+  const usesOZConfidentialContracts = allFiles
+    .filter((p) => p.endsWith(".sol"))
+    .some((p) => fs.readFileSync(p, "utf-8").includes("@openzeppelin/confidential-contracts"));
+
+  if (usesOZConfidentialContracts) {
+    const devDependencies = (packageJson.devDependencies ?? {}) as Record<string, string>;
+    if (!devDependencies["@openzeppelin/confidential-contracts"]) {
+      devDependencies["@openzeppelin/confidential-contracts"] = OZ_CONFIDENTIAL_CONTRACTS_VERSION;
+    }
+    packageJson.devDependencies = devDependencies;
+  }
+
+  writeJson(packageJsonPath, packageJson);
+}
+
+function ensureTasksIndex(outputDir: string): boolean {
+  const tasksDir = path.join(outputDir, "tasks");
+  if (!fs.existsSync(tasksDir) || !fs.statSync(tasksDir).isDirectory()) return false;
+
+  const allFiles = listFilesRecursive(tasksDir);
+  const taskFiles = allFiles
+    .filter((p) => p.endsWith(".ts"))
+    .map((p) => path.relative(tasksDir, p))
+    .filter((rel) => rel !== "index.ts");
+
+  const imports = taskFiles
+    .map((rel) => {
+      const noExt = rel.replace(/\.ts$/, "");
+      const posixRel = noExt.split(path.sep).join("/");
+      return `import "./${posixRel}";`;
+    })
+    .sort();
+
+  const indexPath = path.join(tasksDir, "index.ts");
+  const content = imports.length === 0 ? "\n" : imports.join("\n") + "\n";
+  fs.writeFileSync(indexPath, content);
+  return true;
+}
+
+function updateHardhatConfigTaskImport(outputDir: string, useIndex: boolean): void {
+  const configPath = path.join(outputDir, "hardhat.config.ts");
+  if (!fs.existsSync(configPath)) return;
+
+  let content = fs.readFileSync(configPath, "utf-8");
+  if (!useIndex) return;
+
+  // Drop any template task imports and rely on tasks/index.ts.
+  content = content.replace(/^import\s+"\.\/tasks\/[^"]+";\s*\n/gm, "");
+
+  if (!content.includes('import "./tasks/index";')) {
+    const lines = content.split("\n");
+    let lastImportLine = -1;
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].startsWith("import ")) lastImportLine = i;
+    }
+    lines.splice(lastImportLine + 1, 0, 'import "./tasks/index";');
+    content = lines.join("\n");
+  }
+
+  fs.writeFileSync(configPath, content);
+}
+
+function renderCategoryReadme(category: string, config: CategoryConfig): string {
+  const rows = config.examples.map((slug) => {
+    const example = EXAMPLES_MAP[slug];
+    const desc = example ? example.description : "<missing from EXAMPLES_MAP>";
+    return `- \`${slug}\` — ${desc}`;
+  });
+
+  return `# FHEVM Category: ${config.name}
+
+${config.description}
+
+## Included examples
+
+${rows.join("\n")}
+
+## Quick start
+
+\`\`\`bash
+npm install
+npm run compile
+npm run test
+\`\`\`
+
+## Generate this project (from the generator repo)
+
+\`\`\`bash
+npm install
+npm run create-category ${category}
+\`\`\`
+`;
+}
+
+function overlayExampleIntoCategory(outputDir: string, exampleDirSourcePath: string): void {
+  const items = fs.readdirSync(exampleDirSourcePath, { withFileTypes: true });
+
+  for (const item of items) {
+    if (item.name === "README.md") continue;
+
+    // Avoid task collisions across examples.
+    if (item.name === "tasks") continue;
+
+    // Deploy scripts in a multi-example repo should be category-owned.
+    if (item.name === "deploy") continue;
+
+    const sourcePath = path.join(exampleDirSourcePath, item.name);
+    const destPath = path.join(outputDir, item.name);
+
+    if (item.isDirectory()) {
+      if (!["contracts", "test", "interface"].includes(item.name)) {
+        warn(`Skipping directory for category merge: ${item.name} (only contracts/test/interface are merged)`);
+        continue;
       }
-      copyDirectoryRecursive(sourcePath, destPath, excludeDirs);
-    } else {
+      copyDirMergeFiltered(sourcePath, destPath);
+      continue;
+    }
+
+    if (item.isFile()) {
+      if (fs.existsSync(destPath)) {
+        error(`File conflict while merging category example content: ${path.relative(process.cwd(), destPath)}`);
+      }
       fs.copyFileSync(sourcePath, destPath);
     }
-  });
+  }
 }
 
-function getContractName(contractPath: string): string | null {
-  const content = fs.readFileSync(contractPath, "utf-8");
-  const match = content.match(/^\s*contract\s+(\w+)(?:\s+is\s+|\s*\{)/m);
-  return match ? match[1] : null;
-}
+function generateCategoryDeployScript(outputDir: string): void {
+  // Generate a single deploy script that deploys all contracts found under contracts/.
+  // We keep this simple: hardhat-deploy will deploy any contract whose artifact exists; contract names are inferred
+  // by filenames and compilation output. For safety, we deploy by contract name extracted from Solidity sources.
+  const contractsDir = path.join(outputDir, "contracts");
+  if (!fs.existsSync(contractsDir)) return;
 
-function generateDeployScript(contractNames: string[]): string {
-  return `import { DeployFunction } from "hardhat-deploy/types";
-import { HardhatRuntimeEnvironment } from "hardhat/types";
+  const solFiles = listFilesRecursive(contractsDir).filter((p) => p.endsWith(".sol"));
+  const contractNames = solFiles
+    .map((p) => fs.readFileSync(p, "utf-8"))
+    .flatMap((content) => Array.from(content.matchAll(/^\s*contract\s+(\w+)\s*(?:is\s+|\{)/gm)).map((m) => m[1]))
+    .filter((name, idx, arr) => arr.indexOf(name) === idx)
+    .sort();
 
-const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
-  const { deployer } = await hre.getNamedAccounts();
-  const { deploy } = hre.deployments;
+  const deployDir = path.join(outputDir, "deploy");
+  ensureDir(deployDir);
 
-${contractNames
-  .map(
-    (name) => `  // Deploy ${name}
-  const deployed${name} = await deploy("${name}", {
-    from: deployer,
-    log: true,
-  });
-  console.log(\`${name} contract: \${deployed${name}.address}\`);
-`,
-  )
-  .join("\n")}
-};
+  const lines: string[] = [];
+  lines.push('import type { DeployFunction } from "hardhat-deploy/types";');
+  lines.push('import type { HardhatRuntimeEnvironment } from "hardhat/types";');
+  lines.push("");
+  lines.push("const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {");
+  lines.push("  const { deployer } = await hre.getNamedAccounts();");
+  lines.push("  const { deploy } = hre.deployments;");
+  lines.push("");
 
-export default func;
-func.id = "deploy_all";
-func.tags = ["all", ${contractNames.map((n) => `"${n}"`).join(", ")}];
-`;
-}
+  for (const name of contractNames) {
+    lines.push(`  const deployed${name} = await deploy("${name}", { from: deployer, log: true });`);
+    lines.push(`  console.log("${name} contract:", deployed${name}.address);`);
+    lines.push("");
+  }
 
-function generateReadme(category: string, contractNames: string[]): string {
-  const categoryInfo = CATEGORIES[category];
+  lines.push("};");
+  lines.push("");
+  lines.push("export default func;");
+  lines.push('func.id = "deploy_all";');
+  lines.push('func.tags = ["all"];');
+  lines.push("");
 
-  return `# FHEVM Examples: ${categoryInfo.name}
-
-${categoryInfo.description}
-
-## 📦 Included Examples
-
-This project contains ${contractNames.length} example contract${contractNames.length > 1 ? "s" : ""}:
-
-${contractNames.map((name, i) => `${i + 1}. **${name}**`).join("\n")}
-
-## Quick Start
-
-### Prerequisites
-
-- **Node.js**: Version 20 or higher
-- **npm**: Package manager
-
-### Installation
-
-1. **Install dependencies**
-
-   \`\`\`bash
-   npm install
-   \`\`\`
-
-2. **Set up environment variables**
-
-   \`\`\`bash
-   npx hardhat vars set MNEMONIC
-   npx hardhat vars set INFURA_API_KEY
-   # Optional: Set Etherscan API key for contract verification
-   npx hardhat vars set ETHERSCAN_API_KEY
-   \`\`\`
-
-3. **Compile all contracts**
-
-   \`\`\`bash
-   npm run compile
-   \`\`\`
-
-4. **Run all tests**
-
-   \`\`\`bash
-   npm run test
-   \`\`\`
-
-## Contracts
-
-${contractNames
-  .map(
-    (name) => `### ${name}
-
-Located in \`contracts/${name}.sol\`
-
-Run specific tests:
-\`\`\`bash
-npx hardhat test test/${name}.ts
-\`\`\`
-`,
-  )
-  .join("\n")}
-
-## Deployment
-
-### Local Network
-
-\`\`\`bash
-# Start local node
-npx hardhat node
-
-# Deploy all contracts
-npx hardhat deploy --network localhost
-\`\`\`
-
-### Sepolia Testnet
-
-\`\`\`bash
-# Deploy all contracts
-npx hardhat deploy --network sepolia
-
-# Verify contracts
-${contractNames.map((name) => `npx hardhat verify --network sepolia <${name.toUpperCase()}_ADDRESS>`).join("\n")}
-\`\`\`
-
-## Available Scripts
-
-| Script | Description |
-|--------|-------------|
-| \`npm run compile\` | Compile all contracts |
-| \`npm run test\` | Run all tests |
-| \`npm run test:sepolia\` | Run tests on Sepolia |
-| \`npm run lint\` | Run all linters |
-| \`npm run lint:sol\` | Lint Solidity only |
-| \`npm run lint:ts\` | Lint TypeScript only |
-| \`npm run prettier:check\` | Check formatting |
-| \`npm run prettier:write\` | Auto-format code |
-| \`npm run clean\` | Clean build artifacts |
-| \`npm run coverage\` | Generate coverage report |
-
-## Documentation
-
-- [FHEVM Documentation](https://docs.zama.ai/fhevm)
-- [FHEVM Examples](https://docs.zama.org/protocol/examples)
-- [FHEVM Hardhat Plugin](https://docs.zama.ai/protocol/solidity-guides/development-guide/hardhat)
-
-## License
-
-This project is licensed under the BSD-3-Clause-Clear License.
-
----
-
-**Built with ❤️ using [FHEVM](https://github.com/zama-ai/fhevm) by Zama**
-`;
+  fs.writeFileSync(path.join(deployDir, "deploy.ts"), lines.join("\n"));
 }
 
 function createCategoryProject(category: string, outputDir: string): void {
   const rootDir = path.resolve(__dirname, "..");
-  const templateDir = path.join(rootDir, "fhevm-hardhat-template");
+  const templateDir = path.join(rootDir, TEMPLATE_DIR_NAME);
 
-  // Validate category
-  if (!CATEGORIES[category]) {
+  const categoryConfig = CATEGORIES[category];
+  if (!categoryConfig) {
     error(
       `Unknown category: ${category}\n\nAvailable categories:\n${Object.keys(CATEGORIES)
         .map((k) => `  - ${k}: ${CATEGORIES[k].name}`)
@@ -327,174 +375,86 @@ function createCategoryProject(category: string, outputDir: string): void {
     );
   }
 
-  const categoryInfo = CATEGORIES[category];
-  info(`Creating FHEVM project: ${categoryInfo.name}`);
+  info(`Creating FHEVM category project: ${categoryConfig.name}`);
   info(`Output directory: ${outputDir}`);
 
-  // Check if output directory exists
   if (fs.existsSync(outputDir)) {
     error(`Output directory already exists: ${outputDir}`);
   }
 
   // Step 1: Copy template
   log("\n📋 Step 1: Copying template...", Color.Cyan);
-  copyDirectoryRecursive(templateDir, outputDir, ["node_modules", "artifacts", "cache", "coverage", "types", "dist"]);
+  assertPathExists(templateDir, "Template directory");
+  copyDirFiltered(templateDir, outputDir);
   success("Template copied");
 
-  // Step 2: Clear template contracts and tests
-  log("\n🧹 Step 2: Clearing template files...", Color.Cyan);
-  const contractsDir = path.join(outputDir, "contracts");
-  const testsDir = path.join(outputDir, "test");
+  // Clear template example content before merging category examples.
+  removeDirIfExists(path.join(outputDir, "contracts"));
+  removeDirIfExists(path.join(outputDir, "test"));
+  removeDirIfExists(path.join(outputDir, "deploy"));
 
-  // Remove template contract
-  fs.readdirSync(contractsDir).forEach((file) => {
-    if (file.endsWith(".sol")) {
-      fs.unlinkSync(path.join(contractsDir, file));
+  // Step 2: Merge examples
+  log("\n📦 Step 2: Merging examples into template...", Color.Cyan);
+  for (const slug of categoryConfig.examples) {
+    const cfg = EXAMPLES_MAP[slug];
+    if (!cfg) {
+      error(`Category "${category}" references unknown example slug: ${slug}`);
     }
-  });
-
-  // Remove template tests
-  fs.readdirSync(testsDir).forEach((file) => {
-    if (file.endsWith(".ts")) {
-      fs.unlinkSync(path.join(testsDir, file));
-    }
-  });
-  success("Template files cleared");
-
-  // Step 3: Copy all contracts and tests from category
-  log("\n📄 Step 3: Copying contracts and tests...", Color.Cyan);
-  const contractNames: string[] = [];
-  const copiedTests = new Set<string>();
-
-  categoryInfo.contracts.forEach(({ path: contractPath, test: testPath, fixture, additionalFiles }) => {
-    // Copy contract
-    const fullContractPath = path.join(rootDir, contractPath);
-    if (!fs.existsSync(fullContractPath)) {
-      log(`Warning: Contract not found: ${contractPath}`, Color.Yellow);
-      return;
-    }
-
-    const contractName = getContractName(fullContractPath);
-    if (contractName) {
-      contractNames.push(contractName);
-      const destContractPath = path.join(contractsDir, `${contractName}.sol`);
-      fs.copyFileSync(fullContractPath, destContractPath);
-      log(`  ✓ ${contractName}.sol`, Color.Green);
-    }
-
-    // Copy test (avoid duplicates)
-    const fullTestPath = path.join(rootDir, testPath);
-    if (fs.existsSync(fullTestPath) && !copiedTests.has(testPath)) {
-      const testFileName = path.basename(testPath);
-      const destTestPath = path.join(testsDir, testFileName);
-      fs.copyFileSync(fullTestPath, destTestPath);
-      copiedTests.add(testPath);
-      log(`  ✓ ${testFileName}`, Color.Green);
-    }
-
-    // Copy fixture if exists
-    if (fixture) {
-      const fullFixturePath = path.join(rootDir, fixture);
-      if (fs.existsSync(fullFixturePath) && !copiedTests.has(fixture)) {
-        const fixtureFileName = path.basename(fixture);
-        const destFixturePath = path.join(testsDir, fixtureFileName);
-        fs.copyFileSync(fullFixturePath, destFixturePath);
-        copiedTests.add(fixture);
-        log(`  ✓ ${fixtureFileName}`, Color.Green);
-      }
-    }
-
-    // Copy additional files if any
-    if (additionalFiles) {
-      additionalFiles.forEach((filePath) => {
-        const fullFilePath = path.join(rootDir, filePath);
-        if (fs.existsSync(fullFilePath)) {
-          const fileName = path.basename(filePath);
-          const destFilePath = path.join(testsDir, fileName);
-          fs.copyFileSync(fullFilePath, destFilePath);
-          log(`  ✓ ${fileName}`, Color.Green);
-        }
-      });
-    }
-  });
-
-  success(`Copied ${contractNames.length} contracts and their tests`);
-
-  // Step 4: Generate deployment script
-  log("\n⚙️  Step 4: Generating deployment script...", Color.Cyan);
-  const deployScript = generateDeployScript(contractNames);
-  const deployPath = path.join(outputDir, "deploy", "deploy.ts");
-  fs.writeFileSync(deployPath, deployScript);
-  success("Deployment script generated");
-
-  // Step 5: Update package.json
-  log("\n📦 Step 5: Updating package.json...", Color.Cyan);
-  const packageJsonPath = path.join(outputDir, "package.json");
-  const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
-
-  packageJson.name = `fhevm-examples-${category}`;
-  packageJson.description = categoryInfo.description;
-  packageJson.homepage = `https://github.com/zama-ai/fhevm-examples/${category}`;
-
-  // Add additional dependencies if needed
-  if (categoryInfo.additionalDeps) {
-    packageJson.dependencies = {
-      ...packageJson.dependencies,
-      ...categoryInfo.additionalDeps,
-    };
+    const exampleDir = path.join(rootDir, cfg.exampleDir);
+    assertPathExists(exampleDir, `Example directory for "${slug}"`);
+    overlayExampleIntoCategory(outputDir, exampleDir);
+    success(`Merged: ${slug}`);
   }
 
-  fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
-  success("package.json updated");
+  // Step 3: Category-owned deploy script
+  log("\n🚀 Step 3: Generating category deploy script...", Color.Cyan);
+  generateCategoryDeployScript(outputDir);
+  success("Deploy script ready");
 
-  // Step 6: Generate README
-  log("\n📝 Step 6: Generating README...", Color.Cyan);
-  const readme = generateReadme(category, contractNames);
-  fs.writeFileSync(path.join(outputDir, "README.md"), readme);
+  // Step 4: Update package.json
+  log("\n⚙️  Step 4: Updating configuration...", Color.Cyan);
+  updatePackageJson(outputDir, category, categoryConfig.description);
+  success("Configuration updated");
+
+  // Step 5: Tasks index (template tasks only)
+  log("\n🔧 Step 5: Ensuring tasks index...", Color.Cyan);
+  const hasTasksIndex = ensureTasksIndex(outputDir);
+  updateHardhatConfigTaskImport(outputDir, hasTasksIndex);
+  success("Tasks index ready");
+
+  // Step 6: README
+  log("\n📝 Step 6: Writing README...", Color.Cyan);
+  fs.writeFileSync(path.join(outputDir, "README.md"), renderCategoryReadme(category, categoryConfig));
   success("README.md generated");
 
-  // Final summary
   log("\n" + "=".repeat(60), Color.Green);
-  success(`FHEVM ${categoryInfo.name} project created successfully!`);
+  success(`FHEVM category "${category}" created successfully!`);
   log("=".repeat(60), Color.Green);
-
-  log("\n📊 Project Summary:", Color.Magenta);
-  log(`  Category: ${categoryInfo.name}`);
-  log(`  Contracts: ${contractNames.length}`);
-  log(`  Location: ${path.relative(process.cwd(), outputDir)}`);
-
   log("\n📦 Next steps:", Color.Yellow);
   log(`  cd ${path.relative(process.cwd(), outputDir)}`);
   log("  npm install");
   log("  npm run compile");
   log("  npm run test");
-
-  log("\n🎉 Happy coding with FHEVM!", Color.Cyan);
 }
 
-// Main execution
 function main(): void {
   const args = process.argv.slice(2);
 
   if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
-    log("FHEVM Category Project Generator", Color.Cyan);
+    log("FHEVM Category Generator", Color.Cyan);
     log("\nUsage: tsx scripts/create-fhevm-category.ts <category> [output-dir]\n");
     log("Available categories:", Color.Yellow);
-    Object.entries(CATEGORIES).forEach(([key, info]) => {
-      log(`  ${key}`, Color.Green);
-      log(`    ${info.name}`, Color.Cyan);
-      log(`    ${info.description}`, Color.Reset);
-      log(`    Contracts: ${info.contracts.length}`, Color.Blue);
+    Object.entries(CATEGORIES).forEach(([id, cfg]) => {
+      log(`  ${id}`, Color.Green);
+      log(`    ${cfg.name} — ${cfg.description}`, Color.Reset);
     });
-    log("\nExamples:", Color.Yellow);
-    log("  tsx scripts/create-fhevm-category.ts basic ./output/basic-examples");
-    log("  tsx scripts/create-fhevm-category.ts auctions ./output/auction-examples\n");
+    log("\nExample:", Color.Yellow);
+    log("  tsx scripts/create-fhevm-category.ts basic ./output/fhevm-basic-examples\n");
     process.exit(0);
   }
 
   const category = args[0];
-  const outputDir = args[1] || path.join(process.cwd(), "output", `fhevm-examples-${category}`);
-
+  const outputDir = args[1] || DEFAULT_OUTPUT_DIR(category);
   createCategoryProject(category, outputDir);
 }
 

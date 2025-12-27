@@ -1,15 +1,3 @@
-/**
- * @title Confidential Voting
- * @chapter confidential-voting
- * @category Applications
- * @repo confidential-voting
- * @order 60
- * @description One-address-one-vote yes/no voting where per-user votes stay private but the final tally can be publicly revealed and verified.
- *
- * @doc Key Idea
- * Votes are encrypted inputs; the contract only maintains encrypted tallies. After close, tallies become publicly decryptable and anyone can
- * produce a (clear values + proof) pair which the contract verifies on-chain.
- */
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 import { time } from "@nomicfoundation/hardhat-network-helpers";
 import { expect } from "chai";

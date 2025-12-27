@@ -2,7 +2,7 @@
 
 {% hint style="info" %}
 **One concept, one example**: This example focuses on a single key insight — every FHE operation
-produces a **new ciphertext handle**, not an in-place update. 
+produces a **new ciphertext handle**, not an in-place update.
 {% endhint %}
 
 ## Why this matters
@@ -117,10 +117,12 @@ function setA(externalEuint8 inputA, bytes calldata inputProof) external {
   it
 - `FHE.allowThis(_a)` grants the contract **persistent** permission on `_a`, so `computeAPlusB()` can use it later
 
-{% hint style="warning" %} **Why is `allowThis` required in setters?**
+{% hint style="warning" %}
+**Why is `allowThis` required in setters?**
 
 Without `allowThis`, the contract only has **transient** permission on `_a`. After `setA` returns, the contract loses
-access. Any future function trying to use `_a` (like `computeAPlusB`) will fail. {% endhint %}
+access. Any future function trying to use `_a` (like `computeAPlusB`) will fail.
+{% endhint %}
 
 ### 2. Computing the sum
 
@@ -143,13 +145,15 @@ function computeAPlusB() external {
 3. **`FHE.allow(_a_plus_b, msg.sender)`**: Grants the caller permission to decrypt the result off-chain via user
    decryption.
 
-{% hint style="info" %} **Who performs the FHE operation?**
+{% hint style="info" %}
+**Who performs the FHE operation?**
 
 The **contract** executes `FHE.add`, not the caller. This means:
 
 - The contract needs `allowThis` permission on inputs (`_a`, `_b`)
 - The caller does NOT need any permission on inputs
-- The caller only needs permission on the result (if they want to decrypt it) {% endhint %}
+- The caller only needs permission on the result (if they want to decrypt it)
+{% endhint %}
 
 ### 3. Returning the result
 
@@ -204,12 +208,17 @@ npx hardhat --network sepolia task:compute
 npx hardhat --network sepolia task:decrypt
 ```
 
-{% hint style="warning" %} **Sepolia ETH required**: Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from
-[Sepolia Faucet](https://sepoliafaucet.com/). {% endhint %} {% endtab %} {% endtabs %}
+{% hint style="warning" %}
+**Sepolia ETH required**: Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from
+[Sepolia Faucet](https://sepoliafaucet.com/).
+{% endhint %}
+{% endtab %}
+{% endtabs %}
 
 ## Common mistakes
 
-{% hint style="danger" %} **Missing `allowThis` in setters**
+{% hint style="danger" %}
+**Missing `allowThis` in setters**
 
 ```solidity
 // ❌ WRONG: Contract loses permission after function exits
@@ -224,9 +233,11 @@ function computeAPlusB() external {
 }
 ```
 
-**Fix**: Always call `FHE.allowThis()` when storing a handle for later use. {% endhint %}
+**Fix**: Always call `FHE.allowThis()` when storing a handle for later use.
+{% endhint %}
 
-{% hint style="danger" %} **Missing `allow(msg.sender)` on result**
+{% hint style="danger" %}
+**Missing `allow(msg.sender)` on result**
 
 ```solidity
 // ❌ WRONG: Caller cannot decrypt the result
@@ -240,7 +251,8 @@ function computeAPlusB() external {
 The result is stored correctly, but the caller cannot perform user decryption because they were never granted
 permission.
 
-**Fix**: Call `FHE.allow(handle, msg.sender)` if the caller needs to decrypt. {% endhint %}
+**Fix**: Call `FHE.allow(handle, msg.sender)` if the caller needs to decrypt.
+{% endhint %}
 
 ## Permission flow diagram
 

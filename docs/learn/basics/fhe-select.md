@@ -1,7 +1,9 @@
 # FHE Select (Encrypted If-Then-Else)
 
-{% hint style="info" %} **One concept, one example**: This example demonstrates **encrypted conditional logic** — how to
-branch on encrypted conditions without revealing which branch was taken. {% endhint %}
+{% hint style="info" %}
+**One concept, one example**: This example demonstrates **encrypted conditional logic** — how to
+branch on encrypted conditions without revealing which branch was taken.
+{% endhint %}
 
 ## Why this matters
 
@@ -158,10 +160,12 @@ _max = FHE.select(aGeB, _a, _b);
 **Critical difference from `if-else`**: Both `ifTrue` and `ifFalse` are always evaluated. There's no short-circuit
 optimization. This is intentional — it prevents timing attacks that could reveal the condition.
 
-{% hint style="warning" %} **No short-circuit evaluation**
+{% hint style="warning" %}
+**No short-circuit evaluation**
 
 `FHE.select` always evaluates both branches. If your branches have expensive computations, both will execute regardless
-of the condition. Design your code accordingly. {% endhint %}
+of the condition. Design your code accordingly.
+{% endhint %}
 
 ### 3. Granting permissions
 
@@ -226,14 +230,17 @@ npx hardhat --network sepolia task:compute
 npx hardhat --network sepolia task:decrypt
 ```
 
-{% hint style="warning" %} **Sepolia ETH required**: Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from
-[Sepolia Faucet](https://sepoliafaucet.com/). {% endhint %}
+{% hint style="warning" %}
+**Sepolia ETH required**: Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from
+[Sepolia Faucet](https://sepoliafaucet.com/).
+{% endhint %}
 
 {% endtab %} {% endtabs %}
 
 ## Common mistakes
 
-{% hint style="danger" %} **Using Solidity `if` with `ebool`**
+{% hint style="danger" %}
+**Using Solidity `if` with `ebool`**
 
 ```solidity
 // ❌ WRONG: ebool cannot be used in Solidity if statements
@@ -246,9 +253,11 @@ if (condition) {  // COMPILE ERROR: ebool is not bool
 `ebool` is an encrypted type (a handle), not a Solidity `bool`. You cannot use it in `if` statements, `require`, or any
 construct expecting a plaintext boolean.
 
-**Fix**: Always use `FHE.select` for conditional logic on encrypted values. {% endhint %}
+**Fix**: Always use `FHE.select` for conditional logic on encrypted values.
+{% endhint %}
 
-{% hint style="danger" %} **Forgetting permissions on the result**
+{% hint style="danger" %}
+**Forgetting permissions on the result**
 
 ```solidity
 function computeMax() external {
@@ -264,9 +273,11 @@ The result `_max` is a new handle. Without permissions:
 - The contract can't use `_max` in future calls (missing `allowThis`)
 - The caller can't decrypt `_max` (missing `allow`)
 
-**Fix**: Always grant both permissions after `FHE.select`. {% endhint %}
+**Fix**: Always grant both permissions after `FHE.select`.
+{% endhint %}
 
-{% hint style="warning" %} **Asymmetric branch costs**
+{% hint style="warning" %}
+**Asymmetric branch costs**
 
 ```solidity
 // Potentially problematic: expensive vs cheap branches
@@ -279,7 +290,8 @@ _result = FHE.select(
 
 Both branches execute regardless of the condition. If one branch is much more expensive, you still pay for both.
 
-**Mitigation**: Design branches to have similar computational costs when possible. {% endhint %}
+**Mitigation**: Design branches to have similar computational costs when possible.
+{% endhint %}
 
 ## How it works: No information leakage
 
@@ -291,7 +303,7 @@ Both branches execute regardless of the condition. If one branch is much more ex
     │        │                     │                          │
     │        └──────────┬──────────┘                          │
     │                   │                                     │
-    │            FHE.ge(_a, _b)                                │
+    │            FHE.ge(_a, _b)                               │
     │                   │                                     │
     │                   ▼                                     │
     │         aGeB = handle(false)  ← Still encrypted!        │
@@ -303,7 +315,7 @@ Both branches execute regardless of the condition. If one branch is much more ex
     │    │              │              │                      │
     │    └──────────────┼──────────────┘                      │
     │                   │                                     │
-    │         FHE.select(aGeB, _a, _b)                         │
+    │         FHE.select(aGeB, _a, _b)                        │
     │                   │                                     │
     │                   ▼                                     │
     │         _max = handle(123)  ← Result encrypted          │

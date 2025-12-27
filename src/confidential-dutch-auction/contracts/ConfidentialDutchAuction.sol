@@ -7,12 +7,8 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {IERC7984Receiver} from "@openzeppelin/confidential-contracts/interfaces/IERC7984Receiver.sol";
 
-/// @custom:chapter confidential-dutch-auction
-/// @custom:category ERC7984 (Confidential Tokens)
-/// @custom:repo confidential-dutch-auction
-/// @custom:order 60
 /// @title ConfidentialDutchAuction
-/// @author Zama
+/// @author thericardoli
 /// @notice Dutch auction selling `tokenOut` for `tokenIn`, where amounts are confidential but pricing is public.
 /// @dev Buy flow uses ERC7984 transfer-and-call: buyer transfers encrypted `amountIn` to the auction, which settles
 /// fill/refund using encrypted arithmetic (no branching on secrets).

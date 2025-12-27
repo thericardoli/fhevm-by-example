@@ -1,6 +1,7 @@
 # Getting Started
 
-This section will guide you through setting up your development environment and building your first FHEVM smart contract.
+This section will guide you through setting up your development environment and building your first FHEVM smart
+contract.
 
 ## What You'll Learn
 

@@ -77,5 +77,5 @@ Learn how to reveal encrypted values:
 After completing this section:
 
 - Review [Anti-Patterns](../anti-patterns/README.md) to avoid common mistakes
-- Explore [OpenZeppelin Integration](../openzeppelin/README.md) for token standards
+- Explore [OpenZeppelin Confidential Contracts](../confidential-contracts/README.md) for token standards
 - Build real applications with [Advanced Examples](../advanced/README.md)

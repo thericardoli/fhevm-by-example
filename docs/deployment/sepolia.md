@@ -36,6 +36,7 @@ npx hardhat vars set ETHERSCAN_API_KEY
 
 {% hint style="warning" %}
 **Security:**
+
 - Never share your mnemonic
 - Never commit credentials to version control
 - The vars system stores credentials securely on your machine
@@ -54,6 +55,7 @@ npm run deploy:sepolia
 ```
 
 Expected output:
+
 ```
 deploying "FHECounter" (tx: 0x123...)
 FHECounter deployed to: 0xYourContractAddress

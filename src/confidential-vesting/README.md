@@ -1,12 +1,14 @@
 # Confidential Vesting
 
-> Linear vesting for confidential (ERC7984-style) tokens, where the allocation and released amounts remain encrypted.
+> A linear vesting wallet for ERC7984-style confidential tokens where allocation and release amounts remain encrypted
+> on-chain.
 
 ## What you'll learn
 
-- How to store an encrypted allocation (`euint64`) and compute vested amounts over time
-- How to release encrypted tokens to a beneficiary without revealing amounts publicly
-- How ACL affects what the beneficiary can decrypt (allocation/released vs contract-held balances)
+- How to perform encrypted arithmetic with clear constants (`FHE.mul`, `FHE.div`)
+- How to use `FHE.select` for safe encrypted math (avoiding underflow)
+- How ACL permissions determine who can decrypt which ciphertext handles
+- The difference between funding a wallet and initializing an allocation
 
 ## Prerequisites
 
@@ -40,7 +42,14 @@ npx hardhat --network localhost deploy --tags ConfidentialVesting
 npx hardhat vars set MNEMONIC
 npx hardhat vars set INFURA_API_KEY
 
+# Optional: for contract verification on Etherscan
+npx hardhat vars set ETHERSCAN_API_KEY
+
+# Deploy to Sepolia
 npx hardhat --network sepolia deploy --tags ConfidentialVesting
+
+# (Optional) Verify deployed contract on Etherscan
+npx hardhat --network sepolia verify <CONTRACT_ADDRESS>
 ```
 
 ## Interact with the contract
@@ -48,55 +57,86 @@ npx hardhat --network sepolia deploy --tags ConfidentialVesting
 ### Localhost
 
 ```bash
+# Check deployed addresses and vesting schedule
 npx hardhat --network localhost vesting:address
 
-# Initialize allocation (this task also funds the vesting wallet by minting tokens to it)
-npx hardhat --network localhost vesting:initialize --amount 100
+# Initialize allocation (this task also funds the vesting wallet by minting tokens)
+npx hardhat --network localhost vesting:initialize --amount 1000
 
-# Inspect status and balances
+# Check vesting status (time progress, percent vested)
 npx hardhat --network localhost vesting:status
+
+# Decrypt and view allocation/released amounts (beneficiary only)
 npx hardhat --network localhost vesting:allocation
 npx hardhat --network localhost vesting:released
+
+# Release vested tokens to beneficiary
+npx hardhat --network localhost vesting:release
+
+# Check beneficiary's token balance
 npx hardhat --network localhost vesting:beneficiary-balance
 
-# Release vested tokens
-npx hardhat --network localhost vesting:release
-npx hardhat --network localhost vesting:beneficiary-balance
+# Check vesting wallet balance (encrypted handle only - not user-decryptable)
+npx hardhat --network localhost vesting:wallet-balance
+```
+
+### Sepolia
+
+```bash
+npx hardhat --network sepolia vesting:address
+npx hardhat --network sepolia vesting:initialize --amount 1000
+npx hardhat --network sepolia vesting:status
+npx hardhat --network sepolia vesting:release
+npx hardhat --network sepolia vesting:beneficiary-balance
 ```
 
 ## Available tasks
 
-| Task                          | Parameters          | Description                                                                               |
-| ----------------------------- | ------------------- | ----------------------------------------------------------------------------------------- |
-| `vesting:address`             | —                   | Print vesting + token addresses and schedule                                              |
-| `vesting:initialize`          | `--amount <uint64>` | Fund the vesting wallet and initialize the (encrypted) total allocation                   |
-| `vesting:release`             | —                   | Release currently vested tokens to the beneficiary                                        |
-| `vesting:allocation`          | —                   | Query and decrypt total allocation                                                        |
-| `vesting:released`            | —                   | Query and decrypt released amount                                                         |
-| `vesting:beneficiary-balance` | —                   | Query and decrypt beneficiary token balance                                               |
-| `vesting:wallet-balance`      | —                   | Print the vesting wallet balance handle (contract-owned balances aren’t user-decryptable) |
-| `vesting:status`              | —                   | Print current vesting status (time/percent)                                               |
+| Task                          | Parameters          | Description                                                |
+| ----------------------------- | ------------------- | ---------------------------------------------------------- |
+| `vesting:address`             | —                   | Print vesting wallet, token addresses, and schedule        |
+| `vesting:initialize`          | `--amount <uint64>` | Fund the wallet and initialize encrypted total allocation  |
+| `vesting:release`             | —                   | Release currently vested tokens to the beneficiary         |
+| `vesting:allocation`          | —                   | Query and decrypt total allocation (beneficiary only)      |
+| `vesting:released`            | —                   | Query and decrypt released amount (beneficiary only)       |
+| `vesting:beneficiary-balance` | —                   | Query and decrypt beneficiary's token balance              |
+| `vesting:wallet-balance`      | —                   | Print vesting wallet balance handle (not user-decryptable) |
+| `vesting:status`              | —                   | Print current vesting progress (time/percent)              |
 
 ## Key concepts
 
-- **Encrypted math with clear constants**: compute `total * elapsed / duration` on ciphertexts.
-- **Funding vs allocation**: the vesting wallet must hold tokens to release them.
-- **Who can decrypt what**: the beneficiary can decrypt allocation/released handles, but not the vesting wallet balance.
+- **Encrypted math with clear constants**: Compute `total * elapsed / duration` where `total` is encrypted but `elapsed`
+  and `duration` are public timestamps
+- **Safe encrypted subtraction**: Use `FHE.select` to prevent underflow: `FHE.select(ok, FHE.sub(a, b), 0)`
+- **Funding vs allocation**: The vesting wallet must hold tokens to release them; allocation tracks how much _should_
+  vest
+- **Who can decrypt what**: The beneficiary can decrypt `totalAllocation` and `released`, but contract-owned balances
+  have no user key
 
 ## Common pitfalls
 
-- **Initializing allocation without funding**: releases can only transfer what the wallet holds.
-- **Trying to user-decrypt a contract’s balance**: contract-owned ciphertexts have no user key; show the handle instead.
+- **Initializing allocation without funding**: The `release()` function transfers from the wallet's actual balance. If
+  the wallet holds 0 tokens, releases transfer 0.
+
+- **Trying to user-decrypt a contract's balance**: Contract addresses have no private key. Use the ciphertext handle for
+  logging, or implement explicit public decryption if needed.
+
+- **Missing ACL permissions**: When storing or transferring encrypted values, remember to call `FHE.allowThis()` and
+  `FHE.allow()` for all parties that need access.
+
+- **Testing on Sepolia**: The test suite uses the FHEVM mock for local encryption. Use Hardhat tasks (not tests) for
+  Sepolia interaction.
 
 ## Files
 
-- `contracts/ConfidentialVestingWallet.sol` — Main contract
-- `contracts/ExampleERC7984Token.sol` — Mintable confidential token
-- `deploy/deploy.ts` — Deploy script
-- `tasks/ConfidentialVesting.ts` — Hardhat tasks
-- `test/ConfidentialVesting.ts` — Test suite (Hardhat FHEVM mock)
+- `contracts/ConfidentialVestingWallet.sol` — Linear vesting logic with encrypted amounts
+- `contracts/ExampleERC7984Token.sol` — Mintable ERC7984 confidential token for testing
+- `deploy/deploy.ts` — Deployment script (hardhat-deploy)
+- `tasks/ConfidentialVesting.ts` — CLI tasks for contract interaction
+- `test/ConfidentialVesting.ts` — Test suite using local FHEVM mock
 
 ## References
 
-- [Full Documentation](https://docs.zama.org/protocol/examples) (see “Confidential Vesting”)
+- [Full Documentation](https://docs.zama.ai/fhevm-examples/confidential-contracts/confidential-vesting)
+- [ERC7984 Basic](https://docs.zama.ai/fhevm-examples/confidential-contracts/erc7984-basic)
 - [Zama FHEVM Docs](https://docs.zama.ai/protocol)

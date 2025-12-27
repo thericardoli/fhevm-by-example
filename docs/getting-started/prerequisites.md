@@ -14,8 +14,8 @@ node --version
 # Should output v20.x.x or higher
 ```
 
-{% tabs %}
-{% tab title="macOS" %}
+{% tabs %} {% tab title="macOS" %}
+
 ```bash
 # Using Homebrew
 brew install node@20
@@ -24,9 +24,11 @@ brew install node@20
 nvm install 20
 nvm use 20
 ```
+
 {% endtab %}
 
 {% tab title="Ubuntu/Debian" %}
+
 ```bash
 # Using NodeSource
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
@@ -37,10 +39,10 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
 nvm install 20
 nvm use 20
 ```
+
 {% endtab %}
 
-{% tab title="Windows" %}
-Download and install from [nodejs.org](https://nodejs.org/) or use:
+{% tab title="Windows" %} Download and install from [nodejs.org](https://nodejs.org/) or use:
 
 ```powershell
 # Using winget
@@ -50,8 +52,8 @@ winget install OpenJS.NodeJS.LTS
 nvm install 20
 nvm use 20
 ```
-{% endtab %}
-{% endtabs %}
+
+{% endtab %} {% endtabs %}
 
 ### npm (comes with Node.js)
 
@@ -118,6 +120,7 @@ git --version && echo "✓ Git installed"
 ```
 
 Expected output:
+
 ```
 v20.x.x
 ✓ Node.js installed

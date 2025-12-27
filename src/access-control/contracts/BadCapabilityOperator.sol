@@ -6,7 +6,7 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /**
  * @title BadCapabilityOperator
- * @author Zama
+ * @author thericardoli
  * @notice Deliberately incorrect operator implementation.
  *
  * This contract shows a real failure mode for the vault/operator call-chain:

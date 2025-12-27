@@ -6,7 +6,7 @@ import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /**
  * @title CapabilityOperator
- * @author Zama
+ * @author thericardoli
  * @notice A trusted, stateless operator contract.
  *
  * The operator is meant to be called by another contract (the "Vault") that:

@@ -4,12 +4,8 @@ pragma solidity ^0.8.27;
 import {FHE, ebool, euint32, externalEbool} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
-/// @custom:chapter confidential-voting
-/// @custom:category Applications
-/// @custom:repo confidential-voting
-/// @custom:order 60
 /// @title ConfidentialVoting
-/// @author Zama
+/// @author thericardoli
 /// @notice One-address-one-vote encrypted yes/no voting, with verifiable public reveal of the final tally.
 /// @dev Votes are encrypted inputs imported via FHE.fromExternal with input proofs. Tally revelation uses public
 ///      decryption proofs verified on-chain via FHE.checkSignatures.

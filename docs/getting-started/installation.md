@@ -37,6 +37,7 @@ npm test
 **What you get:**
 
 A complete, working FHEVM project with:
+
 - Example contract in `contracts/`
 - Tests in `test/`
 - Deployment scripts in `deploy/`
@@ -99,7 +100,8 @@ npx hardhat vars set INFURA_API_KEY
 {% hint style="warning" %}
 **Security Note**
 
-Never commit your mnemonic or API keys to version control. The `hardhat vars` system stores these securely on your local machine.
+Never commit your mnemonic or API keys to version control. The `hardhat vars` system stores these securely on your local
+machine.
 {% endhint %}
 
 ## Verify Installation
@@ -118,6 +120,7 @@ npx hardhat --help
 ```
 
 Expected test output:
+
 ```
   FHECounter
     ✓ encrypted count should be uninitialized after deployment
@@ -129,13 +132,13 @@ Expected test output:
 
 ## Available npm Scripts
 
-| Script | Description |
-|--------|-------------|
-| `npm run compile` | Compile all Solidity contracts |
-| `npm test` | Run all tests with local FHEVM mock |
-| `npm run coverage` | Generate test coverage report |
-| `npm run lint` | Run ESLint and Solhint |
-| `npm run clean` | Remove build artifacts |
+| Script             | Description                         |
+| ------------------ | ----------------------------------- |
+| `npm run compile`  | Compile all Solidity contracts      |
+| `npm test`         | Run all tests with local FHEVM mock |
+| `npm run coverage` | Generate test coverage report       |
+| `npm run lint`     | Run ESLint and Solhint              |
+| `npm run clean`    | Remove build artifacts              |
 
 ## Troubleshooting
 
@@ -150,6 +153,7 @@ Run `npm install` to ensure all dependencies are installed.
 <summary>Error: Node.js version mismatch</summary>
 
 Ensure you're using Node.js v20 or higher:
+
 ```bash
 node --version
 nvm use 20  # if using nvm

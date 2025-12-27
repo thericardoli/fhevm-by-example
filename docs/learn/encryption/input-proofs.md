@@ -1,239 +1,225 @@
 # Input Proofs
 
-This page explains why encrypted inputs require proof verification and how to use them correctly.
-
-## The Problem
-
-When a user sends an encrypted value to a contract, how does the contract know:
-
-1. The encryption is valid?
-2. The value was encrypted for this specific contract?
-3. The value was encrypted by the transaction sender?
-
-Without verification, an attacker could:
-
-- **Replay attacks**: Reuse encrypted values from other transactions
-- **Contract confusion**: Use values encrypted for different contracts
-- **Identity theft**: Use values encrypted by other users
-
-## The Solution: Input Proofs
-
-Every encrypted input comes with a **proof** that binds it to:
-
-- The **contract address** that will receive it
-- The **user address** that encrypted it
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        Input Proof Binding                      │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│   Encrypted Value ◄────────── bound to ──────────► Contract     │
-│                                                      Address    │
-│         │                                                       │
-│         │                                                       │
-│         └────────────────── bound to ──────────────► User       │
-│                                                      Address    │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-## Creating Encrypted Inputs
-
-On the client side, use the FHEVM SDK to create encrypted inputs:
-
-```typescript
-import { fhevm } from "hardhat";
-
-async function encryptValue(
-  contractAddress: string,
-  userAddress: string,
-  value: number
-) {
-  // Create encrypted input bound to contract AND user
-  const encrypted = await fhevm
-    .createEncryptedInput(contractAddress, userAddress)
-    .add32(value)  // Add a uint32 value
-    .encrypt();
-
-  return {
-    handle: encrypted.handles[0],
-    proof: encrypted.inputProof,
-  };
-}
-```
-
-### Adding Multiple Values
-
-You can encrypt multiple values in one input:
-
-```typescript
-const encrypted = await fhevm
-  .createEncryptedInput(contractAddress, userAddress)
-  .add32(amount)     // First value
-  .add64(timestamp)  // Second value
-  .addBool(flag)     // Third value
-  .encrypt();
-
-// Access each handle
-const amountHandle = encrypted.handles[0];
-const timestampHandle = encrypted.handles[1];
-const flagHandle = encrypted.handles[2];
-
-// All share the same proof
-const proof = encrypted.inputProof;
-```
-
-## Verifying Input Proofs
-
-In your contract, use `FHE.fromExternal` to verify and import encrypted inputs:
-
-```solidity
-function deposit(externalEuint32 amount, bytes calldata inputProof) external {
-    // Verify proof and convert to euint32
-    euint32 value = FHE.fromExternal(amount, inputProof);
-    
-    // Now you can use `value` in FHE operations
-    _balance = FHE.add(_balance, value);
-    
-    // Grant permissions
-    FHE.allowThis(_balance);
-    FHE.allow(_balance, msg.sender);
-}
-```
-
-### What `FHE.fromExternal` Does
-
-1. **Verifies** the proof is valid
-2. **Checks** the proof binds to `address(this)` (the contract)
-3. **Checks** the proof binds to `msg.sender` (the caller)
-4. **Returns** a usable `euint32` handle
-
-{% hint style="danger" %}
-**If verification fails:**
-
-`FHE.fromExternal` will **revert** if:
-- The proof is invalid
-- The contract address doesn't match
-- The sender address doesn't match
-{% endhint %}
-
-## Common Mistakes
-
-### Mistake 1: Wrong Sender
-
-```typescript
-// Alice creates the encrypted input
-const encrypted = await fhevm
-  .createEncryptedInput(contractAddress, alice.address)  // Bound to Alice
-  .add32(100)
-  .encrypt();
-
-// Bob tries to use it - WILL REVERT!
-await contract
-  .connect(bob)  // Wrong sender!
-  .deposit(encrypted.handles[0], encrypted.inputProof);
-```
-
-{% hint style="warning" %}
-**Fix:** The signer of the transaction must match the address used in `createEncryptedInput`.
-{% endhint %}
-
-### Mistake 2: Wrong Contract
-
-```typescript
-// Encrypted for ContractA
-const encrypted = await fhevm
-  .createEncryptedInput(contractA.address, alice.address)
-  .add32(100)
-  .encrypt();
-
-// Used with ContractB - WILL REVERT!
-await contractB
-  .connect(alice)
-  .deposit(encrypted.handles[0], encrypted.inputProof);
-```
-
-{% hint style="warning" %}
-**Fix:** Generate new encrypted inputs for each contract you interact with.
-{% endhint %}
-
-### Mistake 3: Reusing Proofs
-
-```typescript
-// First transaction - works
-await contract.connect(alice).deposit(encrypted.handles[0], encrypted.inputProof);
-
-// Second transaction with same proof - behavior depends on contract logic
-// The proof itself is still valid, but the handle might already be consumed
-await contract.connect(alice).deposit(encrypted.handles[0], encrypted.inputProof);
-```
+> Input proofs prevent forwarding and replay attacks when importing encrypted inputs on-chain.
 
 {% hint style="info" %}
-**Note:** While proofs can technically be reused, each encrypted input should typically be used once. Design your contract logic accordingly.
+**Why do input proofs exist?**
+
+Without input proofs, a malicious user could submit someone else's encrypted input in their own transaction, or reuse
+ciphertexts intended for a different contract. Input proofs bind each encrypted value to a specific
+`(contractAddress, senderAddress)` pair.
 {% endhint %}
 
-## Multiple Inputs in One Transaction
+## What is an input proof?
 
-When your function accepts multiple encrypted values:
+When a user encrypts values for a contract, the client generates:
+
+1. **Ciphertext handles**: One or more 32-byte values representing encrypted data
+2. **Input proof**: A zero-knowledge proof binding the ciphertexts to `(contractAddress, senderAddress)`
+
+On-chain, `FHE.fromExternal(handle, proof)` verifies this binding and reverts if:
+
+- `msg.sender` does not match the proof's sender binding
+- `address(this)` does not match the proof's contract binding
+- The proof does not cover all handles provided to the contract
+
+## Threat model (why it matters)
+
+Without input proofs, a contract could accept arbitrary `bytes32` values as "ciphertext handles", which enables:
+
+| Attack Type            | Description                                                                |
+| ---------------------- | -------------------------------------------------------------------------- |
+| **Forwarding attacks** | Reuse someone else's encrypted input in your own transaction               |
+| **Replay attacks**     | Submit a ciphertext intended for Contract A to Contract B                  |
+| **Batching ambiguity** | If handle order is mixed up, the contract may interpret values incorrectly |
+
+## Code walkthrough
+
+{% tabs %} {% tab title="ProofVerifier.sol" %}
 
 ```solidity
-function transfer(
-    address to,
-    externalEuint32 amount,
-    externalEuint64 nonce,
-    bytes calldata inputProof  // Single proof for all inputs
-) external {
-    euint32 amountValue = FHE.fromExternal(amount, inputProof);
-    euint64 nonceValue = FHE.fromExternal(nonce, inputProof);
-    
-    // Use both values...
+// SPDX-License-Identifier: BSD-3-Clause-Clear
+pragma solidity ^0.8.24;
+
+import { FHE, euint32, externalEuint32 } from "@fhevm/solidity/lib/FHE.sol";
+import { ZamaEthereumConfig } from "@fhevm/solidity/config/ZamaConfig.sol";
+
+/// @title ProofVerifier
+/// @notice Demonstrates why Input Proofs are mandatory when importing
+///         external ciphertexts with FHE.fromExternal.
+contract ProofVerifier is ZamaEthereumConfig {
+  error MissingInputProof();
+
+  mapping(address account => euint32 sum) private _lastSumOf;
+
+  /// @notice Returns the last encrypted sum computed for the caller.
+  function getMyLastSum() external view returns (euint32) {
+    return _lastSumOf[msg.sender];
+  }
+
+  /// @notice Verifies two external ciphertexts using the provided input proof,
+  ///         adds them, and stores the encrypted sum.
+  function verifyAddition(externalEuint32 a, externalEuint32 b, bytes calldata inputProof) external {
+    if (inputProof.length == 0) revert MissingInputProof();
+
+    // Import ciphertexts with proof verification
+    euint32 aa = FHE.fromExternal(a, inputProof);
+    euint32 bb = FHE.fromExternal(b, inputProof);
+
+    // Perform homomorphic addition
+    euint32 sum = FHE.add(aa, bb);
+
+    // Persist permissions: contract keeps it, caller can decrypt
+    FHE.allowThis(sum);
+    FHE.allow(sum, msg.sender);
+
+    _lastSumOf[msg.sender] = sum;
+  }
 }
 ```
 
+{% endtab %}
+
+{% tab title="Client-side (TypeScript)" %}
+
 ```typescript
-// Encrypt multiple values
-const encrypted = await fhevm
-  .createEncryptedInput(contractAddress, alice.address)
-  .add32(100)   // amount
-  .add64(12345) // nonce
+// Create encrypted input bound to (contract, sender)
+const encryptedInput = await fhevm
+  .createEncryptedInput(contractAddress, caller.address)
+  .add32(a) // First encrypted value
+  .add32(b) // Second encrypted value
   .encrypt();
 
-await contract.connect(alice).transfer(
-  bob.address,
-  encrypted.handles[0],  // amount
-  encrypted.handles[1],  // nonce
-  encrypted.inputProof   // single proof
+// Submit to contract
+await contract.verifyAddition(
+  encryptedInput.handles[0], // a handle
+  encryptedInput.handles[1], // b handle
+  encryptedInput.inputProof, // Proof covering both handles
 );
 ```
 
-## Security Best Practices
+{% endtab %} {% endtabs %}
 
-### 1. Always Use `FHE.fromExternal`
+### Step-by-step explanation
 
-Never trust raw `externalEuint32` parameters without verification:
+1. **Client encrypts values**: `createEncryptedInput(contract, user)` produces `handles[]` + `inputProof`
+2. **User submits transaction**: The handles and proof are sent to the contract
+3. **Contract verifies**: `FHE.fromExternal(handle, proof)` checks that:
+   - The proof covers this handle
+   - The proof was created for `address(this)`
+   - The proof was created for `msg.sender`
+4. **FHE operation**: After verification, the imported `euint32` can be used in FHE operations
+5. **Permission management**: `FHE.allowThis()` + `FHE.allow()` enable storage and user decryption
+
+{% hint style="warning" %}
+**Batching ciphertexts**
+
+When encrypting multiple values, all handles must be covered by the same proof and consumed in the same order they were
+added. If you reorder handles between encryption and on-chain consumption, you will compute on the wrong encrypted
+values!
+{% endhint %}
+
+## Common failure modes
+
+{% hint style="danger" %}
+**Wrong sender**
+
+If Alice creates the encrypted input but Bob sends the transaction, `FHE.fromExternal` reverts.
 
 ```solidity
-// ❌ WRONG - no proof verification
-function badDeposit(externalEuint32 amount) external {
-    // DON'T DO THIS
-}
+// Alice encrypts for (contract, alice)
+const enc = await fhevm.createEncryptedInput(contract, alice).add32(42).encrypt();
 
-// ✅ CORRECT - always verify
-function goodDeposit(externalEuint32 amount, bytes calldata proof) external {
-    euint32 value = FHE.fromExternal(amount, proof);
-    // Safe to use
-}
+// Bob tries to use Alice's proof — REVERTS!
+await contract.connect(bob).foo(enc.handles[0], enc.inputProof);
 ```
 
-### 2. Proof Verification is Automatic
+{% endhint %}
 
-You don't need to manually check addresses - `FHE.fromExternal` does it for you. If the function doesn't revert, the proof is valid.
+{% hint style="danger" %}
+**Wrong contract**
 
-### 3. One Proof Per Transaction
+If the proof was created for Contract A but submitted to Contract B, `FHE.fromExternal` reverts.
 
-All encrypted inputs in a single function call share one proof. This is efficient and secure.
+```solidity
+// Encrypt for contractA
+const enc = await fhevm.createEncryptedInput(contractA, alice).add32(42).encrypt();
 
----
+// Submit to contractB — REVERTS!
+await contractB.connect(alice).foo(enc.handles[0], enc.inputProof);
+```
 
-**Next:** [Permission System (ACL)](permission-system.md)
+{% endhint %}
+
+{% hint style="danger" %}
+**Missing handles**
+
+If the proof does not cover all ciphertext handles passed to the contract, the call reverts.
+
+```solidity
+// Create two separate proofs
+const encA = await fhevm.createEncryptedInput(contract, alice).add32(7).encrypt();
+const encB = await fhevm.createEncryptedInput(contract, alice).add32(8).encrypt();
+
+// Use encA's proof for both handles — REVERTS!
+// encA.inputProof doesn't cover encB.handles[0]
+await contract.verifyAddition(encA.handles[0], encB.handles[0], encA.inputProof);
+```
+
+{% endhint %}
+
+## Deploy
+
+{% tabs %} {% tab title="Localhost" %}
+
+```bash
+# Terminal 1: start a local FHEVM-ready node
+npm run chain
+
+# Terminal 2: deploy contracts
+npm run deploy:localhost
+```
+
+{% endtab %}
+
+{% tab title="Sepolia" %}
+
+```bash
+# One-time setup: set required Hardhat variables
+npx hardhat vars set MNEMONIC
+npx hardhat vars set INFURA_API_KEY
+
+# Deploy to Sepolia
+npm run deploy:sepolia
+```
+
+{% endtab %} {% endtabs %}
+
+## Interact with the contract
+
+| Task                    | Parameters                  | Description                                        |
+| ----------------------- | --------------------------- | -------------------------------------------------- |
+| `task:address`          | —                           | Print deployed `ProofVerifier` address             |
+| `task:verify-addition`  | `--a <uint32> --b <uint32>` | Encrypt two values and call `verifyAddition(a, b)` |
+| `task:decrypt-last-sum` | —                           | User-decrypt the last encrypted sum for the caller |
+
+### Example session
+
+```bash
+# Deploy and get address
+npm run deploy:localhost
+npx hardhat --network localhost task:address
+
+# Encrypt (10, 32) and verify addition
+npx hardhat --network localhost task:verify-addition --a 10 --b 32
+
+# Decrypt the result (should be 42)
+npx hardhat --network localhost task:decrypt-last-sum
+```
+
+## Related pages
+
+- [Encrypt Single Value](encrypt-single-value.md) — Minimal example for importing one encrypted value
+- [Encrypt Multiple Values](encrypt-multiple-values.md) — Batching multiple encrypted inputs
+- [Input Proof Mistakes](../../anti-patterns/input-proof-mistakes.md) — Common anti-patterns to avoid
+- [Zama FHEVM Docs](https://docs.zama.ai/protocol) — Official reference documentation

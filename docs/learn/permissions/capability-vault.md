@@ -3,7 +3,7 @@
 > A practical example demonstrating the "vault + operator" pattern for cross-contract FHE computations with proper
 > permission management.
 
-{% hint style="info" %} 
+{% hint style="info" %}
 This example is in the generator at `src/access-control/`. Generate a standalone repo with:
 
 ```bash
@@ -142,11 +142,13 @@ function addOne(euint32 secretHandle) external returns (euint32 out) {
 
 {% endcode %}
 
-{% hint style="warning" %} **Critical: Operator must authorize the output**
+{% hint style="warning" %}
+**Critical: Operator must authorize the output**
 
 The `BadCapabilityOperator` contract demonstrates what happens when the operator forgets to call
 `FHE.allowTransient(out, msg.sender)`. The vault's check `FHE.isAllowed(out, address(this))` fails, and the transaction
-reverts with `OutputNotAllowedToVault`. {% endhint %}
+reverts with `OutputNotAllowedToVault`.
+{% endhint %}
 
 ## Deploy
 
@@ -229,11 +231,11 @@ npx hardhat --network sepolia access-control:get-last-result
 ## Common pitfalls
 
 {% hint style="danger" %}
-**Pitfall 1: Missing `allowTransient` on input**
-If the vault forgets to call `FHE.allowTransient(secret, operator)` before calling the operator, the operator's
-`FHE.isAllowed` check fails and reverts with `NotAllowed`.
+**Pitfall 1: Missing `allowTransient` on input** If the vault forgets to call
+`FHE.allowTransient(secret, operator)` before calling the operator, the operator's `FHE.isAllowed` check fails and
+reverts with `NotAllowed`.
 
-The contract includes `computeMySecretViaOperatorWithoutTransient` to demonstrate this failure. 
+The contract includes `computeMySecretViaOperatorWithoutTransient` to demonstrate this failure.
 {% endhint %}
 
 {% hint style="danger" %}
@@ -242,7 +244,7 @@ The contract includes `computeMySecretViaOperatorWithoutTransient` to demonstrat
 If the vault calls `FHE.allowTransient(secret, wrongAddress)` instead of the actual operator, the operator cannot use
 the handle.
 
-The contract includes `computeMySecretViaOperatorWrongTransient` to demonstrate this. 
+The contract includes `computeMySecretViaOperatorWrongTransient` to demonstrate this.
 {% endhint %}
 
 {% hint style="danger" %}
@@ -258,7 +260,7 @@ See `BadCapabilityOperator` for this anti-pattern.
 **Pitfall 4: Missing `allowThis` on stored output**
 
 The contract includes `badMissingAllowThisOnOutput` to demonstrate: the transaction succeeds, but user decryption fails
-later because the contract lost permission on the handle. 
+later because the contract lost permission on the handle.
 {% endhint %}
 
 {% hint style="danger" %}
@@ -267,7 +269,7 @@ later because the contract lost permission on the handle.
 Transient permissions only last for the current transaction. If you grant `allowTransient` in tx1 and try to use it in
 tx2, it will fail.
 
-The test `"allowTransient does not persist across transactions"` verifies this behavior. 
+The test `"allowTransient does not persist across transactions"` verifies this behavior.
 {% endhint %}
 
 ## Files

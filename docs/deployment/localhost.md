@@ -19,7 +19,8 @@ npm run chain
 This starts a Hardhat node with FHEVM precompiles mocked.
 
 {% hint style="info" %}
-Keep this terminal open while developing. The node must be running for deployments and interactions.
+Keep this terminal open while developing. The node must be running for deployments and
+interactions.
 {% endhint %}
 
 ## Step 2: Deploy Contracts
@@ -52,6 +53,7 @@ npx hardhat --network localhost task:decrypt-count
 ## Deploy Script Example
 
 {% code title="deploy/deploy.ts" %}
+
 ```typescript
 import { DeployFunction } from "hardhat-deploy/types";
 import { HardhatRuntimeEnvironment } from "hardhat/types";
@@ -72,6 +74,7 @@ export default func;
 func.id = "deploy_fheCounter";
 func.tags = ["FHECounter"];
 ```
+
 {% endcode %}
 
 ## Running Tests

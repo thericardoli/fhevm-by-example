@@ -8,7 +8,7 @@ import {CapabilityOperator} from "./CapabilityOperator.sol";
 
 /**
  * @title CapabilityVault
- * @author Zama
+ * @author thericardoli
  * @notice Treat ciphertext handles as capabilities.
  *
  * Each user stores their own encrypted secret in the vault.
