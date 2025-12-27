@@ -24,8 +24,11 @@ Get up and running in 3 minutes:
 
 ```bash
 # If you already have this repo checked out locally, you can skip cloning.
-git clone https://github.com/thericardoli/fhevm-by-example.git
+git clone --recurse-submodules https://github.com/thericardoli/fhevm-by-example.git
 cd fhevm-by-example
+
+# If you cloned without submodules earlier, run:
+# git submodule update --init --recursive
 
 # Install generator dependencies
 npm install

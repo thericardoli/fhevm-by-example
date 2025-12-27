@@ -23,7 +23,7 @@ example demonstrates one clear concept of privacy-preserving smart contracts usi
 
 ```bash
 # Clone this repository
-git clone https://github.com/thericardoli/fhevm-by-example
+git clone --recurse-submodules https://github.com/thericardoli/fhevm-by-example
 cd fhevm-by-example
 
 # Install generator dependencies
