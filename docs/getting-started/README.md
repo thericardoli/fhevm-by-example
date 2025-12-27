@@ -1,15 +1,44 @@
 # Getting Started
 
-This section is a quick orientation for this documentation set: what it covers, where to start, and how to progress
-through the topics.
+Welcome to the FHEVM Examples documentation. This guide will help you learn how to build privacy-preserving smart
+contracts using Fully Homomorphic Encryption (FHE) on Ethereum.
 
-## What You'll Learn
+## What is FHEVM?
 
-By the end of this section, you will:
+FHEVM (Fully Homomorphic Encryption Virtual Machine) is a protocol by [Zama](https://zama.ai) that enables
+**confidential smart contracts** on Ethereum. With FHEVM, you can:
 
-1. Know the minimum prerequisites to follow and run the examples
-2. Understand how the docs are organized (concepts, examples, reference)
-3. Have a clear learning path through the rest of the docs
+- Store encrypted data on-chain that remains private
+- Perform computations on encrypted data without decrypting it
+- Control who can decrypt results through a permission system
+
+{% hint style="info" %}
+**New to FHE?** Fully Homomorphic Encryption allows computations on encrypted data. The result,
+when decrypted, matches the result of performing the same operations on the plaintext. This enables privacy-preserving
+computation where even the compute node never sees the actual data.
+{% endhint %}
+
+## Quick Start
+
+Get up and running in 5 minutes:
+
+```bash
+# If you already have this repo checked out locally, you can skip cloning.
+git clone https://github.com/zama-ai/fhevm-examples.git
+cd fhevm-examples
+
+# Install generator dependencies
+npm install
+
+# Generate a standalone example repository
+npm run create-example fhe-counter ./my-first-fhevm
+
+# Navigate and run
+cd my-first-fhevm
+npm install
+npm run compile
+npm run test
+```
 
 ## Sections
 
@@ -25,12 +54,11 @@ Once your environment is ready, jump straight into the concept pages and example
 ## How These Docs Are Organized
 
 {% hint style="info" %}
-**Already familiar with Hardhat?** FHEVM development will feel familiar. The “new” parts mostly
-come from:
+**Already familiar with Hardhat?** FHEVM development will feel familiar. The “new” parts mostly come from:
 
 - Encrypted types and operations (`@fhevm/solidity`, `FHE.*`)
 - Encrypted inputs + proof verification (`FHE.fromExternal` and input proofs)
-- Permission management for ciphertext handles (`FHE.allowThis`, `FHE.allow`) 
+- Permission management for ciphertext handles (`FHE.allowThis`, `FHE.allow`)
 {% endhint %}
 
 ## Recommended Learning Path

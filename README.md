@@ -16,8 +16,8 @@ example demonstrates one clear concept of privacy-preserving smart contracts usi
 - **Category-based generation** — Bundle related examples into one project
 - **Auto-dependency detection** — Automatically adds OpenZeppelin Confidential Contracts when needed
 - **Clean Hardhat setup** — Each generated repo includes compile, test, lint, and deploy scripts
-- **[GitBook documentation](https://ricardos-organization-4.gitbook.io/fhevm-by-example)** — Comprehensive docs
-  explaining each concept
+- **[GitBook documentation](https://ricardos-organization-4.gitbook.io/fhevm-by-example)- **Comprehensive docs**
+  - Docs sources live in `docs/` and are maintained manually (see `docs/README.md` for structure and writing rules)
 
 ## Requirements
 
