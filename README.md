@@ -16,14 +16,7 @@ example demonstrates one clear concept of privacy-preserving smart contracts usi
 - **Category-based generation** — Bundle related examples into one project
 - **Auto-dependency detection** — Automatically adds OpenZeppelin Confidential Contracts when needed
 - **Clean Hardhat setup** — Each generated repo includes compile, test, lint, and deploy scripts
-- **[GitBook documentation](https://ricardos-organization-4.gitbook.io/fhevm-by-example)- **Comprehensive docs**
-  - Docs sources live in `docs/` and are maintained manually (see `docs/README.md` for structure and writing rules)
-
-## Requirements
-
-- Node.js `>=20`
-- npm
-- Git
+- \*\*[GitBook documentation](https://ricardos-organization-4.gitbook.io/fhevm-by-example)
 
 ## Quick Start
 
@@ -38,7 +31,7 @@ cd fhevm-by-example
 npm install
 
 # Generate a standalone example repo
-npm run create-example fhe-counter
+npm run create-example fhe-counter ./output/my-fhe-counter
 
 # Navigate to the generated repo and run it
 cd ./output/my-fhe-counter
@@ -50,8 +43,6 @@ npm test
 ### Generate a Category Project (Multiple Examples)
 
 ```bash
-npm install
-
 # Generate a project with multiple related examples
 npm run create-category basic ./output/my-basic-examples
 
@@ -59,6 +50,25 @@ cd ./output/my-basic-examples
 npm install
 npm run compile
 npm test
+```
+
+## CLI Reference
+
+```bash
+# Show help and list all available examples
+npm run help:create
+
+# Show help and list all available categories
+npm run help:category
+
+# Generate a single example
+npm run create-example <example-name> [output-dir]
+
+# Generate a category project
+npm run create-category <category-name> [output-dir]
+
+# Generate all examples at once
+npm run create-all [output-root]
 ```
 
 ## Available Examples
@@ -147,20 +157,21 @@ npm run create-category advanced
 
 ```
 .
-├── scripts/                    # TypeScript CLI tools for generation
-│   ├── create-fhevm-example.ts # Generate single example repos
-│   ├── create-fhevm-category.ts# Generate category (multi-example) repos
-│   └── fhevm-examples-map.ts   # Source of truth for all examples
-├── src/                        # Example source templates
+├── scripts/                        # TypeScript CLI tools for generation
+│   ├── create-fhevm-example.ts     # Generate single example repos
+│   ├── create-fhevm-category.ts    # Generate category (multi-example) repos
+│   ├── create-fhevm-all-examples.ts# Generate all examples at once
+│   └── fhevm-examples-map.ts       # Source of truth for all examples
+├── src/                            # Example source templates
 │   └── <example-name>/
-│       ├── contracts/          # Solidity contracts
-│       ├── test/               # Hardhat tests
-│       ├── tasks/              # Hardhat tasks (optional)
-│       ├── deploy/             # Deploy scripts (optional)
-│       └── README.md           # Example documentation
-├── fhevm-hardhat-template/     # Base Hardhat template
-├── docs/                       # GitBook documentation
-├── output/                     # Generated repos (build artifacts)
+│       ├── contracts/              # Solidity contracts
+│       ├── test/                   # Hardhat tests
+│       ├── tasks/                  # Hardhat tasks (optional)
+│       ├── deploy/                 # Deploy scripts (optional)
+│       └── README.md               # Example documentation
+├── fhevm-hardhat-template/         # Base Hardhat template
+├── docs/                           # GitBook documentation
+├── output/                         # Generated repos (build artifacts)
 └── package.json
 ```
 
@@ -236,28 +247,6 @@ const CATEGORIES: Record<string, CategoryConfig> = {
   },
   // ...
 };
-```
-
-## CLI Reference
-
-```bash
-# Show help and list all available examples
-npm run help:create
-
-# Show help and list all available categories
-npm run help:category
-
-# Generate a single example
-npm run create-example <example-name> [output-dir]
-
-# Generate a category project
-npm run create-category <category-name> [output-dir]
-
-# Lint source templates
-npm run lint
-
-# Format code
-npm run prettier:write
 ```
 
 ## What Gets Generated

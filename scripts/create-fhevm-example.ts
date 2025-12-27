@@ -266,7 +266,7 @@ function writeReadme(outputDir: string, example: ResolvedExample): void {
   fs.writeFileSync(path.join(outputDir, "README.md"), readme.endsWith("\n") ? readme : readme + "\n");
 }
 
-function createExample(exampleName: string, outputDir: string): void {
+export function createExample(exampleName: string, outputDir: string): void {
   const rootDir = path.resolve(__dirname, "..");
   const templateDir = path.join(rootDir, TEMPLATE_DIR_NAME);
   const resolved = resolveExample(rootDir, exampleName);
