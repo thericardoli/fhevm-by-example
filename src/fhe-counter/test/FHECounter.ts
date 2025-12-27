@@ -48,7 +48,7 @@ describe("FHECounter", function () {
     // Deploy a fresh contract for each test to ensure isolated state
     ({ fheCounterContract, fheCounterContractAddress } = await deployFixture());
   });
-  
+
   /**
    * @section Initial state verification
    * @dev Verifies that the counter starts as uninitialized (zero handle).

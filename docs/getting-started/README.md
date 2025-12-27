@@ -20,12 +20,12 @@ computation where even the compute node never sees the actual data.
 
 ## Quick Start
 
-Get up and running in 5 minutes:
+Get up and running in 3 minutes:
 
 ```bash
 # If you already have this repo checked out locally, you can skip cloning.
-git clone https://github.com/zama-ai/fhevm-examples.git
-cd fhevm-examples
+git clone https://github.com/thericardoli/fhevm-by-example.git
+cd fhevm-by-example
 
 # Install generator dependencies
 npm install

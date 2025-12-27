@@ -36,10 +36,9 @@ git --version
 
 ### Code Editor
 
-We recommend [Visual Studio Code](https://code.visualstudio.com/) with the following extensions:
+Recommend [Visual Studio Code](https://code.visualstudio.com/) with the following extensions:
 
-- **Solidity** (Juan Blanco) - Solidity language support
-- **Hardhat Solidity** - Hardhat integration
+- **Solidity** (nomic.foundation) - Solidity language support
 - **ESLint** - JavaScript/TypeScript linting
 
 ### Hardware Wallet (for testnet/mainnet)
@@ -69,14 +68,6 @@ To deploy to Sepolia testnet, you'll need:
 2. Create a new project
 3. Copy your Project ID (this is your API key)
 
-### Etherscan API Key (Optional)
-
-For contract verification:
-
-1. Create an account at [etherscan.io](https://etherscan.io)
-2. Go to API Keys section
-3. Create a new API key
-
 ## Verify Your Setup
 
 Run this script to verify all prerequisites:
@@ -97,7 +88,7 @@ Expected output:
 ```
 v20.x.x (or v22.x.x / v24.x.x)
 ✓ Node.js installed
-10.x.x
+11.x.x
 ✓ npm installed
 git version 2.x.x
 ✓ Git installed

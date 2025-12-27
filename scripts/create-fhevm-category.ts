@@ -1,5 +1,3 @@
-#!/usr/bin/env -S tsx
-
 /**
  * create-fhevm-category - CLI tool to generate FHEVM projects with multiple examples from a category.
  *
@@ -65,11 +63,13 @@ type CategoryConfig = {
 const CATEGORIES: Record<string, CategoryConfig> = {
   basic: {
     name: "Basic FHEVM Examples",
-    description: "Core concepts: encrypted state, operations, encryption, and decryption patterns.",
+    description: "Core concepts: encrypted state and operations.",
+    examples: ["fhe-counter", "fhe-add", "fhe-select"],
+  },
+  encrypt: {
+    name: "Encryption & Decryption",
+    description: "Patterns for encrypting inputs and decrypting results (user decrypt and public decrypt).",
     examples: [
-      "fhe-counter",
-      "fhe-add",
-      "fhe-select",
       "encrypt-single-value",
       "encrypt-multiple-values",
       "user-decrypt-single",
