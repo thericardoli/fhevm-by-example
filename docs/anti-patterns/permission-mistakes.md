@@ -1,6 +1,7 @@
 # Permission Mistakes
 
-{% hint style="info" %} **Why permissions matter**
+{% hint style="info" %}
+**Why permissions matter**
 
 In FHEVM, every ciphertext handle has an Access Control List (ACL) that determines who can use it. Unlike traditional
 smart contracts where state is either public or private, encrypted data requires explicit permission grants to access.
@@ -37,7 +38,8 @@ Before diving into mistakes, let's understand how permissions work:
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-{% hint style="info" %} **Account Abstraction / bundling note**
+{% hint style="info" %}
+**Account Abstraction / bundling note**
 
 Ephemeral permissions are kept in transient storage and are cleared at the end of the transaction. If you bundle
 multiple UserOps that touch the FHEVM executor in the same transaction, you may need to clear transient state between
@@ -100,7 +102,8 @@ handle:
 
 Without `allowThis`, the contract cannot perform any FHE operations on that handle in future transactions.
 
-{% hint style="danger" %} **The handle is stored, but unusable!**
+{% hint style="danger" %}
+**The handle is stored, but unusable!**
 
 The confusing part is that `_balance` does contain a valid handle bytes32 value. But when you try to use it in the next
 transaction, the ACL check fails because the contract was never granted persistent permission. {% endhint %}
@@ -204,7 +207,8 @@ function complexOperation(externalEuint32 input, bytes calldata proof) external 
 
 {% endtab %} {% endtabs %}
 
-{% hint style="info" %} **Best Practice: Permission Pattern**
+{% hint style="info" %}
+**Best Practice: Permission Pattern**
 
 After any FHE operation whose result you store, always call:
 

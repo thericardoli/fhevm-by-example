@@ -24,7 +24,8 @@ re-exported by `@fhevm/solidity`. The source of truth is `EncryptedTypes.sol` in
 | `eint128`  | `int128`             | Encrypted signed integer           |
 | `eint256`  | `int256`             | Encrypted signed integer           |
 
-{% hint style="info" %} **More widths exist**
+{% hint style="info" %}
+**More widths exist**
 
 `encrypted-types` also defines additional integer widths (e.g., `euint24`, `euint40`, … up to `euint256`, and the
 matching `eint*` set). If you need an uncommon bit-width, check `EncryptedTypes.sol`. {% endhint %}
@@ -66,7 +67,8 @@ contract Example {
 }
 ```
 
-{% hint style="warning" %} **SDK support note**
+{% hint style="warning" %}
+**SDK support note**
 
 The relayer SDK encrypted-input builder (`createEncryptedInput(...).add*()`) supports a common subset of types (`bool`,
 `uint{8,16,32,64,128,256}`, and `address`). Even though `encrypted-types` defines more widths, not every width is

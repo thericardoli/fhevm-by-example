@@ -9,7 +9,8 @@ In FHEVM, encrypted values (ciphertext handles) are stored on-chain, but their p
 visible. **User decryption** allows specific authorized users to decrypt values off-chain, keeping the data private from
 everyone else.
 
-{% hint style="info" %} **User decryption vs. Public decryption**
+{% hint style="info" %}
+**User decryption vs. Public decryption**
 
 - **User decryption**: Reveals value off-chain to ONE specific user (private)
 - **Public decryption**: Reveals value on-chain to EVERYONE (public, irreversible)
@@ -23,7 +24,8 @@ User decryption requires **two** permissions on a ciphertext handle:
 1. **`FHE.allowThis(handle)`** - Grants the contract persistent access to the handle
 2. **`FHE.allow(handle, user)`** - Grants a specific user the right to decrypt off-chain
 
-{% hint style="danger" %} **Both permissions are required**
+{% hint style="danger" %}
+**Both permissions are required**
 
 Missing either permission will cause decryption to fail. The most common mistake is forgetting `allowThis`, which causes
 the contract to lose access to the handle after the transaction ends. {% endhint %}
@@ -159,17 +161,20 @@ npx hardhat --network sepolia task:decrypt
 
 ## Common mistakes
 
-{% hint style="danger" %} **Mistake 1: Forgetting `allowThis`**
+{% hint style="danger" %}
+**Mistake 1: Forgetting `allowThis`**
 
 The `initializeUint32Wrong` function demonstrates this. After calling it, `task:decrypt` will fail because the contract
 lost permission on the handle. {% endhint %}
 
-{% hint style="warning" %} **Mistake 2: Confusing handle with value**
+{% hint style="warning" %}
+**Mistake 2: Confusing handle with value**
 
 The `encryptedUint32()` getter returns a `bytes32` handle, not the plaintext value. To see the actual value, you must
 decrypt off-chain using the user decryption API. {% endhint %}
 
-{% hint style="warning" %} **Mistake 3: Wrong expectation about privacy**
+{% hint style="warning" %}
+**Mistake 3: Wrong expectation about privacy**
 
 User decryption reveals the plaintext to that specific user. The user will know the value - it's not "hidden" from them.
 If you need to keep a value secret from everyone, don't decrypt it at all. {% endhint %}

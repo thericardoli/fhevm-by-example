@@ -34,7 +34,8 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat vars set ETHERSCAN_API_KEY
 ```
 
-{% hint style="warning" %} **Security:**
+{% hint style="warning" %}
+**Security:**
 
 - Never share your mnemonic
 - Never commit credentials to version control

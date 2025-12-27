@@ -1,6 +1,7 @@
 # Input Proof Mistakes
 
-{% hint style="info" %} **Why input proofs exist**
+{% hint style="info" %}
+**Why input proofs exist**
 
 Input proofs prevent a critical attack: without them, a malicious user could intercept someone else's encrypted input
 from the mempool and submit it as their own. The proof cryptographically binds the encrypted value to a specific
@@ -86,7 +87,8 @@ ciphertext handles and their intended context.
 When `FHE.fromExternal` is called, it checks that `msg.sender` matches the user address in the proof. If they don't
 match, the call reverts.
 
-{% hint style="danger" %} **Security Implication**
+{% hint style="danger" %}
+**Security Implication**
 
 This is not just a usability issue—it's a critical security feature. Without this check, an attacker could:
 
@@ -183,7 +185,8 @@ await contract.connect(alice).deposit(encrypted2.handles[0], encrypted2.inputPro
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %} **Best Practice**
+{% hint style="warning" %}
+**Best Practice**
 
 Always create a fresh encrypted input for each transaction, and add application-layer replay protection if your protocol
 requires it (e.g., nonce/commit checks or idempotent handlers). {% endhint %}

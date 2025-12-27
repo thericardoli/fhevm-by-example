@@ -2,7 +2,8 @@
 
 Quick reference for the most commonly used operations in `@fhevm/solidity`.
 
-{% hint style="info" %} **Source of truth**
+{% hint style="info" %}
+**Source of truth**
 
 The full overload matrix is large. For exact signatures, check `@fhevm/solidity/lib/FHE.sol` (this repo currently pins
 `@fhevm/solidity@0.9.1` in `package.json`). {% endhint %}
@@ -22,7 +23,8 @@ Supported patterns (examples shown for `euint32`):
 
 The same patterns exist for `sub` and `mul`.
 
-{% hint style="warning" %} **Mixed-width arithmetic**
+{% hint style="warning" %}
+**Mixed-width arithmetic**
 
 `FHE.sol` also provides mixed-width overloads that upcast to the larger width (e.g. `add(euint32, euint64)` returns
 `euint64`). Prefer using a single width in your state unless you intentionally want widening. {% endhint %}

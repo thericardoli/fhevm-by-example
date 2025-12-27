@@ -33,7 +33,8 @@ npm run compile
 npm run test
 ```
 
-{% hint style="success" %} **What you get:**
+{% hint style="success" %}
+**What you get:**
 
 A complete, working FHEVM project with:
 
@@ -95,7 +96,8 @@ npx hardhat vars set INFURA_API_KEY
 # Enter your Infura project ID when prompted
 ```
 
-{% hint style="warning" %} **Security Note**
+{% hint style="warning" %}
+**Security Note**
 
 Never commit your mnemonic or API keys to version control. The `hardhat vars` system stores these securely on your local
 machine. {% endhint %}

@@ -14,7 +14,8 @@ FHE backend).
 The key challenge is: how do you prove that the encrypted input was created by the legitimate sender and intended for
 this specific contract? That's where **input proofs** come in.
 
-{% hint style="info" %} **What is a ciphertext handle?**
+{% hint style="info" %}
+**What is a ciphertext handle?**
 
 `euint32` doesn't store the actual encrypted bytes. It stores a 32-byte **handle** that references encrypted data
 managed by the FHE co-processor. Think of it like a pointer or file descriptor. {% endhint %}
@@ -101,7 +102,8 @@ Let's break down the key parts:
 | 15   | `FHE.allowThis(...)`                | Grants the contract persistent permission on the handle                 |
 | 16   | `FHE.allow(..., msg.sender)`        | Grants the sender permission to decrypt the value                       |
 
-{% hint style="warning" %} **Why two permission calls?**
+{% hint style="warning" %}
+**Why two permission calls?**
 
 - `FHE.allowThis()` allows the contract to use this handle in future transactions
 - `FHE.allow(handle, msg.sender)` allows the sender to request decryption via `userDecrypt`
@@ -132,7 +134,8 @@ await tx.wait();
 
 {% endcode %}
 
-{% hint style="danger" %} **Critical: Sender must match!**
+{% hint style="danger" %}
+**Critical: Sender must match!**
 
 If you encrypt for Alice but send from Bob's wallet, `FHE.fromExternal` will revert because the proof encodes the
 intended sender address and `FHE.fromExternal` checks it against `msg.sender`.
@@ -171,7 +174,8 @@ npm run verify:sepolia -- <CONTRACT_ADDRESS>
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %} **Sepolia ETH required**
+{% hint style="warning" %}
+**Sepolia ETH required**
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
