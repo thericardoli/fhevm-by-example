@@ -3,8 +3,7 @@
 > Your first confidential token: a minimal ERC7984-style fungible token with encrypted balances, transfers, and operator
 > delegation.
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example erc7984-basic
@@ -22,10 +21,8 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %}
-**Concepts covered:** Confidential balances, encrypted transfers, input proofs, operator
-delegation
-{% endhint %}
+{% hint style="info" %} **Concepts covered:** Confidential balances, encrypted transfers, input proofs, operator
+delegation {% endhint %}
 
 ## Why ERC7984?
 
@@ -47,7 +44,7 @@ ciphertext in the FHEVM backend. Only authorized parties can decrypt it.
 
 ## Contracts
 
-{% code title="src/erc7984-basic/contracts/ExampleERC7984Token.sol" lineNumbers="true" %}
+{% code title="contracts/ExampleERC7984Token.sol" lineNumbers="true" %}
 
 ```solidity
 // SPDX-License-Identifier: BSD-3-Clause-Clear
@@ -110,12 +107,10 @@ euint64 amount = FHE.fromExternal(encryptedAmount, inputProof);
 return _mint(to, amount);
 ```
 
-{% hint style="warning" %}
-**Input Proof Binding**
+{% hint style="warning" %} **Input Proof Binding**
 
 The input proof is bound to `(contractAddress, userAddress)`. If Alice creates an encrypted input but Bob tries to send
-the transaction, `FHE.fromExternal()` will revert.
-{% endhint %}
+the transaction, `FHE.fromExternal()` will revert. {% endhint %}
 
 ### 2. Reading Balances
 
@@ -165,11 +160,11 @@ npm run chain
 npx hardhat --network localhost deploy --tags ERC7984Basic
 
 # Interact
-npx hardhat --network localhost erc7984:address
-npx hardhat --network localhost erc7984:mint --to 0x... --amount 1000
-npx hardhat --network localhost erc7984:balance --account 0x...
-npx hardhat --network localhost erc7984:transfer --to 0x... --amount 100
-npx hardhat --network localhost erc7984:set-operator --operator 0x... --until 1893456000
+npx hardhat --network localhost erc7984:address # Print deployed token address
+npx hardhat --network localhost erc7984:mint --to 0x... --amount 1000 # Mint confidential tokens
+npx hardhat --network localhost erc7984:balance --account 0x... # Decrypt an account's confidential balance
+npx hardhat --network localhost erc7984:transfer --to 0x... --amount 100 # Transfer confidential tokens
+npx hardhat --network localhost erc7984:set-operator --operator 0x... --until 1893456000 # Delegate transfers
 ```
 
 {% endtab %}
@@ -185,43 +180,29 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat --network sepolia deploy --tags ERC7984Basic
 
 # Interact
-npx hardhat --network sepolia erc7984:address
-npx hardhat --network sepolia erc7984:mint --to 0x... --amount 1000
-npx hardhat --network sepolia erc7984:balance --account 0x...
-npx hardhat --network sepolia erc7984:transfer --to 0x... --amount 100
-npx hardhat --network sepolia erc7984:set-operator --operator 0x... --until 1893456000
+npx hardhat --network sepolia erc7984:address # Print deployed token address
+npx hardhat --network sepolia erc7984:mint --to 0x... --amount 1000 # Mint confidential tokens
+npx hardhat --network sepolia erc7984:balance --account 0x... # Decrypt an account's confidential balance
+npx hardhat --network sepolia erc7984:transfer --to 0x... --amount 100 # Transfer confidential tokens
+npx hardhat --network sepolia erc7984:set-operator --operator 0x... --until 1893456000 # Delegate transfers
 ```
 
 {% endtab %} {% endtabs %}
 
-## Available Tasks
-
-| Task                   | Parameters              | Description                            |
-| ---------------------- | ----------------------- | -------------------------------------- |
-| `erc7984:address`      | `--token` (optional)    | Print the deployed token address       |
-| `erc7984:mint`         | `--to`, `--amount`      | Mint confidential tokens               |
-| `erc7984:balance`      | `--account` (optional)  | Query and decrypt confidential balance |
-| `erc7984:transfer`     | `--to`, `--amount`      | Transfer confidential tokens           |
-| `erc7984:set-operator` | `--operator`, `--until` | Set operator with expiration timestamp |
-
 ## Common Pitfalls
 
-{% hint style="danger" %}
-**Forgetting Input Proofs**
+{% hint style="danger" %} **Forgetting Input Proofs**
 
 All encrypted inputs must include a valid proof. Calling `FHE.fromExternal()` without a valid proof will revert.
 {% endhint %}
 
-{% hint style="warning" %}
-**Silent Transfer Failures**
+{% hint style="warning" %} **Silent Transfer Failures**
 
 Some ERC7984 implementations may transfer 0 on insufficient balance instead of reverting. This is a design choice to
 prevent balance leakage—a revert would reveal that the sender doesn't have enough funds. Always verify the behavior you
-rely on.
-{% endhint %}
+rely on. {% endhint %}
 
-{% hint style="warning" %}
-**Decryption Key Mismatch**
+{% hint style="warning" %} **Decryption Key Mismatch**
 
 User decryption only works if you hold the private key for the account. You cannot decrypt someone else's balance.
 {% endhint %}

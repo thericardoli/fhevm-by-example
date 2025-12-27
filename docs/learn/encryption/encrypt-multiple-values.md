@@ -2,8 +2,7 @@
 
 > Import multiple encrypted values with a single input proof — demonstrates batching and positional handle ordering.
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example encrypt-multiple-values
@@ -22,7 +21,7 @@ npm run test
 {% endhint %}
 
 This page explains how to encrypt multiple values off-chain and import them together with one shared proof. It's
-implemented in the generator example `src/encrypt-multiple-values/`.
+implemented in the `encrypt-multiple-values` example.
 
 ## Why batch encryption?
 
@@ -34,14 +33,12 @@ batch them:
 - **Atomicity**: All values are bound together to the same `(contract, sender)` pair
 - **Gas savings**: Single proof verification on-chain instead of multiple
 
-{% hint style="info" %}
-**How batching works**
+{% hint style="info" %} **How batching works**
 
 Call `add*()` multiple times on the same `EncryptedInput` object. When you call `encrypt()`, you get:
 
 - `handles[]`: An array of ciphertext handles, one per `add*()` call
-- `inputProof`: A single proof that covers ALL handles
-{% endhint %}
+- `inputProof`: A single proof that covers ALL handles {% endhint %}
 
 ## The batching flow
 
@@ -86,8 +83,7 @@ Call `add*()` multiple times on the same `EncryptedInput` object. When you call 
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-{% hint style="danger" %}
-**Critical: Order is positional!**
+{% hint style="danger" %} **Critical: Order is positional!**
 
 The order of `add*()` calls defines the handle order. If you call `addBool`, then `add32`, then `addAddress`, the
 contract must receive them in that exact order. Swapping arguments will cause type mismatches and incorrect decryption.
@@ -251,9 +247,9 @@ npm run chain
 npx hardhat --network localhost deploy --tags EncryptMultipleValues
 
 # Interact
-npx hardhat --network localhost task:address
-npx hardhat --network localhost task:initialize --a true --b 123456 --c 0x0000000000000000000000000000000000000001
-npx hardhat --network localhost task:decrypt
+npx hardhat --network localhost task:address # Print deployed EncryptMultipleValues address
+npx hardhat --network localhost task:initialize --a true --b 123456 --c 0x0000000000000000000000000000000000000001 # Encrypt and store 3 values
+npx hardhat --network localhost task:decrypt # User-decrypt the stored values
 ```
 
 {% endtab %}
@@ -269,26 +265,17 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat --network sepolia deploy --tags EncryptMultipleValues
 
 # Interact
-npx hardhat --network sepolia task:address
-npx hardhat --network sepolia task:initialize --a true --b 123456 --c 0x0000000000000000000000000000000000000001
-npx hardhat --network sepolia task:decrypt
+npx hardhat --network sepolia task:address # Print deployed EncryptMultipleValues address
+npx hardhat --network sepolia task:initialize --a true --b 123456 --c 0x0000000000000000000000000000000000000001 # Encrypt and store 3 values
+npx hardhat --network sepolia task:decrypt # User-decrypt the stored values
 ```
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %}
-**Sepolia ETH required**
+{% hint style="warning" %} **Sepolia ETH required**
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
-
-## Available Tasks
-
-| Task              | Parameters                              | Description                             |
-| ----------------- | --------------------------------------- | --------------------------------------- |
-| `task:address`    | —                                       | Print deployed contract address         |
-| `task:initialize` | `--a <bool> --b <uint32> --c <address>` | Encrypt three values and store on-chain |
-| `task:decrypt`    | —                                       | User-decrypt and display all values     |
 
 ## Common mistakes
 
@@ -309,12 +296,10 @@ function init(
 )
 ```
 
-{% hint style="danger" %}
-**This compiles and runs, but decrypts garbage!**
+{% hint style="danger" %} **This compiles and runs, but decrypts garbage!**
 
 The contract will accept the wrong-typed handles and store them. When you decrypt, you'll get nonsensical values because
-the handle metadata doesn't match the expected type.
-{% endhint %}
+the handle metadata doesn't match the expected type. {% endhint %}
 
 ### Forgetting permissions for one handle
 
@@ -352,7 +337,7 @@ await contract.initialize(enc.handles[0], enc.handles[1], enc.handles[2], enc.in
 
 ## Source files
 
-- Generator: `src/encrypt-multiple-values/`
-- Contract: `src/encrypt-multiple-values/contracts/EncryptMultipleValues.sol`
-- Tests: `src/encrypt-multiple-values/test/EncryptMultipleValues.ts`
-- Tasks: `src/encrypt-multiple-values/tasks/EncryptMultipleValues.ts`
+- Contract: `contracts/EncryptMultipleValues.sol`
+- Tests: `test/EncryptMultipleValues.ts`
+- Tasks: `tasks/EncryptMultipleValues.ts`
+- Deploy: `deploy/deploy.ts`

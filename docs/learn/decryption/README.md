@@ -20,12 +20,10 @@ FHEVM provides two fundamentally different decryption patterns for different use
 User decryption reveals the plaintext **off-chain** to a specific authorized user. On-chain, you only expose ciphertext
 handles - the actual value is never stored in cleartext on the blockchain.
 
-{% hint style="info" %}
-**When to use user decryption**
+{% hint style="info" %} **When to use user decryption**
 
 Use this when you want specific users to see their own private data (like account balances or votes), but you don't want
-that data to be public.
-{% endhint %}
+that data to be public. {% endhint %}
 
 ### Permission requirements
 
@@ -37,8 +35,7 @@ FHE.allowThis(newHandle);        // Contract keeps access to the handle
 FHE.allow(newHandle, msg.sender); // User can decrypt off-chain
 ```
 
-{% hint style="danger" %}
-**Common mistake: Forgetting `allowThis`**
+{% hint style="danger" %} **Common mistake: Forgetting `allowThis`**
 
 Without `allowThis`, the contract loses permission on the handle after the transaction ends. Future operations
 (including user decryption) will fail.
@@ -61,12 +58,10 @@ FHE.allow(_balance, msg.sender);
 Public decryption reveals the plaintext **on-chain** for everyone to see. It uses a relayer to generate a decryption
 proof, which is then verified on-chain via `FHE.checkSignatures`.
 
-{% hint style="warning" %}
-**Public decryption is irreversible**
+{% hint style="warning" %} **Public decryption is irreversible**
 
 Once you reveal a value publicly, it becomes public forever. There's no way to "re-encrypt" or hide it again. Use this
-only when the result should be public (e.g., auction winners, game outcomes).
-{% endhint %}
+only when the result should be public (e.g., auction winners, game outcomes). {% endhint %}
 
 ### The verification flow
 
@@ -75,8 +70,7 @@ only when the result should be public (e.g., auction winners, game outcomes).
 3. Relayer returns `abiEncodedClearValues` + `decryptionProof`
 4. Verify on-chain: `FHE.checkSignatures(handles, abiEncodedClearValues, decryptionProof)`
 
-{% hint style="danger" %}
-**Never trust unverified plaintext**
+{% hint style="danger" %} **Never trust unverified plaintext**
 
 Always call `FHE.checkSignatures` before using decrypted values. Without verification, an attacker could provide forged
 plaintext values.

@@ -51,9 +51,6 @@
 
 ## Guides
 
-- [Deployment](deployment/README.md)
-  - [Deploy to Localhost](deployment/localhost.md)
-  - [Deploy to Sepolia](deployment/sepolia.md)
 - [Reference](reference/README.md)
   - [FHE Operations](reference/fhe-operations.md)
   - [Encrypted Types](reference/encrypted-types.md)

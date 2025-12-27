@@ -8,7 +8,7 @@ through the topics.
 By the end of this section, you will:
 
 1. Know the minimum prerequisites to follow and run the examples
-2. Understand how the docs are organized (concepts, examples, deployment, reference)
+2. Understand how the docs are organized (concepts, examples, reference)
 3. Have a clear learning path through the rest of the docs
 
 ## Sections
@@ -24,13 +24,12 @@ Once your environment is ready, jump straight into the concept pages and example
 
 ## How These Docs Are Organized
 
-{% hint style="info" %}
-**Already familiar with Hardhat?** FHEVM development will feel familiar. The “new” parts mostly come from:
+{% hint style="info" %} **Already familiar with Hardhat?** FHEVM development will feel familiar. The “new” parts mostly
+come from:
 
 - Encrypted types and operations (`@fhevm/solidity`, `FHE.*`)
 - Encrypted inputs + proof verification (`FHE.fromExternal` and input proofs)
-- Permission management for ciphertext handles (`FHE.allowThis`, `FHE.allow`)
-{% endhint %}
+- Permission management for ciphertext handles (`FHE.allowThis`, `FHE.allow`) {% endhint %}
 
 ## Recommended Learning Path
 
@@ -44,8 +43,6 @@ Learn by Example (start here)
   - Decryption (user vs public)
   ↓
 Anti-Patterns (common mistakes to avoid)
-  ↓
-Deployment (localhost → Sepolia)
   ↓
 OpenZeppelin Confidential Contracts / Advanced Applications
   ↓

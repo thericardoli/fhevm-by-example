@@ -49,6 +49,16 @@ For deploying to Sepolia or mainnet, you'll need:
 - A wallet with testnet ETH (Sepolia)
 - Your wallet's mnemonic phrase (keep it secure!)
 
+## Sepolia Testnet ETH
+
+If you want to run the examples on **Sepolia** (instead of Localhost), you'll need some Sepolia ETH.
+
+Common faucets:
+
+- https://sepoliafaucet.com/
+- https://www.alchemy.com/faucets/ethereum-sepolia
+- https://www.infura.io/faucet/sepolia
+
 ## API Keys (for Testnet Deployment)
 
 To deploy to Sepolia testnet, you'll need:

@@ -12,12 +12,10 @@ encrypted data managed by the FHE backend). Two critical implications follow:
 2. **Every FHE operation creates a new handle.** That new handle starts with only ephemeral permission and must be
    re-granted if you want to store or reuse it.
 
-{% hint style="info" %}
-**Ciphertext handles as capabilities**
+{% hint style="info" %} **Ciphertext handles as capabilities**
 
 Think of a ciphertext handle as a _capability token_. When you store it or pass it to another contract, you must also
-decide who can use it by controlling permissions.
-{% endhint %}
+decide who can use it by controlling permissions. {% endhint %}
 
 ## Core permission functions
 
@@ -46,12 +44,10 @@ function deposit(externalEuint32 amount, bytes calldata proof) external {
 }
 ```
 
-{% hint style="warning" %}
-**New handles need new permissions**
+{% hint style="warning" %} **New handles need new permissions**
 
 Every FHE operation (like `FHE.add`) produces a **new handle**. You must call `allowThis` and `allow` on the new handle,
-not the old one.
-{% endhint %}
+not the old one. {% endhint %}
 
 ### Transient permissions
 
@@ -74,12 +70,10 @@ function computeViaOperator(address operator) external {
 }
 ```
 
-{% hint style="danger" %}
-**Transient permissions expire after the transaction**
+{% hint style="danger" %} **Transient permissions expire after the transaction**
 
 If you grant `allowTransient` in transaction 1 and try to use it in transaction 2, it will fail. Transient permissions
-are designed for same-tx call chains only.
-{% endhint %}
+are designed for same-tx call chains only. {% endhint %}
 
 ## Common patterns
 
@@ -135,8 +129,7 @@ For complex computations delegated to helper contracts:
 
 ## Common mistakes
 
-{% hint style="danger" %}
-**Mistake 1: Forgetting `FHE.allowThis`**
+{% hint style="danger" %} **Mistake 1: Forgetting `FHE.allowThis`**
 
 ```solidity
 // ❌ Wrong: handle stored but contract can't use it later
@@ -149,8 +142,7 @@ FHE.allowThis(_balance);
 
 {% endhint %}
 
-{% hint style="danger" %}
-**Mistake 2: Granting permission to wrong address**
+{% hint style="danger" %} **Mistake 2: Granting permission to wrong address**
 
 ```solidity
 // ❌ Wrong: sender can decrypt, but receiver cannot
@@ -162,8 +154,7 @@ FHE.allow(_balances[to], to);
 
 {% endhint %}
 
-{% hint style="danger" %}
-**Mistake 3: Expecting transient permissions to persist**
+{% hint style="danger" %} **Mistake 3: Expecting transient permissions to persist**
 
 ```solidity
 // Transaction 1

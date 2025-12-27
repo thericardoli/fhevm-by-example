@@ -3,8 +3,7 @@
 > A practical example demonstrating the "vault + operator" pattern for cross-contract FHE computations with proper
 > permission management.
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example access-control
@@ -152,13 +151,11 @@ function addOne(euint32 secretHandle) external returns (euint32 out) {
 
 {% endcode %}
 
-{% hint style="warning" %}
-**Critical: Operator must authorize the output**
+{% hint style="warning" %} **Critical: Operator must authorize the output**
 
 The `BadCapabilityOperator` contract demonstrates what happens when the operator forgets to call
 `FHE.allowTransient(out, msg.sender)`. The vault's check `FHE.isAllowed(out, address(this))` fails, and the transaction
-reverts with `OutputNotAllowedToVault`.
-{% endhint %}
+reverts with `OutputNotAllowedToVault`. {% endhint %}
 
 ## Deploy & Interact
 
@@ -172,12 +169,12 @@ npm run chain
 npx hardhat --network localhost deploy --tags AccessControl
 
 # Interact
-npx hardhat --network localhost access-control:address
-npx hardhat --network localhost access-control:register-operator --allowed true
-npx hardhat --network localhost access-control:set-secret --value 42
-npx hardhat --network localhost access-control:get-secret
-npx hardhat --network localhost access-control:compute-plus-one
-npx hardhat --network localhost access-control:get-last-result
+npx hardhat --network localhost access-control:address # Print vault + operator addresses
+npx hardhat --network localhost access-control:register-operator --allowed true # Whitelist (or de-whitelist) operator
+npx hardhat --network localhost access-control:set-secret --value 42 # Encrypt and store caller secret in vault
+npx hardhat --network localhost access-control:get-secret # Decrypt caller secret
+npx hardhat --network localhost access-control:compute-plus-one # Compute secret+1 via operator call chain
+npx hardhat --network localhost access-control:get-last-result # Decrypt last computed result
 ```
 
 {% endtab %}
@@ -193,70 +190,49 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat --network sepolia deploy --tags AccessControl
 
 # Interact
-npx hardhat --network sepolia access-control:address
-npx hardhat --network sepolia access-control:register-operator --allowed true
-npx hardhat --network sepolia access-control:set-secret --value 42
-npx hardhat --network sepolia access-control:get-secret
-npx hardhat --network sepolia access-control:compute-plus-one
-npx hardhat --network sepolia access-control:get-last-result
+npx hardhat --network sepolia access-control:address # Print vault + operator addresses
+npx hardhat --network sepolia access-control:register-operator --allowed true # Whitelist (or de-whitelist) operator
+npx hardhat --network sepolia access-control:set-secret --value 42 # Encrypt and store caller secret in vault
+npx hardhat --network sepolia access-control:get-secret # Decrypt caller secret
+npx hardhat --network sepolia access-control:compute-plus-one # Compute secret+1 via operator call chain
+npx hardhat --network sepolia access-control:get-last-result # Decrypt last computed result
 ```
 
 {% endtab %} {% endtabs %}
 
-## Available tasks
-
-| Task                               | Parameters                | Description                                      |
-| ---------------------------------- | ------------------------- | ------------------------------------------------ |
-| `access-control:address`           | —                         | Print deployed vault + operator addresses        |
-| `access-control:register-operator` | `--allowed <true\|false>` | Whitelist or de-whitelist the operator           |
-| `access-control:set-secret`        | `--value <uint32>`        | Encrypt and store your secret                    |
-| `access-control:get-secret`        | —                         | Read + user-decrypt your secret                  |
-| `access-control:compute-plus-one`  | —                         | Compute `secret + 1` via the operator call chain |
-| `access-control:get-last-result`   | —                         | Read + user-decrypt your last result             |
-
 ## Common pitfalls
 
-{% hint style="danger" %}
-**Pitfall 1: Missing `allowTransient` on input** If the vault forgets to call
+{% hint style="danger" %} **Pitfall 1: Missing `allowTransient` on input** If the vault forgets to call
 `FHE.allowTransient(secret, operator)` before calling the operator, the operator's `FHE.isAllowed` check fails and
 reverts with `NotAllowed`.
 
-The contract includes `computeMySecretViaOperatorWithoutTransient` to demonstrate this failure.
-{% endhint %}
+The contract includes `computeMySecretViaOperatorWithoutTransient` to demonstrate this failure. {% endhint %}
 
-{% hint style="danger" %}
-**Pitfall 2: Granting transient permission to wrong address**
+{% hint style="danger" %} **Pitfall 2: Granting transient permission to wrong address**
 
 If the vault calls `FHE.allowTransient(secret, wrongAddress)` instead of the actual operator, the operator cannot use
 the handle.
 
-The contract includes `computeMySecretViaOperatorWrongTransient` to demonstrate this.
-{% endhint %}
+The contract includes `computeMySecretViaOperatorWrongTransient` to demonstrate this. {% endhint %}
 
-{% hint style="danger" %}
-**Pitfall 3: Operator forgets to authorize output**
+{% hint style="danger" %} **Pitfall 3: Operator forgets to authorize output**
 
 If the operator forgets `FHE.allowTransient(out, msg.sender)`, the vault's permission check fails with
 `OutputNotAllowedToVault`.
 
-See `BadCapabilityOperator` for this anti-pattern.
-{% endhint %}
+See `BadCapabilityOperator` for this anti-pattern. {% endhint %}
 
-{% hint style="danger" %}
-**Pitfall 4: Missing `allowThis` on stored output**
+{% hint style="danger" %} **Pitfall 4: Missing `allowThis` on stored output**
 
 The contract includes `badMissingAllowThisOnOutput` to demonstrate: the transaction succeeds, but user decryption fails
-later because the contract lost permission on the handle.
-{% endhint %}
+later because the contract lost permission on the handle. {% endhint %}
 
-{% hint style="danger" %}
-**Pitfall 5: Expecting transient permissions to persist**
+{% hint style="danger" %} **Pitfall 5: Expecting transient permissions to persist**
 
 Transient permissions only last for the current transaction. If you grant `allowTransient` in tx1 and try to use it in
 tx2, it will fail.
 
-The test `"allowTransient does not persist across transactions"` verifies this behavior.
-{% endhint %}
+The test `"allowTransient does not persist across transactions"` verifies this behavior. {% endhint %}
 
 ## Files
 

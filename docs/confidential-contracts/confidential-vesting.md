@@ -3,8 +3,7 @@
 > A linear vesting wallet for ERC7984-style confidential tokens, keeping allocation and release amounts encrypted
 > on-chain.
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example confidential-vesting
@@ -22,10 +21,8 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %}
-**Concepts covered:** encrypted arithmetic with clear constants, safe encrypted math using
-`FHE.select`, ACL permissions (who can decrypt which ciphertexts), ERC7984 confidential token integration.
-{% endhint %}
+{% hint style="info" %} **Concepts covered:** encrypted arithmetic with clear constants, safe encrypted math using
+`FHE.select`, ACL permissions (who can decrypt which ciphertexts), ERC7984 confidential token integration. {% endhint %}
 
 ## Why this example exists
 
@@ -55,12 +52,10 @@ schedule (start time, duration) remains public, but the actual token amounts are
 6. Beneficiary can decrypt their allocation and released amounts
 ```
 
-{% hint style="warning" %}
-**Funding and allocation are separate.**
+{% hint style="warning" %} **Funding and allocation are separate.**
 
 The vesting wallet can only release tokens it actually holds. Setting an allocation of 1000 tokens means nothing if the
-wallet only holds 100 tokens.
-{% endhint %}
+wallet only holds 100 tokens. {% endhint %}
 
 ## Key contract mechanics
 
@@ -122,13 +117,11 @@ function release() external returns (euint64 releasedAmount) {
 
 {% endcode %}
 
-{% hint style="danger" %}
-**Why use `FHE.select` for subtraction?**
+{% hint style="danger" %} **Why use `FHE.select` for subtraction?**
 
 In FHE, you cannot branch on encrypted values. If `_released > vested` due to rounding, `FHE.sub(vested, _released)`
 would underflow. The pattern `FHE.select(ok, FHE.sub(a, b), 0)` ensures safe subtraction by returning 0 when the
-condition fails.
-{% endhint %}
+condition fails. {% endhint %}
 
 ### Permission management
 
@@ -221,12 +214,10 @@ Understanding ACL permissions is crucial:
 | Beneficiary's token balance    | Beneficiary     | ERC7984 grants balance access to the owner              |
 | Vesting wallet's token balance | **Nobody**      | Contract addresses have no private key                  |
 
-{% hint style="info" %}
-**Contract-owned ciphertexts cannot be user-decrypted.**
+{% hint style="info" %} **Contract-owned ciphertexts cannot be user-decrypted.**
 
 A contract address has no private key, so there's no way to perform user decryption on balances held by the vesting
-wallet. If you need to reveal this information, implement explicit public decryption logic.
-{% endhint %}
+wallet. If you need to reveal this information, implement explicit public decryption logic. {% endhint %}
 
 ## Deploy & Interact
 
@@ -240,14 +231,14 @@ npm run chain
 npx hardhat --network localhost deploy --tags ConfidentialVesting
 
 # Interact
-npx hardhat --network localhost vesting:address
-npx hardhat --network localhost vesting:initialize --amount 1000
-npx hardhat --network localhost vesting:status
-npx hardhat --network localhost vesting:release
-npx hardhat --network localhost vesting:allocation
-npx hardhat --network localhost vesting:released
-npx hardhat --network localhost vesting:beneficiary-balance
-npx hardhat --network localhost vesting:wallet-balance
+npx hardhat --network localhost vesting:address # Print vesting + token addresses and schedule
+npx hardhat --network localhost vesting:initialize --amount 1000 # Fund wallet + set encrypted allocation (owner)
+npx hardhat --network localhost vesting:status # Show vesting timeline/progress
+npx hardhat --network localhost vesting:release # Release currently vested tokens
+npx hardhat --network localhost vesting:allocation # Decrypt total allocation (beneficiary)
+npx hardhat --network localhost vesting:released # Decrypt released amount (beneficiary)
+npx hardhat --network localhost vesting:beneficiary-balance # Decrypt beneficiary ERC7984 balance
+npx hardhat --network localhost vesting:wallet-balance # Print wallet balance handle (typically not user-decryptable)
 ```
 
 {% endtab %}
@@ -263,41 +254,26 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat --network sepolia deploy --tags ConfidentialVesting
 
 # Interact
-npx hardhat --network sepolia vesting:address
-npx hardhat --network sepolia vesting:initialize --amount 1000
-npx hardhat --network sepolia vesting:status
-npx hardhat --network sepolia vesting:release
-npx hardhat --network sepolia vesting:allocation
-npx hardhat --network sepolia vesting:released
-npx hardhat --network sepolia vesting:beneficiary-balance
-npx hardhat --network sepolia vesting:wallet-balance
+npx hardhat --network sepolia vesting:address # Print vesting + token addresses and schedule
+npx hardhat --network sepolia vesting:initialize --amount 1000 # Fund wallet + set encrypted allocation (owner)
+npx hardhat --network sepolia vesting:status # Show vesting timeline/progress
+npx hardhat --network sepolia vesting:release # Release currently vested tokens
+npx hardhat --network sepolia vesting:allocation # Decrypt total allocation (beneficiary)
+npx hardhat --network sepolia vesting:released # Decrypt released amount (beneficiary)
+npx hardhat --network sepolia vesting:beneficiary-balance # Decrypt beneficiary ERC7984 balance
+npx hardhat --network sepolia vesting:wallet-balance # Print wallet balance handle (typically not user-decryptable)
 ```
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %}
-**Sepolia ETH required**
+{% hint style="warning" %} **Sepolia ETH required**
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
 
-## Available tasks
-
-| Task                          | Parameters          | Description                                         |
-| ----------------------------- | ------------------- | --------------------------------------------------- |
-| `vesting:address`             | —                   | Print vesting wallet, token addresses, and schedule |
-| `vesting:initialize`          | `--amount <uint64>` | Fund wallet and initialize encrypted allocation     |
-| `vesting:release`             | —                   | Release vested tokens to beneficiary                |
-| `vesting:allocation`          | —                   | Decrypt total allocation (beneficiary only)         |
-| `vesting:released`            | —                   | Decrypt released amount (beneficiary only)          |
-| `vesting:beneficiary-balance` | —                   | Decrypt beneficiary's token balance                 |
-| `vesting:wallet-balance`      | —                   | Print wallet balance handle (not decryptable)       |
-| `vesting:status`              | —                   | Print vesting progress (time/percent)               |
-
 ## Anti-patterns & pitfalls
 
-{% hint style="danger" %}
-**Allocating without funding**
+{% hint style="danger" %} **Allocating without funding**
 
 ```solidity
 // ❌ Wrong: Set allocation but wallet has no tokens
@@ -311,8 +287,7 @@ vesting.initializeAllocation(encryptedAmount, proof); // Set allocation
 
 {% endhint %}
 
-{% hint style="danger" %}
-**Trying to decrypt contract balances**
+{% hint style="danger" %} **Trying to decrypt contract balances**
 
 ```typescript
 // ❌ Wrong: Contract addresses have no private key
@@ -326,8 +301,7 @@ console.log(`Wallet balance handle: ${walletBalance}`);
 
 {% endhint %}
 
-{% hint style="danger" %}
-**Forgetting ACL for transfer amounts**
+{% hint style="danger" %} **Forgetting ACL for transfer amounts**
 
 ```solidity
 // ❌ Wrong: Token contract can't read the transfer amount

@@ -12,18 +12,16 @@ FHEVM (Fully Homomorphic Encryption Virtual Machine) is a protocol by [Zama](htt
 - Perform computations on encrypted data without decrypting it
 - Control who can decrypt results through a permission system
 
-{% hint style="info" %}
-**New to FHE?** Fully Homomorphic Encryption allows computations on encrypted data. The result,
+{% hint style="info" %} **New to FHE?** Fully Homomorphic Encryption allows computations on encrypted data. The result,
 when decrypted, matches the result of performing the same operations on the plaintext. This enables privacy-preserving
-computation where even the compute node never sees the actual data.
-{% endhint %}
+computation where even the compute node never sees the actual data. {% endhint %}
 
 ## Quick Start
 
 Get up and running in 5 minutes:
 
 ```bash
-# Clone the examples generator
+# If you already have this repo checked out locally, you can skip cloning.
 git clone https://github.com/zama-ai/fhevm-examples.git
 cd fhevm-examples
 
@@ -37,7 +35,7 @@ npm run create-example fhe-counter ./my-first-fhevm
 cd my-first-fhevm
 npm install
 npm run compile
-npm test
+npm run test
 ```
 
 See [Prerequisites](getting-started/prerequisites.md) if you need to verify your environment first.
@@ -75,10 +73,6 @@ Confidential tokens and DeFi primitives:
 ### [Advanced Applications](advanced/README.md)
 
 Real-world use cases: Blind Auction, Dutch Auction, Confidential Voting.
-
-### [Deployment](deployment/README.md)
-
-Deploy to localhost and Sepolia testnet.
 
 ### [Reference](reference/README.md)
 

@@ -2,8 +2,7 @@
 
 > Import a single encrypted `uint32` on-chain via `FHE.fromExternal` + input proof — the minimal encryption example.
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example encrypt-single-value
@@ -22,7 +21,7 @@ npm run test
 {% endhint %}
 
 This page explains how to encrypt a value off-chain and safely import it into a smart contract. It's implemented in the
-generator example `src/encrypt-single-value/`.
+`encrypt-single-value` example.
 
 ## Why this matters
 
@@ -33,8 +32,7 @@ FHE backend).
 The key challenge is: how do you prove that the encrypted input was created by the legitimate sender and intended for
 this specific contract? That's where **input proofs** come in.
 
-{% hint style="info" %}
-**What is a ciphertext handle?**
+{% hint style="info" %} **What is a ciphertext handle?**
 
 `euint32` doesn't store the actual encrypted bytes. It stores a 32-byte **handle** that references encrypted data
 managed by the FHE co-processor. Think of it like a pointer or file descriptor. {% endhint %}
@@ -121,8 +119,7 @@ Let's break down the key parts:
 | 15   | `FHE.allowThis(...)`                | Grants the contract persistent permission on the handle                 |
 | 16   | `FHE.allow(..., msg.sender)`        | Grants the sender permission to decrypt the value                       |
 
-{% hint style="warning" %}
-**Why two permission calls?**
+{% hint style="warning" %} **Why two permission calls?**
 
 - `FHE.allowThis()` allows the contract to use this handle in future transactions
 - `FHE.allow(handle, msg.sender)` allows the sender to request decryption via `userDecrypt`
@@ -153,8 +150,7 @@ await tx.wait();
 
 {% endcode %}
 
-{% hint style="danger" %}
-**Critical: Sender must match!**
+{% hint style="danger" %} **Critical: Sender must match!**
 
 If you encrypt for Alice but send from Bob's wallet, `FHE.fromExternal` will revert because the proof encodes the
 intended sender address and `FHE.fromExternal` checks it against `msg.sender`.
@@ -174,9 +170,9 @@ npm run chain
 npx hardhat --network localhost deploy --tags EncryptSingleValue
 
 # Interact
-npx hardhat --network localhost task:address
-npx hardhat --network localhost task:initialize --value 42
-npx hardhat --network localhost task:decrypt
+npx hardhat --network localhost task:address # Print deployed EncryptSingleValue address
+npx hardhat --network localhost task:initialize --value 42 # Encrypt a uint32 and store on-chain
+npx hardhat --network localhost task:decrypt # User-decrypt the stored value
 ```
 
 {% endtab %}
@@ -192,26 +188,17 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat --network sepolia deploy --tags EncryptSingleValue
 
 # Interact
-npx hardhat --network sepolia task:address
-npx hardhat --network sepolia task:initialize --value 42
-npx hardhat --network sepolia task:decrypt
+npx hardhat --network sepolia task:address # Print deployed EncryptSingleValue address
+npx hardhat --network sepolia task:initialize --value 42 # Encrypt a uint32 and store on-chain
+npx hardhat --network sepolia task:decrypt # User-decrypt the stored value
 ```
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %}
-**Sepolia ETH required**
+{% hint style="warning" %} **Sepolia ETH required**
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
-
-## Available Tasks
-
-| Task              | Parameters         | Description                               |
-| ----------------- | ------------------ | ----------------------------------------- |
-| `task:address`    | —                  | Print deployed contract address           |
-| `task:initialize` | `--value <uint32>` | Encrypt a uint32 and store it on-chain    |
-| `task:decrypt`    | —                  | User-decrypt and display the stored value |
 
 ## Common mistakes
 
@@ -256,7 +243,7 @@ function initialize(externalEuint32 input, bytes calldata proof) external {
 
 ## Source files
 
-- Generator: `src/encrypt-single-value/`
-- Contract: `src/encrypt-single-value/contracts/EncryptSingleValue.sol`
-- Tests: `src/encrypt-single-value/test/EncryptSingleValue.ts`
-- Tasks: `src/encrypt-single-value/tasks/EncryptSingleValue.ts`
+- Contract: `contracts/EncryptSingleValue.sol`
+- Tests: `test/EncryptSingleValue.ts`
+- Tasks: `tasks/EncryptSingleValue.ts`
+- Deploy: `deploy/deploy.ts`

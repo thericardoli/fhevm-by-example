@@ -1,12 +1,9 @@
 # FHE Add
 
-{% hint style="info" %}
-**One concept, one example**: This example focuses on a single key insight — every FHE operation
-produces a **new ciphertext handle**, not an in-place update.
-{% endhint %}
+{% hint style="info" %} **One concept, one example**: This example focuses on a single key insight — every FHE operation
+produces a **new ciphertext handle**, not an in-place update. {% endhint %}
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example fhe-add
@@ -136,12 +133,10 @@ function setA(externalEuint8 inputA, bytes calldata inputProof) external {
   it
 - `FHE.allowThis(_a)` grants the contract **persistent** permission on `_a`, so `computeAPlusB()` can use it later
 
-{% hint style="warning" %}
-**Why is `allowThis` required in setters?**
+{% hint style="warning" %} **Why is `allowThis` required in setters?**
 
 Without `allowThis`, the contract only has **transient** permission on `_a`. After `setA` returns, the contract loses
-access. Any future function trying to use `_a` (like `computeAPlusB`) will fail.
-{% endhint %}
+access. Any future function trying to use `_a` (like `computeAPlusB`) will fail. {% endhint %}
 
 ### 2. Computing the sum
 
@@ -164,15 +159,13 @@ function computeAPlusB() external {
 3. **`FHE.allow(_a_plus_b, msg.sender)`**: Grants the caller permission to decrypt the result off-chain via user
    decryption.
 
-{% hint style="info" %}
-**Who performs the FHE operation?**
+{% hint style="info" %} **Who performs the FHE operation?**
 
 The **contract** executes `FHE.add`, not the caller. This means:
 
 - The contract needs `allowThis` permission on inputs (`_a`, `_b`)
 - The caller does NOT need any permission on inputs
-- The caller only needs permission on the result (if they want to decrypt it)
-{% endhint %}
+- The caller only needs permission on the result (if they want to decrypt it) {% endhint %}
 
 ### 3. Returning the result
 
@@ -200,11 +193,11 @@ npm run chain
 npx hardhat --network localhost deploy --tags FHEAdd
 
 # Interact
-npx hardhat --network localhost task:address
-npx hardhat --network localhost task:set-a --value 80
-npx hardhat --network localhost task:set-b --value 123
-npx hardhat --network localhost task:compute
-npx hardhat --network localhost task:decrypt
+npx hardhat --network localhost task:address # Print deployed FHEAdd address
+npx hardhat --network localhost task:set-a --value 80 # Encrypt value and set operand A
+npx hardhat --network localhost task:set-b --value 123 # Encrypt value and set operand B
+npx hardhat --network localhost task:compute # Compute A+B (homomorphically)
+npx hardhat --network localhost task:decrypt # User-decrypt the result
 ```
 
 {% endtab %}
@@ -220,24 +213,19 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat --network sepolia deploy --tags FHEAdd
 
 # Interact
-npx hardhat --network sepolia task:address
-npx hardhat --network sepolia task:set-a --value 80
-npx hardhat --network sepolia task:set-b --value 123
-npx hardhat --network sepolia task:compute
-npx hardhat --network sepolia task:decrypt
+npx hardhat --network sepolia task:address # Print deployed FHEAdd address
+npx hardhat --network sepolia task:set-a --value 80 # Encrypt value and set operand A
+npx hardhat --network sepolia task:set-b --value 123 # Encrypt value and set operand B
+npx hardhat --network sepolia task:compute # Compute A+B (homomorphically)
+npx hardhat --network sepolia task:decrypt # User-decrypt the result
 ```
 
-{% hint style="warning" %}
-**Sepolia ETH required**: Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from
-[Sepolia Faucet](https://sepoliafaucet.com/).
-{% endhint %}
-{% endtab %}
-{% endtabs %}
+{% hint style="warning" %} **Sepolia ETH required**: Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from
+[Sepolia Faucet](https://sepoliafaucet.com/). {% endhint %} {% endtab %} {% endtabs %}
 
 ## Common mistakes
 
-{% hint style="danger" %}
-**Missing `allowThis` in setters**
+{% hint style="danger" %} **Missing `allowThis` in setters**
 
 ```solidity
 // ❌ WRONG: Contract loses permission after function exits
@@ -252,11 +240,9 @@ function computeAPlusB() external {
 }
 ```
 
-**Fix**: Always call `FHE.allowThis()` when storing a handle for later use.
-{% endhint %}
+**Fix**: Always call `FHE.allowThis()` when storing a handle for later use. {% endhint %}
 
-{% hint style="danger" %}
-**Missing `allow(msg.sender)` on result**
+{% hint style="danger" %} **Missing `allow(msg.sender)` on result**
 
 ```solidity
 // ❌ WRONG: Caller cannot decrypt the result
@@ -270,8 +256,7 @@ function computeAPlusB() external {
 The result is stored correctly, but the caller cannot perform user decryption because they were never granted
 permission.
 
-**Fix**: Call `FHE.allow(handle, msg.sender)` if the caller needs to decrypt.
-{% endhint %}
+**Fix**: Call `FHE.allow(handle, msg.sender)` if the caller needs to decrypt. {% endhint %}
 
 ## Permission flow diagram
 
@@ -309,11 +294,11 @@ permission.
 - **Deep dive**: [Ciphertext Handles](../handles/README.md) — Understanding what `euint*` types actually store
 - **Reference**: [FHE Operations](../../reference/fhe-operations.md) — Complete list of FHE operations
 
-## Source files
+## Files
 
 | File                               | Description                              |
 | ---------------------------------- | ---------------------------------------- |
-| `src/fhe-add/contracts/FHEAdd.sol` | Main contract implementation             |
-| `src/fhe-add/test/FHEAdd.ts`       | Test suite with permission flow examples |
-| `src/fhe-add/tasks/FHEAdd.ts`      | Hardhat tasks for CLI interaction        |
-| `src/fhe-add/deploy/deploy.ts`     | Deployment script                        |
+| `contracts/FHEAdd.sol`             | Main contract implementation             |
+| `test/FHEAdd.ts`                   | Test suite with permission flow examples |
+| `tasks/FHEAdd.ts`                  | Hardhat tasks for CLI interaction        |
+| `deploy/deploy.ts`                 | Deployment script                        |

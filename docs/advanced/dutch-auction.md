@@ -2,8 +2,7 @@
 
 > A descending-price auction where pricing is public but all settlement amounts remain encrypted on-chain.
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example confidential-dutch-auction
@@ -21,10 +20,8 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %}
-**Concepts covered:** ERC7984 transfer-and-call, branchless settlement with `FHE.select`,
-inventory snapshot + public decrypt verification.
-{% endhint %}
+{% hint style="info" %} **Concepts covered:** ERC7984 transfer-and-call, branchless settlement with `FHE.select`,
+inventory snapshot + public decrypt verification. {% endhint %}
 
 ## Why this example exists
 
@@ -216,10 +213,8 @@ function recordAndVerifyRemainingOut(bytes calldata abiEncodedClearRemaining, by
 
 {% endcode %}
 
-{% hint style="info" %}
-**Public decrypt** allows anyone to decrypt a value and verify the result on-chain. This is
-different from **user decrypt**, where only authorized addresses can decrypt.
-{% endhint %}
+{% hint style="info" %} **Public decrypt** allows anyone to decrypt a value and verify the result on-chain. This is
+different from **user decrypt**, where only authorized addresses can decrypt. {% endhint %}
 
 ## Deploy & Interact
 
@@ -233,17 +228,17 @@ npm run chain
 npx hardhat --network localhost deploy --tags ConfidentialDutchAuction
 
 # Interact
-npx hardhat --network localhost confidential-dutch-auction:addresses
-npx hardhat --network localhost confidential-dutch-auction:signers --count 5
-npx hardhat --network localhost confidential-dutch-auction:fund --tosigner 1 --amount 0.02
-npx hardhat --network localhost confidential-dutch-auction:fund-inventory --amount 1000
-npx hardhat --network localhost confidential-dutch-auction:mint-in --to <BUYER_ADDR> --amount 100
-npx hardhat --network localhost confidential-dutch-auction:buy --signer 1 --amountin 20
-npx hardhat --network localhost confidential-dutch-auction:close
-npx hardhat --network localhost confidential-dutch-auction:reveal-remaining
-npx hardhat --network localhost confidential-dutch-auction:record-remaining --abi <ABI> --proof <PROOF>
-npx hardhat --network localhost confidential-dutch-auction:claim-proceeds
-npx hardhat --network localhost confidential-dutch-auction:decrypt-balance --token <TOKEN_ADDR> --account <ACCOUNT>
+npx hardhat --network localhost confidential-dutch-auction:addresses # Print auction + token addresses
+npx hardhat --network localhost confidential-dutch-auction:signers --count 5 # Print signer addresses by index
+npx hardhat --network localhost confidential-dutch-auction:fund --tosigner 1 --amount 0.02 # Fund signer with ETH for gas
+npx hardhat --network localhost confidential-dutch-auction:fund-inventory --amount 1000 # Mint tokenOut inventory (deployer-only)
+npx hardhat --network localhost confidential-dutch-auction:mint-in --to <BUYER_ADDR> --amount 100 # Mint tokenIn to buyer (deployer-only)
+npx hardhat --network localhost confidential-dutch-auction:buy --signer 1 --amountin 20 # Buy via encrypted transfer-and-call
+npx hardhat --network localhost confidential-dutch-auction:close # Close auction (auto-advances time on localhost)
+npx hardhat --network localhost confidential-dutch-auction:reveal-remaining # Public-decrypt remaining inventory, print proof
+npx hardhat --network localhost confidential-dutch-auction:record-remaining --abi <ABI> --proof <PROOF> # Verify proof and record clear value
+npx hardhat --network localhost confidential-dutch-auction:claim-proceeds # Seller claims proceeds after close
+npx hardhat --network localhost confidential-dutch-auction:decrypt-balance --token <TOKEN_ADDR> --account <ACCOUNT> # Debug decrypt ERC7984 balance
 ```
 
 {% endtab %}
@@ -259,23 +254,22 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat --network sepolia deploy --tags ConfidentialDutchAuction
 
 # Interact
-npx hardhat --network sepolia confidential-dutch-auction:addresses
-npx hardhat --network sepolia confidential-dutch-auction:signers --count 5
-npx hardhat --network sepolia confidential-dutch-auction:fund --tosigner 1 --amount 0.02
-npx hardhat --network sepolia confidential-dutch-auction:fund-inventory --amount 1000
-npx hardhat --network sepolia confidential-dutch-auction:mint-in --to <BUYER_ADDR> --amount 100
-npx hardhat --network sepolia confidential-dutch-auction:buy --signer 1 --amountin 20
-npx hardhat --network sepolia confidential-dutch-auction:close
-npx hardhat --network sepolia confidential-dutch-auction:reveal-remaining
-npx hardhat --network sepolia confidential-dutch-auction:record-remaining --abi <ABI> --proof <PROOF>
-npx hardhat --network sepolia confidential-dutch-auction:claim-proceeds
-npx hardhat --network sepolia confidential-dutch-auction:decrypt-balance --token <TOKEN_ADDR> --account <ACCOUNT>
+npx hardhat --network sepolia confidential-dutch-auction:addresses # Print auction + token addresses
+npx hardhat --network sepolia confidential-dutch-auction:signers --count 5 # Print signer addresses by index
+npx hardhat --network sepolia confidential-dutch-auction:fund --tosigner 1 --amount 0.02 # Fund signer with ETH for gas
+npx hardhat --network sepolia confidential-dutch-auction:fund-inventory --amount 1000 # Mint tokenOut inventory (deployer-only)
+npx hardhat --network sepolia confidential-dutch-auction:mint-in --to <BUYER_ADDR> --amount 100 # Mint tokenIn to buyer (deployer-only)
+npx hardhat --network sepolia confidential-dutch-auction:buy --signer 1 --amountin 20 # Buy via encrypted transfer-and-call
+npx hardhat --network sepolia confidential-dutch-auction:close # Close auction (after end time)
+npx hardhat --network sepolia confidential-dutch-auction:reveal-remaining # Public-decrypt remaining inventory, print proof
+npx hardhat --network sepolia confidential-dutch-auction:record-remaining --abi <ABI> --proof <PROOF> # Verify proof and record clear value
+npx hardhat --network sepolia confidential-dutch-auction:claim-proceeds # Seller claims proceeds after close
+npx hardhat --network sepolia confidential-dutch-auction:decrypt-balance --token <TOKEN_ADDR> --account <ACCOUNT> # Debug decrypt ERC7984 balance
 ```
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %}
-**Sepolia ETH required**
+{% hint style="warning" %} **Sepolia ETH required**
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
@@ -290,18 +284,15 @@ Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Fauc
 | `spentIn`  | `fillOut * price`                           | How much tokenIn is actually spent        |
 | `refundIn` | `amountIn - spentIn`                        | How much tokenIn is refunded              |
 
-{% hint style="warning" %}
-**Integer division rounding**
+{% hint style="warning" %} **Integer division rounding**
 
 Because `wantOut = floor(amountIn / price)`, buyers may receive a small refund if `amountIn` is not evenly divisible by
 the current price. For example, if `price = 3` and `amountIn = 10`, then `wantOut = 3`, `spentIn = 9`, and
-`refundIn = 1`.
-{% endhint %}
+`refundIn = 1`. {% endhint %}
 
 ## Anti-patterns and common mistakes
 
-{% hint style="danger" %}
-**Not funding inventory**
+{% hint style="danger" %} **Not funding inventory**
 
 The auction can only sell what it holds. If you forget to call `fund-inventory`, all buys will result in zero fills (and
 full refunds).
@@ -317,15 +308,12 @@ npx hardhat --network localhost confidential-dutch-auction:buy --signer 1 --amou
 
 {% endhint %}
 
-{% hint style="danger" %}
-**Wrong payment token**
+{% hint style="danger" %} **Wrong payment token**
 
 The auction only accepts tokenIn via `confidentialTransferAndCall`. Attempting to send any other token (including
-tokenOut) will revert with `NotTokenIn()`.
-{% endhint %}
+tokenOut) will revert with `NotTokenIn()`. {% endhint %}
 
-{% hint style="danger" %}
-**Hardhat CLI flags must be lowercase**
+{% hint style="danger" %} **Hardhat CLI flags must be lowercase**
 
 Hardhat normalizes task argument names to lowercase. Use `--amountin`, not `--amountIn`.
 

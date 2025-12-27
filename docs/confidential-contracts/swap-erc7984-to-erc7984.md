@@ -3,8 +3,7 @@
 > Atomic 1:1 swap between two confidential ERC7984-style tokens without any public decryption—the encrypted amount stays
 > confidential end-to-end.
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example swap-erc7984-to-erc7984
@@ -22,10 +21,8 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %}
-**Concepts covered:** Atomic swaps, handle sharing with `FHE.allow()`, transfer-and-call
-pattern, privacy-preserving token exchanges
-{% endhint %}
+{% hint style="info" %} **Concepts covered:** Atomic swaps, handle sharing with `FHE.allow()`, transfer-and-call
+pattern, privacy-preserving token exchanges {% endhint %}
 
 ## Why This Pattern?
 
@@ -142,12 +139,10 @@ FHE.allow(encryptedAmount, address(_tokenOut));
 This is the magic that enables atomic swaps. The `encryptedAmount` handle was created by tokenIn. By calling
 `FHE.allow()`, we grant tokenOut permission to use the same handle for its transfer.
 
-{% hint style="info" %}
-**Why Handle Sharing Works**
+{% hint style="info" %} **Why Handle Sharing Works**
 
 In FHEVM, handles are just identifiers pointing to ciphertexts. Multiple contracts can reference the same ciphertext if
-they have permission. `FHE.allow()` grants that permission.
-{% endhint %}
+they have permission. `FHE.allow()` grants that permission. {% endhint %}
 
 ### Step 3: Transfer TokenOut
 
@@ -187,12 +182,12 @@ npm run chain
 npx hardhat --network localhost deploy --tags SwapERC7984ToERC7984
 
 # Interact
-npx hardhat --network localhost swap-7984:address
-npx hardhat --network localhost swap-7984:mint-in --amount 100
-npx hardhat --network localhost swap-7984:mint-out --amount 100
-npx hardhat --network localhost swap-7984:balance-in
-npx hardhat --network localhost swap-7984:balance-out
-npx hardhat --network localhost swap-7984:swap --amount 3
+npx hardhat --network localhost swap-7984:address # Print swap + token addresses
+npx hardhat --network localhost swap-7984:mint-in --amount 100 # Mint ERC7984 tokenIn
+npx hardhat --network localhost swap-7984:mint-out --amount 100 # Mint ERC7984 tokenOut (fund swap)
+npx hardhat --network localhost swap-7984:balance-in # Decrypt tokenIn balance
+npx hardhat --network localhost swap-7984:balance-out # Decrypt tokenOut balance
+npx hardhat --network localhost swap-7984:swap --amount 3 # Atomic swap (no decryption)
 ```
 
 {% endtab %}
@@ -208,31 +203,19 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat --network sepolia deploy --tags SwapERC7984ToERC7984
 
 # Interact
-npx hardhat --network sepolia swap-7984:address
-npx hardhat --network sepolia swap-7984:mint-in --amount 100
-npx hardhat --network sepolia swap-7984:mint-out --amount 100
-npx hardhat --network sepolia swap-7984:balance-in
-npx hardhat --network sepolia swap-7984:balance-out
-npx hardhat --network sepolia swap-7984:swap --amount 3
+npx hardhat --network sepolia swap-7984:address # Print swap + token addresses
+npx hardhat --network sepolia swap-7984:mint-in --amount 100 # Mint ERC7984 tokenIn
+npx hardhat --network sepolia swap-7984:mint-out --amount 100 # Mint ERC7984 tokenOut (fund swap)
+npx hardhat --network sepolia swap-7984:balance-in # Decrypt tokenIn balance
+npx hardhat --network sepolia swap-7984:balance-out # Decrypt tokenOut balance
+npx hardhat --network sepolia swap-7984:swap --amount 3 # Atomic swap (no decryption)
 ```
 
 {% endtab %} {% endtabs %}
 
-## Available Tasks
-
-| Task                    | Parameters                                | Description                        |
-| ----------------------- | ----------------------------------------- | ---------------------------------- |
-| `swap-7984:address`     | `--swap`, `--tokenIn`, `--tokenOut` (opt) | Print contract addresses           |
-| `swap-7984:mint-in`     | `--amount`, `--to` (optional)             | Mint tokenIn                       |
-| `swap-7984:mint-out`    | `--amount`, `--to` (optional)             | Mint tokenOut (fund swap contract) |
-| `swap-7984:swap`        | `--amount`                                | Execute atomic 1:1 swap            |
-| `swap-7984:balance-in`  | `--account` (optional)                    | Decrypt tokenIn balance            |
-| `swap-7984:balance-out` | `--account` (optional)                    | Decrypt tokenOut balance           |
-
 ## Common Pitfalls
 
-{% hint style="danger" %}
-**Forgetting `FHE.allow()`**
+{% hint style="danger" %} **Forgetting `FHE.allow()`**
 
 If you don't call `FHE.allow(encryptedAmount, address(_tokenOut))`, the tokenOut contract won't have permission to use
 the handle. The transfer will fail.
@@ -248,19 +231,15 @@ _tokenOut.confidentialTransfer(from, encryptedAmount);
 
 {% endhint %}
 
-{% hint style="warning" %}
-**Swap Contract Not Funded**
+{% hint style="warning" %} **Swap Contract Not Funded**
 
 The swap contract must hold enough tokenOut. Some ERC7984 implementations may "silently fail" by transferring 0 instead
-of reverting on insufficient balance. Always fund the swap contract before users try to swap.
-{% endhint %}
+of reverting on insufficient balance. Always fund the swap contract before users try to swap. {% endhint %}
 
-{% hint style="warning" %}
-**Wrong Token Calling**
+{% hint style="warning" %} **Wrong Token Calling**
 
 The hook only accepts calls from tokenIn. If you configure the wrong token address or deploy with swapped parameters,
-swaps will fail.
-{% endhint %}
+swaps will fail. {% endhint %}
 
 ## Comparing Swap Patterns
 

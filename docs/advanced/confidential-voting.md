@@ -3,8 +3,7 @@
 > Private yes/no voting where individual votes remain encrypted on-chain, the tally is computed homomorphically, and the
 > final result is publicly revealed with a verifiable proof.
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example confidential-voting
@@ -22,10 +21,8 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %}
-**Concepts covered:** encrypted vote counting, input proofs, preventing double voting,
-homomorphic conditional selection, public result reveal + on-chain verification.
-{% endhint %}
+{% hint style="info" %} **Concepts covered:** encrypted vote counting, input proofs, preventing double voting,
+homomorphic conditional selection, public result reveal + on-chain verification. {% endhint %}
 
 ## Why this example exists
 
@@ -149,12 +146,10 @@ function vote(uint32 proposalId, externalEbool voteExternal, bytes calldata inpu
 
 {% endcode %}
 
-{% hint style="warning" %}
-**Why `FHE.select` instead of `if`?**
+{% hint style="warning" %} **Why `FHE.select` instead of `if`?**
 
 In FHE, you cannot branch on encrypted values. `FHE.select(condition, a, b)` returns `a` if condition is true, `b`
-otherwise—all computed homomorphically without revealing the condition.
-{% endhint %}
+otherwise—all computed homomorphically without revealing the condition. {% endhint %}
 
 ### Closing and revealing results
 
@@ -203,14 +198,12 @@ function recordAndVerifyResult(
 
 {% endcode %}
 
-{% hint style="info" %}
-**Public decryption flow:**
+{% hint style="info" %} **Public decryption flow:**
 
 1. `close()` marks handles as publicly decryptable via `FHE.makePubliclyDecryptable`
 2. Anyone calls `publicDecrypt` off-chain to get clear values + proof
 3. `recordAndVerifyResult` verifies the KMS signature via `FHE.checkSignatures`
-4. If verification passes, clear values are stored on-chain
-{% endhint %}
+4. If verification passes, clear values are stored on-chain {% endhint %}
 
 ## Comparison: Traditional vs Confidential Voting
 
@@ -280,16 +273,16 @@ npm run chain
 npx hardhat --network localhost deploy --tags ConfidentialVoting
 
 # Interact
-npx hardhat --network localhost confidential-voting:address
-npx hardhat --network localhost confidential-voting:signers --count 3
-npx hardhat --network localhost confidential-voting:register --signer 1
-npx hardhat --network localhost confidential-voting:register --signer 2
-npx hardhat --network localhost confidential-voting:vote --signer 1 --proposalid 1 --yes true
-npx hardhat --network localhost confidential-voting:vote --signer 2 --proposalid 1 --yes false
-npx hardhat --network localhost confidential-voting:close --proposalid 1
-npx hardhat --network localhost confidential-voting:reveal-result --proposalid 1
-npx hardhat --network localhost confidential-voting:record-result --proposalid 1 --abi <ABI> --proof <PROOF>
-npx hardhat --network localhost confidential-voting:result --proposalid 1
+npx hardhat --network localhost confidential-voting:address # Print deployed ConfidentialVoting address
+npx hardhat --network localhost confidential-voting:signers --count 3 # Print signer addresses by index
+npx hardhat --network localhost confidential-voting:register --signer 1 # Register voter (signer 1)
+npx hardhat --network localhost confidential-voting:register --signer 2 # Register voter (signer 2)
+npx hardhat --network localhost confidential-voting:vote --signer 1 --proposalid 1 --yes true # Cast encrypted vote
+npx hardhat --network localhost confidential-voting:vote --signer 2 --proposalid 1 --yes false # Cast encrypted vote
+npx hardhat --network localhost confidential-voting:close --proposalid 1 # Close voting window (auto-advances time)
+npx hardhat --network localhost confidential-voting:reveal-result --proposalid 1 # Public-decrypt tallies, print proof
+npx hardhat --network localhost confidential-voting:record-result --proposalid 1 --abi <ABI> --proof <PROOF> # Verify proof + record results
+npx hardhat --network localhost confidential-voting:result --proposalid 1 # Print recorded clear result
 ```
 
 {% endtab %}
@@ -303,44 +296,29 @@ npx hardhat vars set INFURA_API_KEY
 
 # Deploy
 npx hardhat --network sepolia deploy --tags ConfidentialVoting
-VOTING_DURATION_SECONDS=1800 npx hardhat --network sepolia deploy --tags ConfidentialVoting
+VOTING_DURATION_SECONDS=1800 npx hardhat --network sepolia deploy --tags ConfidentialVoting # Optional: longer window
 
 # Interact
-npx hardhat --network sepolia confidential-voting:address
-npx hardhat --network sepolia confidential-voting:signers --count 3
-npx hardhat --network sepolia confidential-voting:register --signer 1
-npx hardhat --network sepolia confidential-voting:vote --signer 1 --proposalid 1 --yes true
-npx hardhat --network sepolia confidential-voting:close --proposalid 1
-npx hardhat --network sepolia confidential-voting:reveal-result --proposalid 1
-npx hardhat --network sepolia confidential-voting:record-result --proposalid 1 --abi <ABI> --proof <PROOF>
-npx hardhat --network sepolia confidential-voting:result --proposalid 1
+npx hardhat --network sepolia confidential-voting:address # Print deployed ConfidentialVoting address
+npx hardhat --network sepolia confidential-voting:signers --count 3 # Print signer addresses by index
+npx hardhat --network sepolia confidential-voting:register --signer 1 # Register voter (signer 1)
+npx hardhat --network sepolia confidential-voting:vote --signer 1 --proposalid 1 --yes true # Cast encrypted vote
+npx hardhat --network sepolia confidential-voting:close --proposalid 1 # Close voting window
+npx hardhat --network sepolia confidential-voting:reveal-result --proposalid 1 # Public-decrypt tallies, print proof
+npx hardhat --network sepolia confidential-voting:record-result --proposalid 1 --abi <ABI> --proof <PROOF> # Verify proof + record results
+npx hardhat --network sepolia confidential-voting:result --proposalid 1 # Print recorded clear result
 ```
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %}
-**Sepolia ETH required**
+{% hint style="warning" %} **Sepolia ETH required**
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
 
-## Available tasks
-
-| Task                                | Parameters                                   | Description                                        |
-| ----------------------------------- | -------------------------------------------- | -------------------------------------------------- |
-| `confidential-voting:address`       | —                                            | Print deployed contract address                    |
-| `confidential-voting:signers`       | `--count <n>`                                | Print signer addresses by index                    |
-| `confidential-voting:register`      | `--signer <i>`                               | Register caller as an eligible voter               |
-| `confidential-voting:vote`          | `--signer <i> --proposalid <u32> --yes <b>`  | Cast an encrypted yes/no vote                      |
-| `confidential-voting:close`         | `--proposalid <u32> [--signer <i>]`          | Close voting and make tallies publicly decryptable |
-| `confidential-voting:reveal-result` | `--proposalid <u32>`                         | Public-decrypt tallies and print proof payload     |
-| `confidential-voting:record-result` | `--proposalid <u32> --abi <hex> --proof <h>` | Verify proof on-chain and record clear results     |
-| `confidential-voting:result`        | `--proposalid <u32>`                         | Print the recorded clear result                    |
-
 ## Anti-patterns & pitfalls
 
-{% hint style="danger" %}
-**Common mistake: Input proof sender mismatch**
+{% hint style="danger" %} **Common mistake: Input proof sender mismatch**
 
 The input proof is bound to `(contractAddress, userAddress)`. If Alice creates the encrypted input but Bob sends the
 transaction, `FHE.fromExternal` will revert.
@@ -351,11 +329,9 @@ ebool v = FHE.fromExternal(voteExternal, inputProof);
 ```
 
 **Solution:** The wallet signing the transaction must be the same wallet used in
-`createEncryptedInput(contract, sender)`.
-{% endhint %}
+`createEncryptedInput(contract, sender)`. {% endhint %}
 
-{% hint style="warning" %}
-**Common mistake: Forgetting `FHE.allowThis` after FHE operations**
+{% hint style="warning" %} **Common mistake: Forgetting `FHE.allowThis` after FHE operations**
 
 Every FHE operation produces a NEW handle. Without `FHE.allowThis`, the contract loses permission on stored handles.
 
@@ -370,11 +346,9 @@ FHE.allowThis(p.yesCountEnc);
 
 {% endhint %}
 
-{% hint style="info" %}
-**Hardhat CLI note**
+{% hint style="info" %} **Hardhat CLI note**
 
-All task flags must be lowercase. Use `--proposalid`, not `--proposalId`.
-{% endhint %}
+All task flags must be lowercase. Use `--proposalid`, not `--proposalId`. {% endhint %}
 
 ## Key concepts summary
 

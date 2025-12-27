@@ -3,8 +3,7 @@
 > A confidential sealed-bid auction where bids remain encrypted on-chain, the highest bid is computed homomorphically,
 > and only the winner identity is publicly revealed.
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example blind-auction
@@ -22,10 +21,8 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %}
-**Concepts covered:** encrypted comparisons (`FHE.gt`), conditional selection (`FHE.select`),
-ERC7984 transfer-and-call, public decryption with on-chain proof verification (`FHE.checkSignatures`).
-{% endhint %}
+{% hint style="info" %} **Concepts covered:** encrypted comparisons (`FHE.gt`), conditional selection (`FHE.select`),
+ERC7984 transfer-and-call, public decryption with on-chain proof verification (`FHE.checkSignatures`). {% endhint %}
 
 ## Why this example exists
 
@@ -81,10 +78,8 @@ With FHEVM, you get all three:
 
 ### Why encrypted winner ID, not address?
 
-{% hint style="warning" %}
-**Key constraint:** FHEVM only supports encrypted integer types (`euint8`, `euint16`,
-`euint32`, `euint64`). You cannot create an encrypted `address` or use `FHE.select` on addresses.
-{% endhint %}
+{% hint style="warning" %} **Key constraint:** FHEVM only supports encrypted integer types (`euint8`, `euint16`,
+`euint32`, `euint64`). You cannot create an encrypted `address` or use `FHE.select` on addresses. {% endhint %}
 
 The solution:
 
@@ -134,10 +129,8 @@ function onConfidentialTransferReceived(
 
 {% endcode %}
 
-{% hint style="info" %}
-**Why the first-bid branch?** When there's only one bid, we skip the comparison. This is safe
-because the branch condition (`_bidCount == 1`) is public—it doesn't leak any secret information.
-{% endhint %}
+{% hint style="info" %} **Why the first-bid branch?** When there's only one bid, we skip the comparison. This is safe
+because the branch condition (`_bidCount == 1`) is public—it doesn't leak any secret information. {% endhint %}
 
 ### Public decryption and proof verification
 
@@ -182,10 +175,8 @@ function recordAndVerifyWinner(bytes calldata abiEncodedClearWinnerId, bytes cal
 
 {% endcode %}
 
-{% hint style="success" %}
-**Trustless verification:** Anyone can call `recordAndVerifyWinner` with the proof. If the
-proof is invalid or doesn't match the handle, `FHE.checkSignatures` reverts.
-{% endhint %}
+{% hint style="success" %} **Trustless verification:** Anyone can call `recordAndVerifyWinner` with the proof. If the
+proof is invalid or doesn't match the handle, `FHE.checkSignatures` reverts. {% endhint %}
 
 ### Cross-contract token transfers
 
@@ -205,8 +196,7 @@ function claimProceeds() external returns (euint64 paid) {
 
 {% endcode %}
 
-{% hint style="danger" %}
-**Common mistake:** Forgetting `FHE.allow(_highestBid, address(_token))` before calling
+{% hint style="danger" %} **Common mistake:** Forgetting `FHE.allow(_highestBid, address(_token))` before calling
 `confidentialTransfer`. Without this, the token contract cannot read the encrypted amount, and the transfer reverts.
 {% endhint %}
 
@@ -222,22 +212,22 @@ npm run chain
 npx hardhat --network localhost deploy --tags BlindAuction
 
 # Interact
-npx hardhat --network localhost blind-auction:addresses
-npx hardhat --network localhost blind-auction:signers --count 4
-npx hardhat --network localhost blind-auction:fund --tosigner 1 --amount 0.02
-npx hardhat --network localhost blind-auction:register --signer 1
-npx hardhat --network localhost blind-auction:register --signer 2
-npx hardhat --network localhost blind-auction:mint --to <SIGNER_1_ADDR> --amount 100
-npx hardhat --network localhost blind-auction:mint --to <SIGNER_2_ADDR> --amount 100
-npx hardhat --network localhost blind-auction:bid --signer 1 --amount 10
-npx hardhat --network localhost blind-auction:bid --signer 2 --amount 42
-npx hardhat --network localhost blind-auction:close
-npx hardhat --network localhost blind-auction:reveal-winner
-npx hardhat --network localhost blind-auction:record-winner --abi <ABI> --proof <PROOF>
-npx hardhat --network localhost blind-auction:winner
-npx hardhat --network localhost blind-auction:claim-proceeds
-npx hardhat --network localhost blind-auction:claim-refund --signer 1
-npx hardhat --network localhost blind-auction:decrypt-balance --account <SIGNER_1_ADDR> --signer 1
+npx hardhat --network localhost blind-auction:addresses # Print token + auction addresses
+npx hardhat --network localhost blind-auction:signers --count 4 # Print signer addresses by index
+npx hardhat --network localhost blind-auction:fund --tosigner 1 --amount 0.02 # (Optional) fund signer with ETH for gas
+npx hardhat --network localhost blind-auction:register --signer 1 # Register bidder (signer 1)
+npx hardhat --network localhost blind-auction:register --signer 2 # Register bidder (signer 2)
+npx hardhat --network localhost blind-auction:mint --to <SIGNER_1_ADDR> --amount 100 # Mint bid tokens (deployer-only)
+npx hardhat --network localhost blind-auction:mint --to <SIGNER_2_ADDR> --amount 100 # Mint bid tokens (deployer-only)
+npx hardhat --network localhost blind-auction:bid --signer 1 --amount 10 # Place encrypted bid (signer 1)
+npx hardhat --network localhost blind-auction:bid --signer 2 --amount 42 # Place encrypted bid (signer 2)
+npx hardhat --network localhost blind-auction:close # Close auction (auto-advances time on localhost)
+npx hardhat --network localhost blind-auction:reveal-winner # Public-decrypt winnerId and print proof payload
+npx hardhat --network localhost blind-auction:record-winner --abi <ABI> --proof <PROOF> # Verify proof and record winner
+npx hardhat --network localhost blind-auction:winner # Print recorded winner
+npx hardhat --network localhost blind-auction:claim-proceeds # Seller claims encrypted highest bid
+npx hardhat --network localhost blind-auction:claim-refund --signer 1 # Loser claims refund
+npx hardhat --network localhost blind-auction:decrypt-balance --account <SIGNER_1_ADDR> --signer 1 # Debug decrypt balance
 ```
 
 {% endtab %}
@@ -251,28 +241,27 @@ npx hardhat vars set INFURA_API_KEY
 
 # Deploy
 npx hardhat --network sepolia deploy --tags BlindAuction
-AUCTION_DURATION_SECONDS=900 npx hardhat --network sepolia deploy --tags BlindAuction
+AUCTION_DURATION_SECONDS=900 npx hardhat --network sepolia deploy --tags BlindAuction # Optional: longer auction window
 
 # Interact
-npx hardhat --network sepolia blind-auction:addresses
-npx hardhat --network sepolia blind-auction:signers --count 4
-npx hardhat --network sepolia blind-auction:fund --tosigner 1 --amount 0.02
-npx hardhat --network sepolia blind-auction:register --signer 1
-npx hardhat --network sepolia blind-auction:mint --to <SIGNER_1_ADDR> --amount 100
-npx hardhat --network sepolia blind-auction:bid --signer 1 --amount 42
-npx hardhat --network sepolia blind-auction:close
-npx hardhat --network sepolia blind-auction:reveal-winner
-npx hardhat --network sepolia blind-auction:record-winner --abi <ABI> --proof <PROOF>
-npx hardhat --network sepolia blind-auction:winner
-npx hardhat --network sepolia blind-auction:claim-proceeds
-npx hardhat --network sepolia blind-auction:claim-refund --signer 1
-npx hardhat --network sepolia blind-auction:decrypt-balance --account <SIGNER_1_ADDR> --signer 1
+npx hardhat --network sepolia blind-auction:addresses # Print token + auction addresses
+npx hardhat --network sepolia blind-auction:signers --count 4 # Print signer addresses by index
+npx hardhat --network sepolia blind-auction:fund --tosigner 1 --amount 0.02 # Fund signer with ETH for gas
+npx hardhat --network sepolia blind-auction:register --signer 1 # Register bidder (signer 1)
+npx hardhat --network sepolia blind-auction:mint --to <SIGNER_1_ADDR> --amount 100 # Mint bid tokens (deployer-only)
+npx hardhat --network sepolia blind-auction:bid --signer 1 --amount 42 # Place encrypted bid (signer 1)
+npx hardhat --network sepolia blind-auction:close # Close auction (after end time)
+npx hardhat --network sepolia blind-auction:reveal-winner # Public-decrypt winnerId and print proof payload
+npx hardhat --network sepolia blind-auction:record-winner --abi <ABI> --proof <PROOF> # Verify proof and record winner
+npx hardhat --network sepolia blind-auction:winner # Print recorded winner
+npx hardhat --network sepolia blind-auction:claim-proceeds # Seller claims encrypted highest bid
+npx hardhat --network sepolia blind-auction:claim-refund --signer 1 # Loser claims refund
+npx hardhat --network sepolia blind-auction:decrypt-balance --account <SIGNER_1_ADDR> --signer 1 # Debug decrypt balance
 ```
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %}
-**Sepolia ETH required**
+{% hint style="warning" %} **Sepolia ETH required**
 
 Ensure your wallet has Sepolia ETH for gas fees. Get test ETH from [Sepolia Faucet](https://sepoliafaucet.com/).
 {% endhint %}
@@ -317,8 +306,7 @@ contract ConfidentialBlindAuction {
 
 ## Anti-patterns and common mistakes
 
-{% hint style="danger" %}
-**Mistake: Trying to select an `address` with `FHE.select`**
+{% hint style="danger" %} **Mistake: Trying to select an `address` with `FHE.select`**
 
 ```solidity
 // ❌ Won't compile: address is not an encrypted type
@@ -330,8 +318,7 @@ _winnerIdEnc = FHE.select(isGreater, FHE.asEuint32(bidderId), _winnerIdEnc);
 
 {% endhint %}
 
-{% hint style="danger" %}
-**Mistake: Forgetting cross-contract permission**
+{% hint style="danger" %} **Mistake: Forgetting cross-contract permission**
 
 ```solidity
 // ❌ Reverts: token can't read _highestBid
@@ -344,39 +331,17 @@ _token.confidentialTransfer(_seller, _highestBid);
 
 {% endhint %}
 
-{% hint style="danger" %}
-**Mistake: Forgetting to register before bidding**
+{% hint style="danger" %} **Mistake: Forgetting to register before bidding**
 
 The auction assigns unique ids on registration. Without registration, `_bidderIdOf[from]` returns 0, which triggers
-`NotRegistered`.
-{% endhint %}
+`NotRegistered`. {% endhint %}
 
-{% hint style="warning" %}
-**Pitfall: Short auction windows**
+{% hint style="warning" %} **Pitfall: Short auction windows**
 
 On slower networks like Sepolia, transactions take time. If the auction window is too short, you might not complete
 registration, minting, and bidding before it ends.
 
-Use `AUCTION_DURATION_SECONDS=900` (15 min) or longer for Sepolia.
-{% endhint %}
-
-## Available tasks
-
-| Task                            | Parameters                        | Description                          |
-| ------------------------------- | --------------------------------- | ------------------------------------ |
-| `blind-auction:addresses`       | —                                 | Print token and auction addresses    |
-| `blind-auction:signers`         | `--count <n>`                     | Print signer addresses               |
-| `blind-auction:fund`            | `--to <addr>` / `--tosigner <i>`  | Send ETH for gas (Sepolia helper)    |
-| `blind-auction:register`        | `--signer <i>`                    | Register as a bidder                 |
-| `blind-auction:mint`            | `--to <addr> --amount <uint64>`   | Mint bid tokens (deployer-only)      |
-| `blind-auction:bid`             | `--signer <i> --amount <uint64>`  | Place an encrypted bid               |
-| `blind-auction:close`           | `--signer <i>`                    | Close the auction                    |
-| `blind-auction:reveal-winner`   | —                                 | Public-decrypt winnerId, print proof |
-| `blind-auction:record-winner`   | `--abi <hex> --proof <hex>`       | Verify proof on-chain, record winner |
-| `blind-auction:winner`          | —                                 | Print recorded winner address        |
-| `blind-auction:claim-proceeds`  | `--signer <i>`                    | Seller claims highest bid            |
-| `blind-auction:claim-refund`    | `--signer <i>`                    | Bidder claims refund (losers only)   |
-| `blind-auction:decrypt-balance` | `[--token <addr>] [--signer <i>]` | Debug: user-decrypt a balance        |
+Use `AUCTION_DURATION_SECONDS=900` (15 min) or longer for Sepolia. {% endhint %}
 
 ## Next steps
 

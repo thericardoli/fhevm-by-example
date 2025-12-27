@@ -3,8 +3,7 @@
 > Wrap public ERC20 tokens into confidential ERC7984-style balances, then unwrap back using a two-step public decryption
 > flow.
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example erc7984-wrapper
@@ -22,10 +21,8 @@ npm run test
 
 {% endhint %}
 
-{% hint style="info" %}
-**Concepts covered:** ERC20 wrapping/unwrapping, public decryption, proof verification, privacy
-boundaries
-{% endhint %}
+{% hint style="info" %} **Concepts covered:** ERC20 wrapping/unwrapping, public decryption, proof verification, privacy
+boundaries {% endhint %}
 
 ## Why Wrap ERC20 to ERC7984?
 
@@ -46,12 +43,10 @@ This lets you enjoy privacy where you need it while maintaining compatibility wi
 | **Wrap**   | Public → Private | 1 step (atomic) |
 | **Unwrap** | Private → Public | 2 steps (async) |
 
-{% hint style="warning" %}
-**Unwrapping Reveals Privacy**
+{% hint style="warning" %} **Unwrapping Reveals Privacy**
 
 The unwrap flow requires **public decryption**. The encrypted amount becomes publicly visible on-chain. Design your UX
-so users understand what becomes public and when.
-{% endhint %}
+so users understand what becomes public and when. {% endhint %}
 
 ## How Wrapping Works
 
@@ -120,12 +115,10 @@ function requestUnwrap(externalEuint64 encryptedAmount, bytes calldata inputProo
 
 {% endcode %}
 
-{% hint style="danger" %}
-**Privacy Boundary: `makePubliclyDecryptable`**
+{% hint style="danger" %} **Privacy Boundary: `makePubliclyDecryptable`**
 
 Once you call `FHE.makePubliclyDecryptable()`, the amount can be decrypted by anyone with the KMS proof. This is an
-irreversible privacy-reducing step.
-{% endhint %}
+irreversible privacy-reducing step. {% endhint %}
 
 ### Step 2: Finalize Unwrap
 
@@ -174,12 +167,10 @@ For example, with an 18-decimal ERC20:
 - `rate = 10^12`
 - 1 ERC20 token (1e18 base units) = 1,000,000 wrapped tokens (1e6)
 
-{% hint style="warning" %}
-**Decimal Requirements**
+{% hint style="warning" %} **Decimal Requirements**
 
 The underlying ERC20 must have **at least 6 decimals**. Tokens with fewer decimals (like some older tokens) are not
-supported by this wrapper.
-{% endhint %}
+supported by this wrapper. {% endhint %}
 
 ## Deploy & Interact
 
@@ -193,16 +184,16 @@ npm run chain
 npx hardhat --network localhost deploy --tags ERC7984Wrapper
 
 # Interact
-npx hardhat --network localhost wrapper:address
-npx hardhat --network localhost wrapper:wrap --amount 10
-npx hardhat --network localhost wrapper:erc20-balance
-npx hardhat --network localhost wrapper:erc7984-balance
-npx hardhat --network localhost wrapper:request-unwrap --amount 4
-npx hardhat --network localhost wrapper:pending-unwrap --unwrap-id 1
+npx hardhat --network localhost wrapper:address # Print deployed wrapper + underlying token addresses
+npx hardhat --network localhost wrapper:wrap --amount 10 # Wrap ERC20 -> confidential ERC7984
+npx hardhat --network localhost wrapper:erc20-balance # Read underlying ERC20 balance (default: caller)
+npx hardhat --network localhost wrapper:erc7984-balance # Decrypt wrapper ERC7984 balance (default: caller)
+npx hardhat --network localhost wrapper:request-unwrap --amount 4 # Step 1: burn + make amount publicly decryptable
+npx hardhat --network localhost wrapper:pending-unwrap --unwrap-id 1 # Inspect unwrap request state
 npx hardhat --network localhost wrapper:finalize-unwrap \
   --unwrap-id 1 \
   --clear-wrapped-amount 4000000 \
-  --proof 0x...
+  --proof 0x... # Step 2: verify proof + release ERC20
 ```
 
 {% endtab %}
@@ -218,40 +209,25 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat --network sepolia deploy --tags ERC7984Wrapper
 
 # Interact
-npx hardhat --network sepolia wrapper:address
-npx hardhat --network sepolia wrapper:wrap --amount 10
-npx hardhat --network sepolia wrapper:erc20-balance
-npx hardhat --network sepolia wrapper:erc7984-balance
-npx hardhat --network sepolia wrapper:request-unwrap --amount 4
-npx hardhat --network sepolia wrapper:pending-unwrap --unwrap-id 1
-npx hardhat --network sepolia wrapper:finalize-unwrap --unwrap-id 1 --clear-wrapped-amount 4000000 --proof 0x...
+npx hardhat --network sepolia wrapper:address # Print deployed wrapper + underlying token addresses
+npx hardhat --network sepolia wrapper:wrap --amount 10 # Wrap ERC20 -> confidential ERC7984
+npx hardhat --network sepolia wrapper:erc20-balance # Read underlying ERC20 balance (default: caller)
+npx hardhat --network sepolia wrapper:erc7984-balance # Decrypt wrapper ERC7984 balance (default: caller)
+npx hardhat --network sepolia wrapper:request-unwrap --amount 4 # Step 1: burn + make amount publicly decryptable
+npx hardhat --network sepolia wrapper:pending-unwrap --unwrap-id 1 # Inspect unwrap request state
+npx hardhat --network sepolia wrapper:finalize-unwrap --unwrap-id 1 --clear-wrapped-amount 4000000 --proof 0x... # Step 2
 ```
 
 {% endtab %} {% endtabs %}
 
-## Available Tasks
-
-| Task                      | Parameters                                         | Description                                     |
-| ------------------------- | -------------------------------------------------- | ----------------------------------------------- |
-| `wrapper:address`         | `--wrapper`, `--token` (optional)                  | Print contract addresses                        |
-| `wrapper:wrap`            | `--amount`, `--to` (optional)                      | Deposit ERC20, mint confidential balance        |
-| `wrapper:request-unwrap`  | `--amount`                                         | Burn confidential balance, start public decrypt |
-| `wrapper:pending-unwrap`  | `--unwrap-id`                                      | Inspect pending unwrap status                   |
-| `wrapper:finalize-unwrap` | `--unwrap-id`, `--clear-wrapped-amount`, `--proof` | Verify proof, release ERC20                     |
-| `wrapper:erc20-balance`   | `--account` (optional)                             | Read underlying ERC20 balance                   |
-| `wrapper:erc7984-balance` | `--account` (optional)                             | Decrypt confidential wrapper balance            |
-
 ## Common Pitfalls
 
-{% hint style="danger" %}
-**ERC20 Transfer Return Values**
+{% hint style="danger" %} **ERC20 Transfer Return Values**
 
 This wrapper expects `transfer()` and `transferFrom()` to return `true` on success. Some non-standard ERC20 tokens
-return nothing or have other behaviors. Always test with your specific token.
-{% endhint %}
+return nothing or have other behaviors. Always test with your specific token. {% endhint %}
 
-{% hint style="warning" %}
-**Amount Not Divisible by Rate**
+{% hint style="warning" %} **Amount Not Divisible by Rate**
 
 If your underlying amount isn't divisible by the conversion rate, the transaction will revert. Always ensure amounts are
 properly aligned:
@@ -266,12 +242,10 @@ wrapper.wrap(1000000000000); // 1e12 = 1 wrapped token for 18-decimal underlying
 
 {% endhint %}
 
-{% hint style="warning" %}
-**Proof Must Match Exactly**
+{% hint style="warning" %} **Proof Must Match Exactly**
 
 When finalizing, the `abiEncodedClearWrappedAmount` must match exactly what the KMS signed. Any mismatch will cause
-`FHE.checkSignatures()` to revert.
-{% endhint %}
+`FHE.checkSignatures()` to revert. {% endhint %}
 
 ## Key Takeaways
 

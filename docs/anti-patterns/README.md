@@ -1,14 +1,11 @@
 # Anti-Patterns
 
-{% hint style="danger" %}
-**Learn from others' mistakes!**
+{% hint style="danger" %} **Learn from others' mistakes!**
 
 These anti-patterns are collected from real-world issues encountered when developing with FHEVM. Understanding them will
-save you hours of debugging time and help you write secure, correct confidential smart contracts.
-{% endhint %}
+save you hours of debugging time and help you write secure, correct confidential smart contracts. {% endhint %}
 
-{% hint style="info" %}
-Generate a standalone repo with:
+{% hint style="info" %} Generate a standalone repo with:
 
 ```bash
 npm run create-example anti-patterns
@@ -48,8 +45,7 @@ later, or worse, security is compromised.
 
 ## The Top 5 Mistakes
 
-{% hint style="warning" %}
-If you only read one section, make sure you understand these five critical mistakes:
+{% hint style="warning" %} If you only read one section, make sure you understand these five critical mistakes:
 {% endhint %}
 
 ### 1. Forgetting `FHE.allowThis` After FHE Operations
@@ -138,6 +134,7 @@ npm run create-example anti-patterns ./output/anti-patterns
 cd ./output/anti-patterns
 npm install
 npm run compile
+npm run test
 ```
 
 ## Deploy & Interact
@@ -152,13 +149,13 @@ npm run chain
 npx hardhat --network localhost deploy --tags AntiPatterns
 
 # Interact
-npx hardhat --network localhost antipatterns:address
-npx hardhat --network localhost antipatterns:set-my-secret --value 123
-npx hardhat --network localhost antipatterns:decrypt-my-secret
-npx hardhat --network localhost antipatterns:bad-missing-allow-this --value 77
-npx hardhat --network localhost antipatterns:bad-missing-allow-user --value 77
-npx hardhat --network localhost antipatterns:public-decrypt-demo
-npx hardhat --network localhost antipatterns:loop-demo --upper 8
+npx hardhat --network localhost antipatterns:address # Print deployed BadPractices address
+npx hardhat --network localhost antipatterns:set-my-secret --value 123 # Encrypt and store secret
+npx hardhat --network localhost antipatterns:decrypt-my-secret # Decrypt secret (good path)
+npx hardhat --network localhost antipatterns:bad-missing-allow-this --value 77 # Demonstrate missing allowThis failure
+npx hardhat --network localhost antipatterns:bad-missing-allow-user --value 77 # Demonstrate missing allow(user) failure
+npx hardhat --network localhost antipatterns:public-decrypt-demo # Public decrypt demo (good vs bad finalize)
+npx hardhat --network localhost antipatterns:loop-demo --upper 8 # Loop side-channel demo
 ```
 
 {% endtab %}
@@ -174,13 +171,13 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat --network sepolia deploy --tags AntiPatterns
 
 # Interact
-npx hardhat --network sepolia antipatterns:address
-npx hardhat --network sepolia antipatterns:set-my-secret --value 123
-npx hardhat --network sepolia antipatterns:decrypt-my-secret
-npx hardhat --network sepolia antipatterns:bad-missing-allow-this --value 77
-npx hardhat --network sepolia antipatterns:bad-missing-allow-user --value 77
-npx hardhat --network sepolia antipatterns:public-decrypt-demo
-npx hardhat --network sepolia antipatterns:loop-demo --upper 8
+npx hardhat --network sepolia antipatterns:address # Print deployed BadPractices address
+npx hardhat --network sepolia antipatterns:set-my-secret --value 123 # Encrypt and store secret
+npx hardhat --network sepolia antipatterns:decrypt-my-secret # Decrypt secret (good path)
+npx hardhat --network sepolia antipatterns:bad-missing-allow-this --value 77 # Demonstrate missing allowThis failure
+npx hardhat --network sepolia antipatterns:bad-missing-allow-user --value 77 # Demonstrate missing allow(user) failure
+npx hardhat --network sepolia antipatterns:public-decrypt-demo # Public decrypt demo (good vs bad finalize)
+npx hardhat --network sepolia antipatterns:loop-demo --upper 8 # Loop side-channel demo
 ```
 
 {% endtab %} {% endtabs %}
