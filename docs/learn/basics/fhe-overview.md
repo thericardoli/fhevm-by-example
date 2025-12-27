@@ -17,7 +17,11 @@ the plaintext is never revealed on-chain unless you intentionally use **public d
    - To let a user decrypt, the contract must call `FHE.allow(handle, user)`.
 4. **Inputs are proof-bound**
    - Users typically send encrypted inputs via `FHE.fromExternal(handle, proof)`.
-   - The proof binds the ciphertext to `(contractAddress, msg.sender)` to prevent forwarding/replay.
+   - The proof is coprocessor-signed and binds ciphertext handles to an intended
+     `(contractAddress, msg.sender, chainId)` context, preventing forwarding/substitution to different
+     senders/contracts/chains.
+   - The proof does **not** provide “one-time use” semantics by itself; add application-layer replay protection if
+     needed.
 
 ## Recommended learning order
 

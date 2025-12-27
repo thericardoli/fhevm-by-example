@@ -1,19 +1,17 @@
 # Input Proof Mistakes
 
-{% hint style="info" %}
-**Why input proofs exist**
+{% hint style="info" %} **Why input proofs exist**
 
 Input proofs prevent a critical attack: without them, a malicious user could intercept someone else's encrypted input
 from the mempool and submit it as their own. The proof cryptographically binds the encrypted value to a specific
-`(contractAddress, userAddress)` pair.
-{% endhint %}
+`(contractAddress, userAddress)` pair. {% endhint %}
 
 ## Understanding Input Proofs
 
 When a user wants to send an encrypted value to a contract, they:
 
 1. **Create an encrypted input** using the fhevm SDK
-2. **Generate a proof** that binds it to `(contractAddress, userAddress)`
+2. **Obtain an input proof** (coprocessor-signed) that binds it to `(contractAddress, userAddress, chainId)`
 3. **Submit both** to the contract in a transaction
 4. **Contract verifies** using `FHE.fromExternal(handle, proof)`
 
@@ -30,7 +28,7 @@ When a user wants to send an encrypted value to a contract, they:
 │  │ ).add32(100).encrypt();                                 │    │
 │  │                                                         │    │
 │  │ // encrypted.handles[0] = ciphertext handle             │    │
-│  │ // encrypted.inputProof = cryptographic proof           │    │
+│  │ // encrypted.inputProof = coprocessor-signed proof blob │    │
 │  └─────────────────────────────────────────────────────────┘    │
 │                              │                                  │
 │                              ▼                                  │
@@ -79,23 +77,22 @@ await contract.connect(alice).deposit(encrypted.handles[0], encrypted.inputProof
 
 ### Why It Fails
 
-The input proof contains a signature that proves:
+The input proof encodes the **intended sender address** (Alice) and **intended contract address**, and
+`FHE.fromExternal` checks that the current `msg.sender` and `address(this)` match those bindings.
 
-- "I, Alice, created this encrypted value"
-- "It should only be usable with contract X"
+Important: the proof is **not** Alice's signature. It is a bundle of coprocessor (EIP-712) signatures attesting to the
+ciphertext handles and their intended context.
 
 When `FHE.fromExternal` is called, it checks that `msg.sender` matches the user address in the proof. If they don't
 match, the call reverts.
 
-{% hint style="danger" %}
-**Security Implication**
+{% hint style="danger" %} **Security Implication**
 
 This is not just a usability issue—it's a critical security feature. Without this check, an attacker could:
 
 1. Watch the mempool for encrypted inputs
 2. Front-run the transaction with their own
-3. Steal the encrypted value for themselves
-{% endhint %}
+3. Steal the encrypted value for themselves {% endhint %}
 
 ### Common Scenarios Where This Happens
 
@@ -149,8 +146,9 @@ contract address in the proof.
 
 ## Mistake 3: Attempting to Reuse Input Proofs
 
-Each encrypted input and proof should be used exactly once. While the protocol may not always enforce this, reusing
-proofs is a bad practice that can lead to unexpected behavior.
+Input proofs bind ciphertexts to a context, but they do **not** guarantee “one-time use” within the same
+`(contract, sender, chain)` tuple. Reusing the same `(handle, inputProof)` may succeed and can lead to unexpected or
+unsafe behavior if your contract assumes freshness.
 
 ### What Goes Wrong
 
@@ -185,15 +183,10 @@ await contract.connect(alice).deposit(encrypted2.handles[0], encrypted2.inputPro
 
 {% endtab %} {% endtabs %}
 
-{% hint style="warning" %}
-**Best Practice**
+{% hint style="warning" %} **Best Practice**
 
-Always create a fresh encrypted input for each transaction. This ensures:
-
-- Clean audit trails
-- No confusion about which value was used
-- Future-proof against replay protection changes
-{% endhint %}
+Always create a fresh encrypted input for each transaction, and add application-layer replay protection if your protocol
+requires it (e.g., nonce/commit checks or idempotent handlers). {% endhint %}
 
 ## Mistake 4: Wrong Type in Encrypted Input
 

@@ -1,21 +1,20 @@
 # Input Proofs
 
-> Input proofs prevent forwarding and replay attacks when importing encrypted inputs on-chain.
+> Input proofs prevent **forwarding/substitution** attacks when importing encrypted inputs on-chain by binding imported
+> ciphertext handles to a specific `(contractAddress, senderAddress, chainId)` context.
 
-{% hint style="info" %}
-**Why do input proofs exist?**
+{% hint style="info" %} **Why do input proofs exist?**
 
 Without input proofs, a malicious user could submit someone else's encrypted input in their own transaction, or reuse
 ciphertexts intended for a different contract. Input proofs bind each encrypted value to a specific
-`(contractAddress, senderAddress)` pair.
-{% endhint %}
+`(contractAddress, senderAddress)` pair. {% endhint %}
 
 ## What is an input proof?
 
 When a user encrypts values for a contract, the client generates:
 
 1. **Ciphertext handles**: One or more 32-byte values representing encrypted data
-2. **Input proof**: A zero-knowledge proof binding the ciphertexts to `(contractAddress, senderAddress)`
+2. **Input proof**: A **coprocessor-signed** proof blob that binds the ciphertext handles to an intended context
 
 On-chain, `FHE.fromExternal(handle, proof)` verifies this binding and reverts if:
 
@@ -23,15 +22,29 @@ On-chain, `FHE.fromExternal(handle, proof)` verifies this binding and reverts if
 - `address(this)` does not match the proof's contract binding
 - The proof does not cover all handles provided to the contract
 
+### What it is (and isn't)
+
+- **Not a ZK proof**: it is not a general-purpose zero-knowledge proof.
+- **Not a user signature**: the proof is **not signed by Alice/Bob**. It is a **bundle of EIP-712 typed-data
+  signatures** produced by the FHEVM coprocessor signers (threshold), attesting to:
+  - `ctHandles` (the list of ciphertext handles),
+  - `userAddress` (the intended sender),
+  - `contractAddress` (the intended contract),
+  - `contractChainId` (the intended chain),
+  - and optional `extraData`.
+- **Not anti-replay by itself**: the protocol-level proof binds _context_, but does not guarantee “one-time use” within
+  the same `(contract, sender, chain)` tuple. If your application needs one-time semantics, add application-layer replay
+  protection (e.g., nonces / commits / idempotent handlers).
+
 ## Threat model (why it matters)
 
 Without input proofs, a contract could accept arbitrary `bytes32` values as "ciphertext handles", which enables:
 
-| Attack Type            | Description                                                                |
-| ---------------------- | -------------------------------------------------------------------------- |
-| **Forwarding attacks** | Reuse someone else's encrypted input in your own transaction               |
-| **Replay attacks**     | Submit a ciphertext intended for Contract A to Contract B                  |
-| **Batching ambiguity** | If handle order is mixed up, the contract may interpret values incorrectly |
+| Attack Type            | Description                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| **Forwarding attacks** | Reuse someone else's encrypted input in your own transaction                        |
+| **Context confusion**  | Submit a ciphertext intended for Contract A (or chain X) to Contract B (or chain Y) |
+| **Batching ambiguity** | If handle order is mixed up, the contract may interpret values incorrectly          |
 
 ## Code walkthrough
 
@@ -111,18 +124,15 @@ await contract.verifyAddition(
 4. **FHE operation**: After verification, the imported `euint32` can be used in FHE operations
 5. **Permission management**: `FHE.allowThis()` + `FHE.allow()` enable storage and user decryption
 
-{% hint style="warning" %}
-**Batching ciphertexts**
+{% hint style="warning" %} **Batching ciphertexts**
 
 When encrypting multiple values, all handles must be covered by the same proof and consumed in the same order they were
 added. If you reorder handles between encryption and on-chain consumption, you will compute on the wrong encrypted
-values!
-{% endhint %}
+values! {% endhint %}
 
 ## Common failure modes
 
-{% hint style="danger" %}
-**Wrong sender**
+{% hint style="danger" %} **Wrong sender**
 
 If Alice creates the encrypted input but Bob sends the transaction, `FHE.fromExternal` reverts.
 
@@ -136,8 +146,7 @@ await contract.connect(bob).foo(enc.handles[0], enc.inputProof);
 
 {% endhint %}
 
-{% hint style="danger" %}
-**Wrong contract**
+{% hint style="danger" %} **Wrong contract**
 
 If the proof was created for Contract A but submitted to Contract B, `FHE.fromExternal` reverts.
 
@@ -151,8 +160,7 @@ await contractB.connect(alice).foo(enc.handles[0], enc.inputProof);
 
 {% endhint %}
 
-{% hint style="danger" %}
-**Missing handles**
+{% hint style="danger" %} **Missing handles**
 
 If the proof does not cover all ciphertext handles passed to the contract, the call reverts.
 
