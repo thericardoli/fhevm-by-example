@@ -170,7 +170,7 @@ FHE.allow(_count, msg.sender);   // Caller can decrypt _count off-chain
 
 **Why both?**
 
-- `allowThis`: Without this, the contract loses access to `_count` after the function returns. The next call to
+- `allowThis`: Without this, the contract loses access to `_count` after the transaction ends. The next call to
   `increment` would fail.
 - `allow(msg.sender)`: Without this, the user cannot perform user decryption to see the result.
 
@@ -265,8 +265,8 @@ function increment(externalEuint32 input, bytes calldata proof) external {
 }
 ```
 
-The contract loses permission on `_count` after this function returns. The next call to `increment` will fail because
-the contract can't access `_count`.
+The contract loses permission on `_count` after the transaction ends. The next call to `increment` will fail because the
+contract can't access `_count`.
 
 **Fix**: Always call `FHE.allowThis()` when storing a handle for later use. {% endhint %}
 

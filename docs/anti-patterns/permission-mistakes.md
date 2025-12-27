@@ -1,7 +1,6 @@
 # Permission Mistakes
 
-{% hint style="info" %}
-**Why permissions matter**
+{% hint style="info" %} **Why permissions matter**
 
 In FHEVM, every ciphertext handle has an Access Control List (ACL) that determines who can use it. Unlike traditional
 smart contracts where state is either public or private, encrypted data requires explicit permission grants to access.
@@ -11,8 +10,8 @@ smart contracts where state is either public or private, encrypted data requires
 
 Before diving into mistakes, let's understand how permissions work:
 
-1. **Ephemeral Permission**: When an FHE operation creates a new handle, it only has temporary permission that expires
-   when the function ends.
+1. **Ephemeral Permission (transaction-scoped)**: When an FHE operation creates a new handle, it only has temporary
+   permission that expires when the transaction ends.
 2. **Persistent Contract Permission**: `FHE.allowThis(handle)` grants the contract permanent access to use the handle in
    future transactions.
 3. **User Permission**: `FHE.allow(handle, userAddress)` grants a specific user the ability to decrypt the handle.
@@ -31,12 +30,18 @@ Before diving into mistakes, let's understand how permissions work:
 │  3. FHE.allow(c, alice)                                         │
 │     └── Alice can request decryption of `c`                     │
 │                                                                 │
-│  4. Function ends                                               │
+│  4. Transaction ends                                            │
 │     └── Ephemeral permission expires                            │
 │     └── Persistent permissions (allowThis/allow) remain         │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
+
+{% hint style="info" %} **Account Abstraction / bundling note**
+
+Ephemeral permissions are kept in transient storage and are cleared at the end of the transaction. If you bundle
+multiple UserOps that touch the FHEVM executor in the same transaction, you may need to clear transient state between
+UserOps using `FHE.cleanTransientStorage()` (see `@fhevm/solidity/lib/FHE.sol`). {% endhint %}
 
 ## Mistake 1: Forgetting `FHE.allowThis`
 
@@ -91,16 +96,14 @@ handle:
 
 - Is different from any input handles
 - Has only ephemeral (temporary) permission
-- Loses all permission when the function returns
+- Loses ephemeral permission when the transaction ends
 
 Without `allowThis`, the contract cannot perform any FHE operations on that handle in future transactions.
 
-{% hint style="danger" %}
-**The handle is stored, but unusable!**
+{% hint style="danger" %} **The handle is stored, but unusable!**
 
 The confusing part is that `_balance` does contain a valid handle bytes32 value. But when you try to use it in the next
-transaction, the ACL check fails because the contract was never granted persistent permission.
-{% endhint %}
+transaction, the ACL check fails because the contract was never granted persistent permission. {% endhint %}
 
 ### How to Detect This Bug
 
@@ -201,14 +204,12 @@ function complexOperation(externalEuint32 input, bytes calldata proof) external 
 
 {% endtab %} {% endtabs %}
 
-{% hint style="info" %}
-**Best Practice: Permission Pattern**
+{% hint style="info" %} **Best Practice: Permission Pattern**
 
 After any FHE operation whose result you store, always call:
 
 1. `FHE.allowThis(handle)` — so the contract can use it later
-2. `FHE.allow(handle, user)` — if any user should be able to decrypt it
-{% endhint %}
+2. `FHE.allow(handle, user)` — if any user should be able to decrypt it {% endhint %}
 
 ## Mistake 4: Using `allowTransient` When You Need Persistent Access
 

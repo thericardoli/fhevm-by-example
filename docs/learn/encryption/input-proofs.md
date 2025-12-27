@@ -36,6 +36,29 @@ On-chain, `FHE.fromExternal(handle, proof)` verifies this binding and reverts if
   the same `(contract, sender, chain)` tuple. If your application needs one-time semantics, add application-layer replay
   protection (e.g., nonces / commits / idempotent handlers).
 
+## Application-layer replay protection (copy-paste pattern)
+
+If your app assumes that an encrypted input can only be processed once, enforce that invariant explicitly. A simple,
+reliable approach is to mark ciphertext handles (or proof hashes) as “consumed”:
+
+```solidity
+error CiphertextAlreadyUsed(bytes32 handle);
+
+mapping(bytes32 => bool) private _used;
+
+function deposit(externalEuint32 input, bytes calldata inputProof) external {
+  bytes32 key = keccak256(abi.encodePacked(msg.sender, externalEuint32.unwrap(input)));
+  if (_used[key]) revert CiphertextAlreadyUsed(externalEuint32.unwrap(input));
+  _used[key] = true;
+
+  euint32 value = FHE.fromExternal(input, inputProof);
+  // ... process once ...
+}
+```
+
+This is intentionally application-layer: the input proof binds `(contract, sender, chain)`, but it is not a protocol
+nonce.
+
 ## Threat model (why it matters)
 
 Without input proofs, a contract could accept arbitrary `bytes32` values as "ciphertext handles", which enables:

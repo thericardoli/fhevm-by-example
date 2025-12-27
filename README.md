@@ -1,7 +1,7 @@
 # FHEVM Examples Generator
 
 A comprehensive system for creating standalone FHEVM (Fully Homomorphic Encryption Virtual Machine) example repositories
-with automated documentation generation.
+with GitBook documentation.
 
 ## Project Overview
 
@@ -10,8 +10,8 @@ includes:
 
 - **Base Template**: A complete Hardhat setup for FHEVM development
 - **Example Contracts**: Categorized collection of FHEVM examples
-- **Automation Tools**: Scripts to generate standalone repositories and documentation
-- **Documentation**: GitBook-formatted guides for each example
+- **Automation Tools**: Scripts to generate standalone repositories
+- **Documentation**: GitBook-formatted guides under `docs/` (maintained manually)
 
 ## Quick Start
 
@@ -22,7 +22,7 @@ includes:
 npm run create-example fhe-counter ./test-output/my-fhe-counter
 
 # Or directly
-tsx src/scripts/create-fhevm-example.ts fhe-counter ../test-output/my-fhe-counter
+tsx scripts/create-fhevm-example.ts fhe-counter ../test-output/my-fhe-counter
 
 # Navigate and run
 cd my-fhe-counter
@@ -38,61 +38,33 @@ npm run test
 npm run create-category basic ./test-output/my-basic-examples
 
 # Or directly
-tsx src/scripts/create-fhevm-category.ts basic ./test-output/my-basic-examples
+tsx scripts/create-fhevm-category.ts basic ./test-output/my-basic-examples
 
-# Available categories: basic, auctions, openzeppelin, games
+# Available categories: basic, access, openzeppelin, advanced
 npm run help:category  # See all categories
 ```
 
-### Generate Documentation
+### Documentation
 
-```bash
-# Using npm scripts (recommended)
-npm run generate-docs fhe-counter    # Single example
-npm run generate-all-docs              # All examples
-
-# Or directly
-tsx src/scripts/generate-docs.ts fhe-counter
-tsx src/scripts/generate-docs.ts --all
-```
+GitBook docs live under `docs/` and are maintained manually. See `docs-maintainers/00-index.md` for conventions and
+templates.
 
 ## Project Structure
 
 ```
-bounty-gen/
-├── fhevm-hardhat-template/      # Base Hardhat template
-│   ├── contracts/               # Template contract (FHECounter)
-│   ├── test/                    # Template tests
-│   ├── deploy/                  # Deployment scripts
-│   ├── hardhat.config.ts        # Hardhat configuration
-│   └── package.json             # Dependencies
-│
-├── src/contracts/               # All example contracts (source)
-│   ├── basic/                   # Basic FHE operations
-│   │   ├── FHECounter.sol
-│   │   ├── encrypt/             # Encryption examples
-│   │   ├── decrypt/             # Decryption examples
-│   │   └── fhe-operations/      # FHE operators (add, sub, etc.)
-│   ├── auctions/                # Auction examples
-│   ├── openzeppelin-confidential-contracts/  # ERC7984, tokens
-│   └── fheWordle/               # Game example
-│
-├── src/test/                    # All test files (mirrors src/contracts/)
-│   ├── basic/
-│   ├── blindAuction/
-│   └── ...
-│
-├── examples/                    # Generated GitBook documentation
-│   ├── SUMMARY.md               # Documentation index
-│   └── *.md                     # Individual example docs
-│
-├── src/scripts/                 # Automation tools
-│   ├── create-fhevm-example.js  # Repository generator
-│   ├── generate-docs.js         # Documentation generator
-│   └── README.md                # Scripts documentation
-│
-├── CLAUDE.md                    # Claude Code guidance
-└── README.md                    # This file
+fhevm-examples-generator/
+├── scripts/                     # TypeScript CLI tools (repo generator)
+├── src/<example>/               # Example templates (copied into generated repos)
+│   ├── contracts/               # Solidity sources
+│   ├── test/                    # Hardhat tests
+│   ├── deploy/                  # Deploy scripts
+│   ├── tasks/                   # Hardhat tasks
+│   └── README.md                # Example README (copied to generated repo root)
+├── fhevm-hardhat-template/      # Base Hardhat template used by generators
+├── output/                      # Generated example repos (build artifacts)
+├── docs/                        # GitBook docs (manual + generated)
+├── docs-maintainers/            # How to write/maintain GitBook docs
+└── README.md
 ```
 
 ## Available Examples
@@ -114,7 +86,10 @@ bounty-gen/
 
 ### OpenZeppelin Integration
 
-- **erc7984-example** - Confidential token standard implementation
+- **erc7984-basic** - Confidential token standard implementation
+- **erc7984-wrapper** - ERC7984 ↔ ERC20 wrapper
+- **swap-erc7984-to-erc20** - Swap confidential to public token
+- **swap-erc7984-to-erc7984** - Swap confidential to confidential token
 
 ## Core Concepts
 
@@ -123,7 +98,7 @@ bounty-gen/
 FHEVM uses encryption binding where values are bound to `[contract, user]` pairs:
 
 1. **Encryption Binding**: Values encrypted locally, bound to specific contract/user
-2. **Input Proofs**: Zero-knowledge proofs attest correct binding
+2. **Input Proofs**: Coprocessor-signed proof bundles attest correct binding
 3. **Permission System**: Both contract and user need FHE permissions
 
 ### Critical Patterns
@@ -169,18 +144,15 @@ await contract.connect(bob).operate(enc.handles[0], enc.inputProof); // Fails!
    - Add explanatory comments
 
 3. **Update Script Configurations**
-   - Add to `EXAMPLES_MAP` in `scripts/create-fhevm-example.js`
-   - Add to `EXAMPLES_CONFIG` in `scripts/generate-docs.js`
+   - Add to `EXAMPLES_MAP` in `scripts/create-fhevm-example.ts`
 
-4. **Generate Documentation**
-
-   ```bash
-   node scripts/generate-docs.js your-example
-   ```
+4. **Update Documentation (GitBook)**
+   - Add/update the corresponding page(s) under `docs/`
+   - Update `docs/SUMMARY.md` if you add a new page
 
 5. **Test Standalone Repository**
    ```bash
-   node scripts/create-fhevm-example.js your-example ./test-output
+   npm run create-example your-example ./test-output
    cd test-output
    npm install && npm run compile && npm run test
    ```
@@ -202,7 +174,7 @@ npm run lint
 
 ## Automation Tools
 
-### create-fhevm-example.js
+### create-fhevm-example.ts
 
 Generates complete standalone repositories for **single examples**:
 
@@ -212,9 +184,9 @@ Generates complete standalone repositories for **single examples**:
 - Generates README
 - Creates deployment scripts
 
-[See src/scripts/README.md for details](src/scripts/README.md)
+[See `scripts/README.md` for details](scripts/README.md)
 
-### create-fhevm-category.js
+### create-fhevm-category.ts
 
 Generates projects with **multiple examples from a category**:
 
@@ -231,18 +203,7 @@ Generates projects with **multiple examples from a category**:
 - **openzeppelin** (4 contracts) - ERC7984, token wrappers, swaps
 - **games** (2 contracts) - FHEWordle
 
-[See src/scripts/README.md for details](src/scripts/README.md)
-
-### generate-docs.js
-
-Creates GitBook documentation:
-
-- Extracts contract/test code
-- Generates formatted markdown
-- Updates SUMMARY.md index
-- Organizes by category
-
-[See src/scripts/README.md for details](src/scripts/README.md)
+[See `scripts/README.md` for details](scripts/README.md)
 
 ## Key Dependencies
 
@@ -281,18 +242,15 @@ When `@fhevm/solidity` releases a new version:
    - Update if breaking changes exist
 
 3. **Update Documentation**
-   - Regenerate docs if APIs changed
-   - Update CLAUDE.md with new patterns
+   - Update GitBook pages under `docs/` if APIs changed
+   - Update `docs/SUMMARY.md` if TOC changed
 
 ### Bulk Operations
 
 ```bash
-# Regenerate all documentation
-node scripts/generate-docs.js --all
-
 # Test multiple examples
 for example in fhe-counter encrypt-single-value user-decrypt-single-value; do
-  node scripts/create-fhevm-example.js $example ./test-output/$example
+  npm run create-example $example ./test-output/$example
   cd ./test-output/$example && npm install && npm test && cd ../..
 done
 ```

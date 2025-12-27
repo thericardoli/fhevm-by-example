@@ -188,6 +188,30 @@ await contract.connect(alice).deposit(encrypted2.handles[0], encrypted2.inputPro
 Always create a fresh encrypted input for each transaction, and add application-layer replay protection if your protocol
 requires it (e.g., nonce/commit checks or idempotent handlers). {% endhint %}
 
+### Application-layer replay protection (one-time semantics)
+
+If your contract must treat an encrypted input as “consumable” (usable at most once), enforce it yourself. A simple
+pattern is to mark ciphertext handles (or proof hashes) as used:
+
+```solidity
+error CiphertextAlreadyUsed(bytes32 handle);
+
+mapping(bytes32 => bool) private _used;
+
+function deposit(externalEuint32 input, bytes calldata inputProof) external {
+  // Key by (sender, handle) to avoid cross-user collisions.
+  bytes32 key = keccak256(abi.encodePacked(msg.sender, externalEuint32.unwrap(input)));
+  if (_used[key]) revert CiphertextAlreadyUsed(externalEuint32.unwrap(input));
+  _used[key] = true;
+
+  euint32 value = FHE.fromExternal(input, inputProof);
+  // ... use value once ...
+}
+```
+
+If you want “exactly-once per proof” instead, key by `keccak256(inputProof)` (but be sure this matches your intended
+semantics).
+
 ## Mistake 4: Wrong Type in Encrypted Input
 
 The encrypted input type must match what the contract expects. Adding a `uint8` when the contract expects `uint32` will
@@ -235,19 +259,16 @@ await contract.connect(alice).deposit(encrypted.handles[0], encrypted.inputProof
 
 ### Type Mapping
 
-| Contract Type       | SDK Method            |
-| ------------------- | --------------------- |
-| `externalEuint8`    | `.add8(value)`        |
-| `externalEuint16`   | `.add16(value)`       |
-| `externalEuint32`   | `.add32(value)`       |
-| `externalEuint64`   | `.add64(value)`       |
-| `externalEuint128`  | `.add128(value)`      |
-| `externalEuint256`  | `.add256(value)`      |
-| `externalEbool`     | `.addBool(value)`     |
-| `externalEaddress`  | `.addAddress(value)`  |
-| `externalEbytes64`  | `.addBytes64(value)`  |
-| `externalEbytes128` | `.addBytes128(value)` |
-| `externalEbytes256` | `.addBytes256(value)` |
+| Contract Type      | SDK Method           |
+| ------------------ | -------------------- |
+| `externalEuint8`   | `.add8(value)`       |
+| `externalEuint16`  | `.add16(value)`      |
+| `externalEuint32`  | `.add32(value)`      |
+| `externalEuint64`  | `.add64(value)`      |
+| `externalEuint128` | `.add128(value)`     |
+| `externalEuint256` | `.add256(value)`     |
+| `externalEbool`    | `.addBool(value)`    |
+| `externalEaddress` | `.addAddress(value)` |
 
 ## Demonstrating Input Proof Mistakes
 

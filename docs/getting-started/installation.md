@@ -11,8 +11,8 @@ The easiest way to get started is to generate a complete example repository:
 
 ```bash
 # Clone the examples generator
-git clone https://github.com/YOUR_USERNAME/fhevm-examples-generator.git
-cd fhevm-examples-generator
+git clone https://github.com/zama-ai/fhevm-examples.git
+cd fhevm-examples
 
 # Install generator dependencies
 npm install
@@ -30,11 +30,10 @@ npm install
 npm run compile
 
 # Run tests
-npm test
+npm run test
 ```
 
-{% hint style="success" %}
-**What you get:**
+{% hint style="success" %} **What you get:**
 
 A complete, working FHEVM project with:
 
@@ -42,8 +41,7 @@ A complete, working FHEVM project with:
 - Tests in `test/`
 - Deployment scripts in `deploy/`
 - Hardhat tasks in `tasks/`
-- Pre-configured `hardhat.config.ts`
-{% endhint %}
+- Pre-configured `hardhat.config.ts` {% endhint %}
 
 ## Option 2: Use the Base Template
 
@@ -97,12 +95,10 @@ npx hardhat vars set INFURA_API_KEY
 # Enter your Infura project ID when prompted
 ```
 
-{% hint style="warning" %}
-**Security Note**
+{% hint style="warning" %} **Security Note**
 
 Never commit your mnemonic or API keys to version control. The `hardhat vars` system stores these securely on your local
-machine.
-{% endhint %}
+machine. {% endhint %}
 
 ## Verify Installation
 
@@ -113,7 +109,7 @@ Run these commands to verify everything is working:
 npm run compile
 
 # Run tests (uses local FHEVM mock)
-npm test
+npm run test
 
 # Check available Hardhat tasks
 npx hardhat --help
@@ -164,7 +160,7 @@ nvm use 20  # if using nvm
 <details>
 <summary>Compilation fails with Solidity version error</summary>
 
-Check that your `hardhat.config.ts` specifies Solidity 0.8.24 or compatible version.
+Check that your `hardhat.config.ts` specifies Solidity 0.8.27 (or a compatible compiler version).
 
 </details>
 

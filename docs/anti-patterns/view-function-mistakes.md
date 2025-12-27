@@ -1,12 +1,10 @@
 # View Function Mistakes
 
-{% hint style="info" %}
-**Why view functions behave differently**
+{% hint style="info" %} **Why view functions behave differently**
 
 In traditional Solidity, view functions return plaintext values directly. In FHEVM, view functions can only return
 **ciphertext handles**—decryption is a separate process that requires permissions and (for public decryption) proof
-verification.
-{% endhint %}
+verification. {% endhint %}
 
 ## Understanding View Functions in FHEVM
 
@@ -95,8 +93,7 @@ console.log(balance); // 100n (BigInt)
 In traditional Solidity, `returns (uint32)` means you get a number. In FHEVM, `returns (euint32)` returns a `bytes32`
 handle that **represents** an encrypted number but is not the number itself.
 
-{% hint style="warning" %}
-**Mental Model**
+{% hint style="warning" %} **Mental Model**
 
 Think of a `euint32` handle like a safe deposit box key. The view function gives you the key (handle), but you still
 need to go to the bank (FHE backend) and prove you're authorized (permissions) to open the box and see what's inside.
@@ -128,16 +125,17 @@ Decryption requires:
 
 1. **FHE Backend Communication**: The actual decryption happens off-chain in the FHE coprocessor
 2. **Permission Checks**: The ACL must verify the requester has permission
-3. **For Public Decryption**: A callback mechanism that writes state
+3. **For Public Decryption**: An explicit on-chain “reveal” transaction that verifies relayer/coproc signatures
+   (`FHE.checkSignatures`) and then uses the clear value (e.g., emit/store/trigger logic)
 
 None of these are compatible with the read-only nature of view functions.
 
 ### Two Types of Decryption
 
-| Type                  | How It Works                                         | When to Use                         |
-| --------------------- | ---------------------------------------------------- | ----------------------------------- |
-| **User Decryption**   | Client-side SDK call, requires user permission       | User wants to see their own data    |
-| **Public Decryption** | Two-step: request + callback, result stored on-chain | Data should be revealed to everyone |
+| Type                  | How It Works                                                                                          | When to Use                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| **User Decryption**   | Client-side SDK call, requires user permission                                                        | User wants to see their own data    |
+| **Public Decryption** | Two-step pull: relayer request off-chain, then submit `(clearValue, proof)` on-chain for verification | Data should be revealed to everyone |
 
 ## Mistake 3: Returning Raw Handles Without Permission Checks
 
@@ -190,13 +188,11 @@ function getBalance(address user) external view returns (euint32) {
 
 {% endtab %} {% endtabs %}
 
-{% hint style="info" %}
-**Security Note**
+{% hint style="info" %} **Security Note**
 
 Returning handles to unauthorized users doesn't directly leak the plaintext value—they still can't decrypt without
 permission. However, it may expose metadata (e.g., whether a balance exists, when it was last updated) and is generally
-bad practice.
-{% endhint %}
+bad practice. {% endhint %}
 
 ## Mistake 4: Confusing Handle Equality with Value Equality
 
@@ -301,8 +297,7 @@ function publicProcess(bytes calldata clearValue, bytes calldata proof) external
 
 {% endtab %} {% endtabs %}
 
-{% hint style="danger" %}
-**Side-Channel Attacks**
+{% hint style="danger" %} **Side-Channel Attacks**
 
 An observer can learn the decrypted value by:
 
@@ -310,8 +305,7 @@ An observer can learn the decrypted value by:
 - Observing which code paths execute
 - Timing the transaction execution
 
-If you must reveal a value, make it explicit and document the privacy implications.
-{% endhint %}
+If you must reveal a value, make it explicit and document the privacy implications. {% endhint %}
 
 ## Demonstrating View Function Behavior
 
@@ -355,11 +349,12 @@ npx hardhat --network localhost antipatterns:decrypt-my-secret
 │  3a. User Decryption (client-side)                              │
 │      └── fhevm.userDecryptEuint(type, handle, contract, signer) │
 │                                                                 │
-│  3b. Public Decryption (on-chain callback)                      │
-│      ├── Step 1: FHE.makePubliclyDecryptable(handle)            │
-│      ├── Gateway decrypts and calls back                        │
-│      └── Step 2: Callback receives (clearValue, proof)          │
-│          └── FHE.checkSignatures(cts, clear, proof)             │
+│  3b. Public Decryption (pull flow)                              │
+│      ├── Step 1 (tx): FHE.makePubliclyDecryptable(handle)       │
+│      ├── Step 2 (off-chain): fhevm.publicDecrypt(...)           │
+│      │    └── relayer returns (clearValue, proof)               │
+│      └── Step 3 (tx): reveal(clearValue, proof)                 │
+│           └── FHE.checkSignatures(cts, clearValue, proof)       │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```

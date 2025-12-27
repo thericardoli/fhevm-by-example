@@ -1,16 +1,38 @@
 # FHE Operations
 
-Quick reference for all FHE operations available in `@fhevm/solidity`.
+Quick reference for the most commonly used operations in `@fhevm/solidity`.
+
+{% hint style="info" %} **Source of truth**
+
+The full overload matrix is large. For exact signatures, check `@fhevm/solidity/lib/FHE.sol` (this repo currently pins
+`@fhevm/solidity@0.9.1` in `package.json`). {% endhint %}
+
+Throughout this page, `T` refers to one of the common encrypted integer types: `euint8`, `euint16`, `euint32`,
+`euint64`, `euint128`, `euint256`.
 
 ## Arithmetic Operations
 
-| Function        | Description    | Example         |
-| --------------- | -------------- | --------------- |
-| `FHE.add(a, b)` | Addition       | `FHE.add(x, y)` |
-| `FHE.sub(a, b)` | Subtraction    | `FHE.sub(x, y)` |
-| `FHE.mul(a, b)` | Multiplication | `FHE.mul(x, y)` |
-| `FHE.div(a, b)` | Division       | `FHE.div(x, y)` |
-| `FHE.rem(a, b)` | Remainder      | `FHE.rem(x, y)` |
+### add / sub / mul (encrypted arithmetic)
+
+Supported patterns (examples shown for `euint32`):
+
+- `FHE.add(euint32 a, euint32 b) returns (euint32)`
+- `FHE.add(euint32 a, uint32 b) returns (euint32)`
+- `FHE.add(uint32 a, euint32 b) returns (euint32)`
+
+The same patterns exist for `sub` and `mul`.
+
+{% hint style="warning" %} **Mixed-width arithmetic**
+
+`FHE.sol` also provides mixed-width overloads that upcast to the larger width (e.g. `add(euint32, euint64)` returns
+`euint64`). Prefer using a single width in your state unless you intentionally want widening. {% endhint %}
+
+### div / rem (encrypted-by-plaintext only)
+
+Division and remainder are defined only with a **plaintext** divisor/modulus (examples shown for `euint32`):
+
+- `FHE.div(euint32 a, uint32 b) returns (euint32)`
+- `FHE.rem(euint32 a, uint32 b) returns (euint32)`
 
 ## Comparison Operations
 
@@ -25,14 +47,23 @@ Quick reference for all FHE operations available in `@fhevm/solidity`.
 
 ## Bitwise Operations
 
-| Function        | Description |
-| --------------- | ----------- |
-| `FHE.and(a, b)` | Bitwise AND |
-| `FHE.or(a, b)`  | Bitwise OR  |
-| `FHE.xor(a, b)` | Bitwise XOR |
-| `FHE.not(a)`    | Bitwise NOT |
-| `FHE.shl(a, b)` | Shift left  |
-| `FHE.shr(a, b)` | Shift right |
+| Function        | Notes                                                 |
+| --------------- | ----------------------------------------------------- |
+| `FHE.and(a, b)` | `a`/`b` can be encrypted or plaintext (see `FHE.sol`) |
+| `FHE.or(a, b)`  | `a`/`b` can be encrypted or plaintext (see `FHE.sol`) |
+| `FHE.xor(a, b)` | `a`/`b` can be encrypted or plaintext (see `FHE.sol`) |
+| `FHE.not(a)`    | Unary bitwise NOT on encrypted values                 |
+| `FHE.shl(a, s)` | Shift left by an 8-bit shift amount                   |
+| `FHE.shr(a, s)` | Shift right by an 8-bit shift amount                  |
+
+### shl / shr (shift amount is 8-bit)
+
+Shift operations use an 8-bit shift amount. Common overloads (examples for `euint32`):
+
+- `FHE.shl(euint32 a, uint8 shift) returns (euint32)`
+- `FHE.shl(euint32 a, euint8 shift) returns (euint32)`
+- `FHE.shr(euint32 a, uint8 shift) returns (euint32)`
+- `FHE.shr(euint32 a, euint8 shift) returns (euint32)`
 
 ## Control Flow
 
@@ -49,12 +80,14 @@ Quick reference for all FHE operations available in `@fhevm/solidity`.
 
 ## Permission Management
 
-| Function                           | Description                |
-| ---------------------------------- | -------------------------- |
-| `FHE.allowThis(handle)`            | Grant contract permission  |
-| `FHE.allow(handle, addr)`          | Grant user permission      |
-| `FHE.allowTransient(handle, addr)` | Grant temporary permission |
-| `FHE.isAllowed(handle, addr)`      | Check permission           |
+| Function                           | Description                                         |
+| ---------------------------------- | --------------------------------------------------- |
+| `FHE.allowThis(handle)`            | Grant contract permission                           |
+| `FHE.allow(handle, addr)`          | Grant user permission                               |
+| `FHE.allowTransient(handle, addr)` | Grant temporary permission                          |
+| `FHE.isAllowed(handle, addr)`      | Check permission                                    |
+| `FHE.makePubliclyDecryptable(x)`   | Mark ciphertext publicly decryptable                |
+| `FHE.cleanTransientStorage()`      | Clear transient ACL/input-proof state (AA/bundling) |
 
 ## Utility
 

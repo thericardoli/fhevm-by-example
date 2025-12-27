@@ -22,7 +22,7 @@ npm install
 
 ```typescript
 solidity: {
-  version: "0.8.24",
+  version: "0.8.27",
 }
 ```
 
@@ -39,7 +39,9 @@ solidity: {
 
 1. Ensure the signer matches the address in `createEncryptedInput`
 2. Ensure the contract address matches
-3. Generate a fresh encrypted input for each transaction
+3. Ensure you're on the expected chain (the proof binds to `chainId`)
+4. If your app assumes “one-time use”, add application-layer replay protection (the proof is context-binding, not a
+   protocol-level nonce)
 
 </details>
 

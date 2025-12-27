@@ -14,7 +14,7 @@ Deploy your FHEVM contracts to Sepolia testnet.
 Get test ETH from a faucet:
 
 - [Sepolia Faucet](https://sepoliafaucet.com/)
-- [Alchemy Sepolia Faucet](https://sepoliafaucet.com/)
+- [Alchemy Sepolia Faucet](https://www.alchemy.com/faucets/ethereum-sepolia)
 - [Infura Sepolia Faucet](https://www.infura.io/faucet/sepolia)
 
 ## Step 2: Configure Credentials
@@ -34,13 +34,11 @@ npx hardhat vars set INFURA_API_KEY
 npx hardhat vars set ETHERSCAN_API_KEY
 ```
 
-{% hint style="warning" %}
-**Security:**
+{% hint style="warning" %} **Security:**
 
 - Never share your mnemonic
 - Never commit credentials to version control
-- The vars system stores credentials securely on your machine
-{% endhint %}
+- The vars system stores credentials securely on your machine {% endhint %}
 
 ## Step 3: Deploy
 

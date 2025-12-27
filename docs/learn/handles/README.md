@@ -173,20 +173,17 @@ neutral element for addition. {% endhint %}
 
 ## Available encrypted types
 
-| Type        | Description               | Use case                 |
-| ----------- | ------------------------- | ------------------------ |
-| `ebool`     | Encrypted boolean         | Conditions, flags        |
-| `euint4`    | 4-bit encrypted integer   | Small enums              |
-| `euint8`    | 8-bit encrypted integer   | Small values             |
-| `euint16`   | 16-bit encrypted integer  | Medium values            |
-| `euint32`   | 32-bit encrypted integer  | Most common              |
-| `euint64`   | 64-bit encrypted integer  | Large values, timestamps |
-| `euint128`  | 128-bit encrypted integer | Very large values        |
-| `euint256`  | 256-bit encrypted integer | Hashes, large numbers    |
-| `eaddress`  | Encrypted address         | Private recipients       |
-| `ebytes64`  | 64 encrypted bytes        | Short data               |
-| `ebytes128` | 128 encrypted bytes       | Medium data              |
-| `ebytes256` | 256 encrypted bytes       | Longer data              |
+| Type                 | Description               | Use case                  |
+| -------------------- | ------------------------- | ------------------------- |
+| `ebool`              | Encrypted boolean         | Conditions, flags         |
+| `euint8`             | 8-bit encrypted integer   | Small values              |
+| `euint16`            | 16-bit encrypted integer  | Medium values             |
+| `euint32`            | 32-bit encrypted integer  | Most common               |
+| `euint64`            | 64-bit encrypted integer  | Large values, timestamps  |
+| `euint128`           | 128-bit encrypted integer | Very large values         |
+| `euint256`           | 256-bit encrypted integer | Hashes, large numbers     |
+| `eaddress`           | Encrypted address         | Private recipients        |
+| `ebytes1`…`ebytes32` | Encrypted bytes1..32      | Fixed-size encrypted data |
 
 See [Encrypted Types](../../reference/encrypted-types.md) for the complete reference.
 
